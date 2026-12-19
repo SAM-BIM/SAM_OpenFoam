@@ -51,6 +51,24 @@ design and balancing course (building services learning tool).
 - Not run: manual "OpenFOAM validation" workflow; mesh and Re study.
 - Decisions: plan for the next stage is draft PR #2 (wall-resolved SST proposed, not yet decided or implemented).
 
+## 2026-12-19 closeout: PR #2, Phase 4 plan (merged)
+
+- PR: https://github.com/SAM-BIM/SAM_OpenFoam/pull/2, base `sow/2026-Q4`, merge commit `bf704a68`
+  (owner-approved). Final head `2df4cb8f` (revision 4); revision 3 `ed1a76a5` was the independently reviewed text.
+- Status: merged planning document, nothing implemented. File:
+  `documentation/Plan-Phase4-WallTreatment-MeshStudy-Elbow.md` (review log in its section 10).
+- Decisions (owner, 2026-12-19): library K is **excess K**, friction counted once by the network solver over the full
+  centreline length; tees referenced to combined-flow velocity; source conversions documented per record; elbow band
+  +/-10 % or +/-0.02 (provisional); wall-resolved SST (y+ <= 1) for library values; generated and approved
+  coefficients in separate stores; CFD never in the learner loop.
+- MVP building (owner): 85 m2 two-bedroom apartment, 40 l/s per side MVHR, 100/125 mm rigid ducts, Re 6 700-26 900.
+- Milestone M1: WP0 convention + data contract + reference criteria; WP1 wall-resolved straight pipe at D = 0.125 m,
+  U = 3.2595 m/s, Re about 26 876 (three meshes, all directions refined); WP2 extraction machinery (developed inlet,
+  straight-pipe regressions, sudden expansion); WP3 one 90-degree R/D = 1 elbow. Re 7 000-30 000 coverage after M1.
+- Validation: documentation only; GitHub Build (Windows) and SPDX PASS at `2df4cb8f`. Independent reviews 1-3 (GPT,
+  supplied by the owner); review 3 approved revision 3 to merge.
+- Open: exact v2606 low-Re wall BCs (before WP1); elbow reference source and its licensing (WP0).
+
 ## Validation status
 
 | Check | Result |
@@ -68,7 +86,7 @@ design and balancing course (building services learning tool).
   mirror digest was recorded). Pin by digest.
 - The -3.4 % friction difference is unexplained; not attributed to the turbulence model until inlet, mesh,
   geometry (polygonal section 0.64 % small in area) and wall treatment are separated.
-- Mesh independence vs wall functions: refining drops wall y+ below 30. Draft PR #2 proposes wall-resolved SST
+- Mesh independence vs wall functions: refining drops wall y+ below 30. Decided (PR #2): wall-resolved SST
   (y+ <= 1) for library values, with systematic refinement in all directions.
 - k and omega convection schemes are first-order upwind; scheme sensitivity not yet checked.
 - Inlet is a uniform plug profile; the 40D development length is relied on. Fittings
@@ -77,4 +95,6 @@ design and balancing course (building services learning tool).
 
 ## Next action
 
-Owner review of draft PR #2 (Phase 4 plan); implementation starts only after the plan is approved.
+WP0 on a feature branch: `documentation/K-Convention.md`, versioned JSON Schema for library records, example records
+(generated and approved stores), validation tests (incl. both straight-pipe regression cases), reference-selection
+criteria. No CFD until WP1.
