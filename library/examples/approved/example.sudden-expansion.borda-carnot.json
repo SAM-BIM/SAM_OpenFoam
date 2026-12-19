@@ -1,0 +1,85 @@
+{
+  "schema_version": "1.0.0",
+  "id": "example.sudden-expansion.borda-carnot",
+  "record_version": 1,
+  "example": true,
+  "description": "Example: sudden expansion 100 mm to 125 mm, idealised Borda-Carnot loss K = (1 - A1/A2)^2 on the upstream bulk velocity. L_eq = 0, so K_gross = K_excess. The approval fields are illustrative; no real approval took place.",
+  "fitting": {
+    "type": "sudden_expansion",
+    "shape": "round",
+    "parameters": {
+      "area_ratio": 0.6400000000000001
+    },
+    "reference_dimension": {
+      "name": "D_upstream",
+      "value_m": 0.1
+    }
+  },
+  "flow": {
+    "reynolds": 20000.0,
+    "inlet_condition": "fully_developed",
+    "fluid": {
+      "name": "air 20 C",
+      "nu_m2_s": 1.516e-05,
+      "rho_kg_m3": 1.204
+    }
+  },
+  "coefficient": {
+    "k_excess": 0.1295999999999999,
+    "k_gross": 0.1295999999999999,
+    "path": "single"
+  },
+  "convention": {
+    "k_definition": "excess",
+    "pressure": "total",
+    "reference_velocity": "upstream_bulk",
+    "reference_section": "upstream duct, D = 0.100 m",
+    "reference_planes": "tangent_planes",
+    "leq_over_d": 0.0,
+    "friction_factor": null,
+    "friction_basis": "Not needed: leq_over_d = 0."
+  },
+  "validity": {
+    "reynolds": {
+      "min": 10000.0,
+      "max": 1000000.0
+    },
+    "parameters": {
+      "area_ratio": {
+        "min": 0.0,
+        "max": 1.0
+      }
+    }
+  },
+  "provenance": {
+    "source_type": "analytical",
+    "citation": "Borda-Carnot sudden-expansion loss (momentum and energy balance, uniform velocity profiles assumed)."
+  },
+  "licensing": {
+    "redistribution": "permitted",
+    "note": "Analytical result, no third-party data."
+  },
+  "uncertainty": {
+    "numerical": {
+      "value": 0.0,
+      "kind": "absolute",
+      "method": "Closed-form expression."
+    },
+    "model": {
+      "value": null,
+      "kind": "relative",
+      "method": "Not quantified: real profiles are not uniform, so measured K differs from the ideal."
+    },
+    "reference": {
+      "value": null,
+      "kind": "relative",
+      "method": "Not applicable."
+    }
+  },
+  "status": {
+    "state": "approved",
+    "reviewed_by": "illustrative example, not a real approval",
+    "date": "2026-12-19",
+    "evidence": "documentation/K-Convention.md (example)"
+  }
+}
