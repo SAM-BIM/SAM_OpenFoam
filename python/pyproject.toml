@@ -11,10 +11,14 @@ requires-python = ">=3.10"
 dependencies = []
 
 [project.optional-dependencies]
-test = ["pytest>=8"]
+library = ["jsonschema>=4.18"]
+test = ["pytest>=8", "jsonschema>=4.18"]
 
 [tool.setuptools.packages.find]
 include = ["samfoam*"]
+
+[tool.setuptools.package-data]
+samfoam = ["schema/*.json"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

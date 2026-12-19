@@ -42,8 +42,10 @@ results before it produces new ones.
 ## Layout
 
 ```
-python/samfoam/        Case generation, solver runner, post-processing (Python, no dependencies)
+python/samfoam/        Case generation, solver runner, post-processing (Python; core has no dependencies,
+                       library validation uses the optional jsonschema extra)
 python/tests/          pytest unit tests (run without OpenFOAM)
+library/               Fitting library stores (generated / approved) and example records
 SAM_OpenFoam/          C# projects (SAM.Core.OpenFoam, SAM.Analytical.OpenFoam) for SAM integration
 .github/workflows/     Windows build, SPDX check, Python tests, manual OpenFOAM validation
 ```
@@ -77,6 +79,8 @@ Generated cases go in `runs/`, which git ignores.
 - C#: new or modified `.cs` files carry the SPDX header from `COPYRIGHT_HEADER.txt`.
 - Python: same SPDX and copyright header as a `#` comment.
 - Units: SI throughout. OpenFOAM pressures are kinematic (p/ρ, m²/s²).
+- Loss coefficients: library K is excess K, friction counted once by the network solver
+  (`documentation/K-Convention.md`). Records follow `python/samfoam/schema/fitting-record.v1.schema.json`.
 
 ## Licence
 
