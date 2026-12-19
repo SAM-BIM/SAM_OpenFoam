@@ -86,14 +86,53 @@ def read_surface_field_value(case_dir: Path, name: str) -> list[tuple[float, flo
 
 def run(case_dir: Path, mode: str = "docker", image: str = DEFAULT_IMAGE,
         bashrc: str = DEFAULT_BASHRC, cores: int = 1) -> None:
-    """Run the case's Allrun script with OpenFOAM.
+    """Run the case with OpenFOAM.
 
     mode="docker": inside the pinned container (the case folder is mounted).
     mode="native": with an OpenFOAM installation already on this machine.
+    cores=1 runs ``./Allrun``; cores>1 writes ``system/decomposeParDict`` (scotch) and runs
+    ``./Allrun-parallel <cores>`` (blockMesh, checkMesh, decomposePar, mpirun simpleFoam -parallel,
+    reconstructPar -latestTime).
     """
-    if cores != 1:
-        raise NotImplementedError("parallel runs are not wired up yet")
-    run_script(case_dir, "./Allrun", mode=mode, image=image, bashrc=bashrc)
+    if cores < 1:
+        raise ValueError("cores must be >= 1")
+    if cores == 1:
+        run_script(case_dir, "sh ./Allrun", mode=mode, image=image, bashrc=bashrc)
+        return
+    write_decompose_par_dict(case_dir, cores)
+    run_script(case_dir, f"sh ./Allrun-parallel {cores}", mode=mode, image=image, bashrc=bashrc,
+               shm_size="2g")
+
+
+def write_decompose_par_dict(case_dir: Path, cores: int) -> Path:
+    path = Path(case_dir) / "system" / "decomposeParDict"
+    path.write_text(header("dictionary", "decomposeParDict")
+                    + f"\nnumberOfSubdomains {int(cores)};\nmethod          scotch;\n",
+                    encoding="utf-8", newline="\n")
+    return path
+
+
+def read_surface_field_header(case_dir: Path, name: str) -> dict:
+    """Header values of the latest postProcessing/<name>/<t>/surfaceFieldValue.dat:
+    {'Faces': int, 'Area': float} (Area is the region's total face area, m^2)."""
+    root = Path(case_dir) / "postProcessing" / name
+    tdirs = sorted((p for p in root.iterdir() if (p / "surfaceFieldValue.dat").is_file()),
+                   key=lambda p: float(p.name))
+    if not tdirs:
+        raise FileNotFoundError(f"no surfaceFieldValue.dat under {root}")
+    out: dict = {}
+    for line in (tdirs[-1] / "surfaceFieldValue.dat").read_text().splitlines():
+        if not line.startswith("#") or ":" not in line:
+            continue
+        key, _, value = line[1:].partition(":")
+        key = key.strip()
+        if key == "Faces":
+            out["Faces"] = int(value)
+        elif key == "Area":
+            out["Area"] = float(value)
+    if "Area" not in out:
+        raise ValueError(f"{tdirs[-1]} has no Area header")
+    return out
 
 
 # ----- ASCII field and mesh readers (verification and post-processing) ----------------------------
@@ -105,16 +144,24 @@ def _strip_comments(text: str) -> str:
 
 
 def _parse_scalar_list(text: str, start: int) -> tuple[list[float], int]:
-    """Parse 'N ( v1 v2 ... )' (or 'N{v}') starting at ``start``; return values and end index."""
+    """Parse 'N ( v1 v2 ... )' (or 'N{v}') starting at ``start``; return values and end index.
+
+    Raises ValueError for a missing closing bracket, a non-scalar entry or a count that does not
+    match the number of values (a truncated or incomplete list). nan/inf parse as floats; callers
+    that need finite data check for them."""
     import re
     m = re.compile(r"\s*(\d+)\s*([({])").match(text, start)
     if not m:
         raise ValueError("expected a counted list")
     n, bracket = int(m.group(1)), m.group(2)
     if bracket == "{":
-        end = text.index("}", m.end())
+        end = text.find("}", m.end())
+        if end < 0:
+            raise ValueError("unterminated uniform list")
         return [float(text[m.end():end])] * n, end + 1
-    end = text.index(")", m.end())
+    end = text.find(")", m.end())
+    if end < 0:
+        raise ValueError("unterminated list")
     values = [float(v) for v in text[m.end():end].split()]
     if len(values) != n:
         raise ValueError(f"list length {len(values)} != {n}")
@@ -137,7 +184,10 @@ def _parse_value(text: str, keyword: str, n_default: int | None = None) -> list[
 def read_scalar_field(path: Path) -> dict:
     """Read an ASCII volScalarField: {'internal': list|float, 'boundary': {patch: {'type', 'value'}}}."""
     import re
+    import re as _re
     text = _strip_comments(Path(path).read_text())
+    if _re.search(r"\bformat\s+binary\s*;", text):
+        raise ValueError(f"{path}: binary format is not supported; write fields with writeFormat ascii")
     head, _, bfield = text.partition("boundaryField")
     out = {"internal": _parse_value(head, "internalField"), "boundary": {}}
     for m in re.finditer(r"(\w+)\s*\{([^{}]*)\}", bfield):
@@ -175,15 +225,33 @@ def read_owner(case_dir: Path) -> list[int]:
     return [int(v) for v in values]
 
 
+def read_mesh_counts(case_dir: Path) -> dict[str, int] | None:
+    """nPoints, nCells, nFaces, nInternalFaces from the note in constant/polyMesh/owner, or None
+    when the file has no such note (OpenFOAM writes it; hand-made meshes may not)."""
+    import re
+    text = (Path(case_dir) / "constant" / "polyMesh" / "owner").read_text()
+    m = re.search(r'note\s+"([^"]*)"', text)
+    if not m:
+        return None
+    counts = {k: int(v) for k, v in re.findall(r"(n\w+):\s*(\d+)", m.group(1))}
+    return counts if "nCells" in counts else None
+
+
 def run_script(case_dir: Path, script: str, mode: str = "docker", image: str = DEFAULT_IMAGE,
-               bashrc: str = DEFAULT_BASHRC) -> None:
+               bashrc: str = DEFAULT_BASHRC, shm_size: str | None = None) -> None:
     """Run a shell snippet in the case directory with the OpenFOAM environment sourced."""
     case_dir = Path(case_dir).resolve()
     full = f"source {shlex.quote(bashrc)} && {script}"
     if mode == "docker":
         if shutil.which("docker") is None:
             raise RuntimeError("docker not found on PATH")
-        cmd = ["docker", "run", "--rm", "-v", f"{case_dir}:/case", "-w", "/case"]
+        cmd = ["docker", "run", "--rm", "-v", f"{case_dir}:/case", "-w", "/case", "-e", "HOME=/tmp"]
+        if shm_size:  # parallel run
+            # MPI shared-memory transport: Docker's default /dev/shm is 64 MB.
+            cmd += [f"--shm-size={shm_size}"]
+            # The container runs as root where no host uid is mapped (Docker Desktop on Windows, or a
+            # root host user); OpenMPI refuses that unless told otherwise. The container is disposable.
+            cmd += ["-e", "OMPI_ALLOW_RUN_AS_ROOT=1", "-e", "OMPI_ALLOW_RUN_AS_ROOT_CONFIRM=1"]
         if hasattr(os, "getuid"):
             cmd += ["-u", f"{os.getuid()}:{os.getgid()}"]
         cmd += ["--entrypoint", "/bin/bash", image, "-c", full]

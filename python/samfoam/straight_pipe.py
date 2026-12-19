@@ -47,6 +47,12 @@ class PipeCase:
     # 1/mesh_level so that refinement covers every direction (Phase 4 plan, WP1).
     wall_treatment: str = "wall_functions"
     max_wall_growth: float = 1.25  # largest allowed cell-to-cell growth in the wall layer (wall_resolved)
+    # Extra pressure planes (diameters from inlet) for a linear fit of p(z), and inlet/outlet flux
+    # monitors; empty keeps the two-plane case of PR #1 unchanged.
+    sample_planes_d: tuple[float, ...] = ()
+
+    def __post_init__(self) -> None:
+        self.sample_planes_d = tuple(float(z) for z in self.sample_planes_d)
 
     @classmethod
     def mvp_wall_resolved(cls, **overrides) -> "PipeCase":
@@ -80,6 +86,27 @@ class PipeCase:
         nz = max(2, round(self.cells_per_d_axial * self.length_d * self.mesh_level))
         return nc, nr, nz
 
+    def n_cells(self) -> int:
+        nc, nr, nz = self.counts()
+        return (nc * nc + 4 * nc * nr) * nz
+
+    def n_circumferential(self) -> int:
+        """Wall faces around the circumference (four outer blocks of nc cells)."""
+        return 4 * self.counts()[0]
+
+    def mesh_area(self) -> float:
+        """Cross-section area of the mesh: blockMesh puts the wall points on the circle, equally spaced
+        in angle, and the faces between them are flat, so the section is a regular polygon."""
+        n = self.n_circumferential()
+        return 0.5 * n * self.radius ** 2 * math.sin(2.0 * math.pi / n)
+
+    def mesh_perimeter(self) -> float:
+        n = self.n_circumferential()
+        return 2.0 * n * self.radius * math.sin(math.pi / n)
+
+    def mesh_hydraulic_diameter(self) -> float:
+        return 4.0 * self.mesh_area() / self.mesh_perimeter()
+
     def first_cell_height(self) -> float:
         """Wall-adjacent cell height giving target y+ at the cell centre (Colebrook friction velocity).
         Wall-resolved meshes divide it by mesh_level, so the wall layer is refined with the rest."""
@@ -107,6 +134,13 @@ class PipeCase:
     def validate(self) -> None:
         if not 0 < self.plane1_d < self.plane2_d < self.length_d:
             raise ValueError("need 0 < plane1_d < plane2_d < length_d")
+        if self.sample_planes_d:
+            if len(self.sample_planes_d) < 3:
+                raise ValueError("a linear fit needs at least three sample planes")
+            if any(not 0 < z < self.length_d for z in self.sample_planes_d):
+                raise ValueError("sample planes must lie inside the pipe")
+            if list(self.sample_planes_d) != sorted(set(self.sample_planes_d)):
+                raise ValueError("sample planes must be distinct and increasing")
         if not 0.2 <= self.inner_square_ratio <= 0.6:
             raise ValueError("inner_square_ratio should be within 0.2-0.6")
         if self.re < 4000:
@@ -242,9 +276,34 @@ def _plane_function(name: str, z: float) -> str:
     }}"""
 
 
+def sample_plane_name(z_d: float) -> str:
+    """Function-object name of a sample plane, e.g. 30 D -> 'z030p0'."""
+    return "z" + f"{z_d:05.1f}".replace(".", "p")
+
+
+def _patch_flux_function(name: str, patch: str) -> str:
+    return f"""    {name}
+    {{
+        type            surfaceFieldValue;
+        libs            (fieldFunctionObjects);
+        writeControl    timeStep;
+        writeInterval   10;
+        log             false;
+        writeFields     false;
+        regionType      patch;
+        name            {patch};
+        operation       sum;
+        fields          (phi);
+    }}"""
+
+
 def control_dict(case: PipeCase) -> str:
     z1 = case.plane1_d * case.diameter
     z2 = case.plane2_d * case.diameter
+    extra = "".join(
+        "\n" + _plane_function(sample_plane_name(z), z * case.diameter) for z in case.sample_planes_d)
+    if case.sample_planes_d:
+        extra += "\n" + _patch_flux_function("inletFlux", "inlet") + "\n" + _patch_flux_function("outletFlux", "outlet")
     return foam.header("dictionary", "controlDict") + f"""
 application     simpleFoam;
 startFrom       latestTime;
@@ -264,7 +323,7 @@ runTimeModifiable true;
 functions
 {{
 {_plane_function('plane1', z1)}
-{_plane_function('plane2', z2)}
+{_plane_function('plane2', z2)}{extra}
     yPlus
     {{
         type            yPlus;
@@ -420,6 +479,12 @@ def write_case(case: PipeCase, directory: Path) -> Path:
         "constant/turbulenceProperties": TURBULENCE_PROPERTIES,
         "Allrun": "#!/bin/sh\nset -e\ncd \"${0%/*}\"\nblockMesh > log.blockMesh 2>&1\n"
                   "checkMesh > log.checkMesh 2>&1\nsimpleFoam > log.simpleFoam 2>&1\n",
+        # Parallel: foam.run(cores=N) writes system/decomposeParDict first.
+        "Allrun-parallel": "#!/bin/sh\nset -e\ncd \"${0%/*}\"\nnp=\"${1:?usage: Allrun-parallel <cores>}\"\n"
+                           "blockMesh > log.blockMesh 2>&1\ncheckMesh > log.checkMesh 2>&1\n"
+                           "decomposePar -force > log.decomposePar 2>&1\n"
+                           "mpirun -np \"$np\" simpleFoam -parallel > log.simpleFoam 2>&1\n"
+                           "reconstructPar -latestTime > log.reconstructPar 2>&1\n",
     }
     files.update({f"0/{name}": text for name, text in _fields(case).items()})
     for rel, text in files.items():
@@ -427,5 +492,6 @@ def write_case(case: PipeCase, directory: Path) -> Path:
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(text, encoding="utf-8", newline="\n")
     (d / "Allrun").chmod(0o755)
+    (d / "Allrun-parallel").chmod(0o755)
     foam.write_manifest(d, "straight_pipe", case)
     return d

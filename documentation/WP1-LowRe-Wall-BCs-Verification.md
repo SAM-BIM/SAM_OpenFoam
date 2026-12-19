@@ -81,6 +81,18 @@ python -m samfoam.verify_wall_bcs all runs/wr_smoke --mode docker
 | omega_P / omega_vis, y from `checkMesh -writeFields '(wallDistance)'` | 0.9999999997 to 1.0000000002 (tolerance 2 %) |
 | Overall | **PASS** |
 
+Data checks (added after review 1 of PR #4). `check` refuses, with `FieldDataError` (CLI: FAIL, exit 1, the
+reason in `samfoam_wall_bc_check.json`):
+- any nan or inf in k, omega, nut or wallDistance, internal or on the wall;
+- a cell list whose length differs from the mesh cell count (from the `nCells` note in `constant/polyMesh/owner`, or
+  max(owner) + 1 without it);
+- a wall list whose length differs from the patch face count;
+- a missing wall entry or value;
+- a non-positive wall distance in a wall cell, and a non-finite or non-positive nu.
+
+The reader also refuses binary fields, unterminated lists and lists whose count differs from the values present. Lists
+are never truncated or padded.
+
 The independent wall distance agrees with the solver's to round-off here, so the 2 % tolerance (kept for curved walls
 where mesh-wave and face-normal distances differ) is not used.
 

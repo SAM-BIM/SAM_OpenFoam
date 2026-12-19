@@ -1,0 +1,8 @@
+{
+  "cores": 4,
+  "mode": "docker",
+  "completed": true,
+  "started": "2026-12-19T21:40:50+0000",
+  "solve_wall_s": 200.303053085,
+  "wall_distance_s": 1.2110108050000008
+}

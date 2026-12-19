@@ -56,27 +56,74 @@ def latest_time(case_dir: Path) -> Path:
     return max(times, key=lambda p: float(p.name))
 
 
-def _as_list(value, n: int) -> list[float]:
-    return list(value) if isinstance(value, list) else [float(value)] * n
+class FieldDataError(ValueError):
+    """Field or mesh data that cannot support the check: non-finite values, a list whose length does
+    not match the mesh, a missing wall entry or a non-positive wall distance."""
+
+
+def _finite(name: str, values: list[float]) -> list[float]:
+    bad = [i for i, v in enumerate(values) if not math.isfinite(v)]
+    if bad:
+        raise FieldDataError(f"{name}: {len(bad)} non-finite value(s), first at index {bad[0]} "
+                             f"({values[bad[0]]!r})")
+    return values
+
+
+def _expand(name: str, value, n: int, what: str) -> list[float]:
+    """A uniform value repeated n times, or a list that must hold exactly n values; all finite."""
+    if isinstance(value, list):
+        if len(value) != n:
+            raise FieldDataError(f"{name}: {len(value)} values for {n} {what} (incomplete or wrong list)")
+        return _finite(name, list(value))
+    return _finite(name, [float(value)] * n)
+
+
+def _wall_value(field: dict, fname: str, wall: str, n: int) -> list[float]:
+    entry = field["boundary"].get(wall)
+    if entry is None:
+        raise FieldDataError(f"{fname}: no boundaryField entry for patch '{wall}'")
+    if "value" not in entry:
+        raise FieldDataError(f"{fname}: patch '{wall}' has no value entry")
+    return _expand(f"{fname} on '{wall}'", entry["value"], n, "wall faces")
 
 
 def check(case_dir: Path, nu: float, beta1: float = BETA1, wall: str = "wall") -> dict:
+    """Check the wall BCs of the latest time. Raises FieldDataError when the data cannot be trusted
+    (see the class); every list is checked against the mesh, never truncated or padded."""
+    if not (math.isfinite(nu) and nu > 0):
+        raise FieldDataError(f"nu must be finite and positive, got {nu!r}")
     case_dir = Path(case_dir)
     tdir = latest_time(case_dir)
-    patch = foam.read_patches(case_dir)[wall]
+    patches = foam.read_patches(case_dir)
+    if wall not in patches:
+        raise FieldDataError(f"no patch '{wall}' in constant/polyMesh/boundary")
+    patch = patches[wall]
     owner = foam.read_owner(case_dir)
-    cells = owner[patch["startFace"]: patch["startFace"] + patch["nFaces"]]
+    counts = foam.read_mesh_counts(case_dir)
+    n_cells = counts["nCells"] if counts else max(owner) + 1
+    if counts and len(owner) != counts["nFaces"]:
+        raise FieldDataError(f"owner: {len(owner)} entries for {counts['nFaces']} faces")
     n = patch["nFaces"]
+    if n < 1 or patch["startFace"] + n > len(owner):
+        raise FieldDataError(f"patch '{wall}' faces {patch['startFace']}..{patch['startFace'] + n - 1} "
+                             f"outside the {len(owner)} owner entries")
+    cells = owner[patch["startFace"]: patch["startFace"] + n]
+    if max(cells) >= n_cells:
+        raise FieldDataError(f"owner refers to cell {max(cells)} but the mesh has {n_cells} cells")
 
     k = foam.read_scalar_field(tdir / "k")
     nut = foam.read_scalar_field(tdir / "nut")
     omega = foam.read_scalar_field(tdir / "omega")
-    y = foam.read_scalar_field(tdir / "wallDistance")["internal"]
-    k_cells = _as_list(k["internal"], len(y))
-    om_cells = _as_list(omega["internal"], len(y))
-
-    k_wall = _as_list(k["boundary"][wall]["value"], n)
-    nut_wall = _as_list(nut["boundary"][wall]["value"], n)
+    y = _expand("wallDistance internalField", foam.read_scalar_field(tdir / "wallDistance")["internal"],
+                n_cells, "cells")
+    k_cells = _expand("k internalField", k["internal"], n_cells, "cells")
+    om_cells = _expand("omega internalField", omega["internal"], n_cells, "cells")
+    k_wall = _wall_value(k, "k", wall, n)
+    nut_wall = _wall_value(nut, "nut", wall, n)
+    _wall_value(omega, "omega", wall, n)
+    bad_y = [c for c in cells if y[c] <= 0.0]
+    if bad_y:
+        raise FieldDataError(f"wallDistance: non-positive in {len(bad_y)} wall-adjacent cell(s), first cell {bad_y[0]}")
 
     ypl = y_plus_lam()
     cmu25 = CMU ** 0.25
@@ -128,7 +175,10 @@ def main(argv: list[str] | None = None) -> int:
         foam.run_script(args.case_dir, "checkMesh -latestTime -writeFields '(wallDistance)' "
                         "> log.checkMesh.wallDistance 2>&1", mode=args.mode)
     if args.action in ("check", "all"):
-        result = check(args.case_dir, nu=case.fluid.nu)
+        try:
+            result = check(args.case_dir, nu=case.fluid.nu)
+        except (FieldDataError, ValueError, FileNotFoundError) as exc:
+            result = {"passed": False, "error": f"{type(exc).__name__}: {exc}"}
         (Path(args.case_dir) / "samfoam_wall_bc_check.json").write_text(json.dumps(result, indent=2))
         print(json.dumps(result, indent=2))
         print("PASS" if result["passed"] else "FAIL")

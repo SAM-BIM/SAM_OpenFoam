@@ -1,0 +1,29 @@
+{
+  "time": "339",
+  "wall_faces": 2704,
+  "k_wall_max_abs": 0.0,
+  "nut_wall_max_abs": 0.0,
+  "yplus_lam": 11.530107304327,
+  "yplus_k_max": 0.008896039310173095,
+  "omega_ratio_min": 0.9999999995249828,
+  "omega_ratio_max": 1.0000000004185532,
+  "omega_ratio_mean": 1.0000000000705702,
+  "omega_rel_tol": 0.02,
+  "wall_yplus": {
+    "min": 0.2840566449,
+    "max": 0.7800524178,
+    "average": 0.3551073609
+  },
+  "bc_types": {
+    "k": "fixedValue",
+    "omega": "omegaWallFunction",
+    "nut": "nutLowReWallFunction"
+  },
+  "checks": {
+    "k_wall_zero": true,
+    "nut_wall_zero": true,
+    "all_cells_viscous_branch": true,
+    "omega_matches_viscous_value": true
+  },
+  "passed": true
+}
