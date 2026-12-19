@@ -1,0 +1,41 @@
+name: OpenFOAM validation (manual)
+
+# Runs the straight-pipe validation case in the pinned OpenFOAM container.
+# Manual only: a full run takes far longer than a unit-test job.
+on:
+  workflow_dispatch:
+    inputs:
+      mesh_level:
+        description: "Mesh level (0.75 = coarse)"
+        default: "0.75"
+      iterations:
+        description: "simpleFoam iterations"
+        default: "3000"
+
+jobs:
+  straight-pipe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    defaults:
+      run:
+        working-directory: python
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python -m pip install -e .
+      - name: Write, run and check
+        run: |
+          python -m samfoam.validate_pipe all ../runs/pipe \
+            --mesh-level "${{ inputs.mesh_level }}" \
+            --iterations "${{ inputs.iterations }}" --mode docker
+      - name: Upload logs and results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: straight-pipe-results
+          path: |
+            runs/pipe/log.*
+            runs/pipe/samfoam_*.json
+            runs/pipe/postProcessing/**

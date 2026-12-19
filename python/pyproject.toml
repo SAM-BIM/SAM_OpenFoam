@@ -1,0 +1,20 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "samfoam"
+version = "0.1.0"
+description = "Headless OpenFOAM pipeline for duct-fitting pressure-loss coefficients (SAM-BIM)"
+license = { text = "LGPL-3.0-or-later" }
+requires-python = ">=3.10"
+dependencies = []
+
+[project.optional-dependencies]
+test = ["pytest>=8"]
+
+[tool.setuptools.packages.find]
+include = ["samfoam*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

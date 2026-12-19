@@ -1,0 +1,41 @@
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 18
+VisualStudioVersion = 18.0.11217.181 d18.0
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "SAM_OpenFoam", "SAM_OpenFoam", "{5BFB2D22-7D1D-4F8F-9B91-FB04A2D473C6}"
+EndProject
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "SAM.Core.OpenFoam", "SAM_OpenFoam\SAM.Core.OpenFoam\SAM.Core.OpenFoam.csproj", "{22A4D7AE-F3E2-4675-8B06-AF65CCD6A1F5}"
+EndProject
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "SAM.Analytical.OpenFoam", "SAM_OpenFoam\SAM.Analytical.OpenFoam\SAM.Analytical.OpenFoam.csproj", "{E1E18695-0095-4ADF-920E-3B5FA6CCCC44}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Solution Items", "Solution Items", "{78FADEA2-1784-411F-A6F3-BF269A61513D}"
+	ProjectSection(SolutionItems) = preProject
+		.editorconfig = .editorconfig
+	EndProjectSection
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{22A4D7AE-F3E2-4675-8B06-AF65CCD6A1F5}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{22A4D7AE-F3E2-4675-8B06-AF65CCD6A1F5}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{22A4D7AE-F3E2-4675-8B06-AF65CCD6A1F5}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{22A4D7AE-F3E2-4675-8B06-AF65CCD6A1F5}.Release|Any CPU.Build.0 = Release|Any CPU
+		{E1E18695-0095-4ADF-920E-3B5FA6CCCC44}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{E1E18695-0095-4ADF-920E-3B5FA6CCCC44}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{E1E18695-0095-4ADF-920E-3B5FA6CCCC44}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{E1E18695-0095-4ADF-920E-3B5FA6CCCC44}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(NestedProjects) = preSolution
+		{22A4D7AE-F3E2-4675-8B06-AF65CCD6A1F5} = {5BFB2D22-7D1D-4F8F-9B91-FB04A2D473C6}
+		{E1E18695-0095-4ADF-920E-3B5FA6CCCC44} = {5BFB2D22-7D1D-4F8F-9B91-FB04A2D473C6}
+	EndGlobalSection
+	GlobalSection(ExtensibilityGlobals) = postSolution
+		SolutionGuid = {E0AF9175-EC15-4CD2-8E34-8317CCA0AAB0}
+	EndGlobalSection
+EndGlobal
