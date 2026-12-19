@@ -1,15 +1,16 @@
 # WP1 increment 1 - v2606 low-Re wall boundary conditions and local mesh-study driver - PR record
 
 Phase 4 plan WP1 item 1 (`documentation/Plan-Phase4-WallTreatment-MeshStudy-Elbow.md`, merged `bf704a68`). Base:
-`sow/2026-Q4` (`086d9fa`). Branch: `claude/wp1-lowre-wall-bcs`. PR: #4. Validated content SHA (revision 2, after
-review 1): `277d9fbab588f203b401c2061395b1077f716df0`; revision 1 was `b3f716bb`. Record-only commits follow; the final
+`sow/2026-Q4` (`086d9fa`). Branch: `claude/wp1-lowre-wall-bcs`. PR: #4. Validated content SHA (revision 3, after
+review 2): `fa93938a1d16091654ee44f2995396b049b01633`; revision 2 was `277d9fb`, revision 1 `b3f716bb`. Record-only commits follow; the final
 PR head and hosted checks are in the PR description. Merge needs owner approval (AGENTS.md). `PROJECT_PROGRESS.md` is not touched.
 
 ## Status
-Revision 2 ready for review. WP1 item 1 is done: the wall-resolved BC set is confirmed against the v2606 sources and
-checked on a real v2606 run. Review 1 is addressed (section "Review log"). The three-mesh study (WP1 items 2-7) is
+Revision 3 ready for review. WP1 item 1 is done: the wall-resolved BC set is confirmed against the v2606 sources and
+checked on a real v2606 run. Reviews 1 and 2 are addressed (sections "Revision 2" and "Revision 3"). The three-mesh study (WP1 items 2-7) is
 **prepared for local execution, not run**. Its driver, tests, guide and a pipeline pilot are in this PR. Running the
-study is the owner's, on a workstation (owner decision: keep Python, run locally).
+study is the owner's, on a workstation (owner decision: keep Python, run locally). **The production study is on hold**
+until the owner releases it.
 
 ## Work
 - `python/samfoam/straight_pipe.py`: `PipeCase.wall_treatment` (`"wall_functions"` default, PR #1 set unchanged;
@@ -62,6 +63,36 @@ study is the owner's, on a workstation (owner decision: keep Python, run locally
 - **Guide.** `documentation/WP1-Mesh-Study-Local-Run.md`.
 - **Pilot evidence.** `documentation/wp1-evidence/mesh-study-pilot/`.
 
+## Revision 3 (review 2)
+- **No pilot/production case reuse.** `write` records the study kind and levels in `samfoam_study.json`.
+  - A folder of the other kind, or with other levels, is refused, even with `--force`.
+  - A mismatched mesh folder is refused. With `--force` it is deleted (only if it holds a samfoam case) and rewritten.
+  - `run` and `check` refuse a folder with no record or of the other kind, and any mesh whose parameters are not this
+    study's.
+  - Run records carry the hash of the case parameters: a mesh is skipped, or evaluated, only when the hash matches.
+- **No extrapolation when mesh validation fails.** Validation covers, per mesh, checkMesh OK, section area against the
+  polygon, y+ max <= 1.5, converged, wall BCs, imbalance <= 0.1 % and drift <= 0.1 %. Across meshes it covers achieved
+  ratios >= 1.3 and the largest drift < 10 % of the smallest mesh-to-mesh change of f. If any of these fails, f_ext
+  and e_ext are withheld for every quantity.
+- **WP1 acceptance gates enforced** (`GATES`; plan section 6 plus the review-2 rules):
+  - production study only;
+  - mesh validation;
+  - fine f against Colebrook <= 3 %;
+  - fine GCI on f <= 2 %, which needs monotonic convergence and p in 0.5-3;
+  - y+ max <= 1.5 on every mesh; meshes above the target of 1 are listed as exceptions to document;
+  - imbalance <= 0.1 %;
+  - drift <= 0.1 %;
+  - drift/mesh change <= 10 %;
+  - ratio >= 1.3.
+
+  `check` exits 0 for production only if all pass, and for the pilot only if every per-mesh gate passes. A pilot is
+  never accepted. The plan's straight-pipe "K_gross = 0 within fit uncertainty" is left to WP2.
+- **Owner-accepted rules recorded in the plan.** Section 6 now lists p in 0.5-3 and drift below 10 % of the
+  mesh-to-mesh change.
+- **Tests.** 29 new cases in `python/tests/test_mesh_study.py`. Seven mutations each fail at least one test:
+  extrapolation not gated, kind check removed, write accepting another study's folder, per-case match removed,
+  Colebrook gate off, iterative gate off, run hash ignored.
+
 ## Decisions and assumptions
 - Wall-resolved set: k `fixedValue 0`; omega `omegaWallFunction` with `blending stepwise` (the v2606 default, written
   explicitly); nut `nutLowReWallFunction`. Within the options plan WP1 item 1 allows.
@@ -69,8 +100,8 @@ study is the owner's, on a workstation (owner decision: keep Python, run locally
 - The official `turbulentFlatPlate` tutorial's `blended true` is not read by v2606 and is silently ignored; not copied.
 - Growth cap 1.25 and target y+ 0.5 at mesh level 1 are generator defaults, not owner decisions; y+ <= 1 is the plan's
   gate.
-- **Provisional, for review: the asymptotic range for a Richardson value.** It requires monotonic convergence, observed
-  order p within 0.5-3, and GCI_32 / (r21^p GCI_21) within 1 +- 0.10. The ratio test alone is weak: with a constant
+- **The asymptotic range for a Richardson value** requires monotonic convergence, an observed order p within 0.5-3
+  (owner-accepted in review 2), mesh validation passing, and GCI_32 / (r21^p GCI_21) within 1 +- 0.10. The ratio test alone is weak: with a constant
   ratio, three grids fit a power law exactly, so the ratio is about phi1/phi2 by construction.
 - Study f is on the mesh hydraulic diameter and the bulk velocity from the inlet flux. The polygon section is 0.41 %
   smaller in area than the circle at L1p00.
@@ -79,8 +110,11 @@ study is the owner's, on a workstation (owner decision: keep Python, run locally
 ## Validation
 | Check | Where | Result |
 |---|---|---|
-| `cd python && python -m pytest -q` (revision 2) | local, working tree | PASS, 161 passed |
-| Same, clean `git archive 277d9fb` export, fresh venv, `pip install "python[test]"` | local | PASS, 161 passed |
+| `cd python && python -m pytest -q` (revision 3) | local, working tree | PASS, 190 passed |
+| Same, clean `git archive fa93938` export, fresh venv, `pip install "python[test]"` | local | PASS, 190 passed |
+| Seven mutations of the revision-3 guards and gates | local | each fails at least one test |
+| Pilot re-run with revision 3 (`all ../runs/wp1_pilot --pilot --cores 4`) | local Docker v2606 | pipeline PASS (exit 0, every per-mesh gate passes); acceptance FAIL as designed: pilot kind, coarse ratio 1.299, f +14.5 % vs Colebrook (developing flow), oscillatory so no GCI; no Richardson value reported. Production `check`/`run` on the pilot folder refused, exit 2 |
+| Revision 2: pytest; clean export of `277d9fb` | local | PASS, 161 passed |
 | New verifier tests against the revision-1 verifier | local | 21 of 25 fail as intended (defect reproduced) |
 | Celik et al. (2008) Table 1 example | unit test | p 1.534, phi_ext 6.1685, e_a 1.50 %, e_ext 1.71 %, GCI 2.17 %: matches |
 | Hardened checker on the committed smoke case and the negative control | local | PASS (output identical to committed); FAIL |
@@ -96,11 +130,15 @@ Pilot (10 D pipe, planes 4-8 D, plug inlet; pipeline check only, **not** the stu
 
 | Mesh | Cells | y+ max | f (D_h, U_b) | iterations | solve wall time, 4 cores | gates |
 |---|---|---|---|---|---|---|
-| L1p00 | 52 000 | 0.952 | 0.026999 | 245 | 35 s | PASS |
-| L1p31 | 114 244 | 0.780 | 0.027838 | 339 | 200 s | PASS |
-| L1p71 | 255 476 | 0.640 | 0.027592 | 520 | 794 s | PASS |
+| L1p00 | 52 000 | 0.952 | 0.026999 | 245 | 41 s | PASS |
+| L1p31 | 114 244 | 0.780 | 0.027838 | 339 | 220 s | PASS |
+| L1p71 | 255 476 | 0.640 | 0.027593 | 541 | 1 001 s | PASS |
 
-Inlet and plane areas match the polygon to 4e-10, the mass imbalance is below 1e-9, and every mesh passes the wall-BC
+These are the revision-3 re-run figures (committed evidence). Revision 2's run gave the same f to 1e-6 with
+35/200/794 s and 520 iterations on the finest mesh; wall time on this shared container varies.
+
+The revision-3 gates on this run: every per-mesh gate passes, and drift/mesh change is 0.058. Mesh validation fails
+only on the pilot's coarse ratio of 1.299, so no Richardson value is reported, and WP1 acceptance fails. Inlet and plane areas match the polygon to 4e-10, the mass imbalance is below 1e-9, and every mesh passes the wall-BC
 check after reconstructPar. f converges oscillatorily (R = -0.29), so the driver correctly reports no observed order
 and no extrapolation. Developing flow at 4-8 D does not give a fit with R^2 = 1 (0.998-0.9997). Parallel and serial on
 the 52 000-cell mesh: 31 s and 245 iterations against 77 s and 238 iterations.
@@ -125,8 +163,8 @@ python -m samfoam.verify_wall_bcs all ../runs/wr_smoke --mode docker
   `documentation/Reference-Selection-Criteria.md`); the sudden-expansion acceptance band, fixed before WP2 results.
 
 ## Next step
-1. Review revision 2, including the provisional asymptotic-range rule.
-2. After merge, the owner runs on a workstation:
+1. Review revision 3.
+2. After merge, and only once the owner releases the production study, run on a workstation:
    `python -m samfoam.mesh_study all ../runs/wp1 --cores <N> --mode docker`, then `collect`.
 3. The results and evidence then go to a new WP1 results branch and PR, where they are assessed against Colebrook and
    the GCI.
