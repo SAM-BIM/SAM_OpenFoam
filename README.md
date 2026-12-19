@@ -52,7 +52,7 @@ SAM_OpenFoam/          C# projects (SAM.Core.OpenFoam, SAM.Analytical.OpenFoam) 
 
 - OpenFOAM **v2606** (openfoam.com), run in a pinned Docker image so results are
   reproducible on any machine.
-- Default image: `opencfd/openfoam-default:2606`. Override with
+- Default image: `opencfd/openfoam-run:2606`. Override with
   `SAMFOAM_IMAGE`; override the environment script with `SAMFOAM_BASHRC`.
 - `simpleFoam`, k-ω SST, wall functions (first validation setup).
 

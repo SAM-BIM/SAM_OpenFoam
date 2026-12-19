@@ -199,8 +199,11 @@ def _plane_function(name: str, z: float) -> str:
         {{
             type        cuttingPlane;
             planeType   pointAndNormal;
-            point       (0 0 {z:.9g});
-            normal      (0 0 1);
+            pointAndNormalDict
+            {{
+                point   (0 0 {z:.9g});
+                normal  (0 0 1);
+            }}
             interpolate false;
         }}
         operation       areaAverage;

@@ -13,7 +13,8 @@ import subprocess
 from pathlib import Path
 
 # Pinned solver build. Override with SAMFOAM_IMAGE if the tag differs locally.
-DEFAULT_IMAGE = os.environ.get("SAMFOAM_IMAGE", "opencfd/openfoam-default:2606")
+# `openfoam-run` is the OpenCFD run-time image; `openfoam-default` has no 2606 tag (last: 2512).
+DEFAULT_IMAGE = os.environ.get("SAMFOAM_IMAGE", "opencfd/openfoam-run:2606")
 # Environment script inside the opencfd images / Debian packages.
 DEFAULT_BASHRC = os.environ.get("SAMFOAM_BASHRC", "/usr/lib/openfoam/openfoam2606/etc/bashrc")
 
