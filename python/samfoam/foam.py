@@ -91,19 +91,104 @@ def run(case_dir: Path, mode: str = "docker", image: str = DEFAULT_IMAGE,
     mode="docker": inside the pinned container (the case folder is mounted).
     mode="native": with an OpenFOAM installation already on this machine.
     """
-    case_dir = Path(case_dir).resolve()
     if cores != 1:
         raise NotImplementedError("parallel runs are not wired up yet")
-    script = f"source {shlex.quote(bashrc)} && ./Allrun"
+    run_script(case_dir, "./Allrun", mode=mode, image=image, bashrc=bashrc)
+
+
+# ----- ASCII field and mesh readers (verification and post-processing) ----------------------------
+
+def _strip_comments(text: str) -> str:
+    import re
+    text = re.sub(r"/\*.*?\*/", "", text, flags=re.S)
+    return re.sub(r"//[^\n]*", "", text)
+
+
+def _parse_scalar_list(text: str, start: int) -> tuple[list[float], int]:
+    """Parse 'N ( v1 v2 ... )' (or 'N{v}') starting at ``start``; return values and end index."""
+    import re
+    m = re.compile(r"\s*(\d+)\s*([({])").match(text, start)
+    if not m:
+        raise ValueError("expected a counted list")
+    n, bracket = int(m.group(1)), m.group(2)
+    if bracket == "{":
+        end = text.index("}", m.end())
+        return [float(text[m.end():end])] * n, end + 1
+    end = text.index(")", m.end())
+    values = [float(v) for v in text[m.end():end].split()]
+    if len(values) != n:
+        raise ValueError(f"list length {len(values)} != {n}")
+    return values, end + 1
+
+
+def _parse_value(text: str, keyword: str, n_default: int | None = None) -> list[float] | float:
+    import re
+    m = re.compile(rf"\b{keyword}\s+(uniform|nonuniform)\s+").search(text)
+    if not m:
+        raise ValueError(f"no {keyword} entry")
+    rest = m.end()
+    if m.group(1) == "uniform":
+        return float(text[rest:text.index(";", rest)])
+    rest = text.index(">", rest) + 1 if text.startswith("List<", rest) else rest
+    values, _ = _parse_scalar_list(text, rest)
+    return values
+
+
+def read_scalar_field(path: Path) -> dict:
+    """Read an ASCII volScalarField: {'internal': list|float, 'boundary': {patch: {'type', 'value'}}}."""
+    import re
+    text = _strip_comments(Path(path).read_text())
+    head, _, bfield = text.partition("boundaryField")
+    out = {"internal": _parse_value(head, "internalField"), "boundary": {}}
+    for m in re.finditer(r"(\w+)\s*\{([^{}]*)\}", bfield):
+        body = m.group(2)
+        ptype = re.search(r"\btype\s+(\w+)\s*;", body)
+        entry = {"type": ptype.group(1) if ptype else None}
+        if re.search(r"\bvalue\s", body):
+            entry["value"] = _parse_value(body, "value")
+        out["boundary"][m.group(1)] = entry
+    return out
+
+
+def read_patches(case_dir: Path) -> dict[str, dict]:
+    """Patch name -> {'type', 'nFaces', 'startFace'} from constant/polyMesh/boundary."""
+    import re
+    text = _strip_comments((Path(case_dir) / "constant" / "polyMesh" / "boundary").read_text())
+    text = text[text.index("}") + 1:]  # skip the FoamFile header
+    patches = {}
+    for m in re.finditer(r"(\w+)\s*\{([^{}]*)\}", text):
+        body = m.group(2)
+        patches[m.group(1)] = {
+            "type": re.search(r"\btype\s+(\w+)", body).group(1),
+            "nFaces": int(re.search(r"\bnFaces\s+(\d+)", body).group(1)),
+            "startFace": int(re.search(r"\bstartFace\s+(\d+)", body).group(1)),
+        }
+    return patches
+
+
+def read_owner(case_dir: Path) -> list[int]:
+    import re
+    text = _strip_comments((Path(case_dir) / "constant" / "polyMesh" / "owner").read_text())
+    body = text[text.index("}") + 1:]
+    m = re.search(r"(\d+)\s*\(", body)
+    values, _ = _parse_scalar_list(body, m.start())
+    return [int(v) for v in values]
+
+
+def run_script(case_dir: Path, script: str, mode: str = "docker", image: str = DEFAULT_IMAGE,
+               bashrc: str = DEFAULT_BASHRC) -> None:
+    """Run a shell snippet in the case directory with the OpenFOAM environment sourced."""
+    case_dir = Path(case_dir).resolve()
+    full = f"source {shlex.quote(bashrc)} && {script}"
     if mode == "docker":
         if shutil.which("docker") is None:
             raise RuntimeError("docker not found on PATH")
         cmd = ["docker", "run", "--rm", "-v", f"{case_dir}:/case", "-w", "/case"]
         if hasattr(os, "getuid"):
             cmd += ["-u", f"{os.getuid()}:{os.getgid()}"]
-        cmd += ["--entrypoint", "/bin/bash", image, "-c", script]
+        cmd += ["--entrypoint", "/bin/bash", image, "-c", full]
     elif mode == "native":
-        cmd = ["/bin/bash", "-c", script]
+        cmd = ["/bin/bash", "-c", full]
     else:
         raise ValueError("mode must be 'docker' or 'native'")
     subprocess.run(cmd, cwd=case_dir, check=True)

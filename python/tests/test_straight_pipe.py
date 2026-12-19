@@ -101,3 +101,65 @@ def test_read_surface_field_value_missing(tmp_path):
 def test_estimated_yplus_in_wall_function_range_at_default_level():
     yp = PipeCase().estimated_wall_yplus()
     assert 30 <= yp <= 100
+
+
+# ----- WP1: wall treatment modes --------------------------------------------------------------
+
+def _wall_entry(case_dir, field_name):
+    text = (case_dir / "0" / field_name).read_text()
+    block = text[text.index("    wall\n"):]
+    return block[: block.index("}")]
+
+
+@pytest.mark.parametrize("mode,expected", [
+    ("wall_functions", {"k": "kqRWallFunction", "omega": "omegaWallFunction", "nut": "nutkWallFunction"}),
+    ("wall_resolved", {"k": "fixedValue", "omega": "omegaWallFunction", "nut": "nutLowReWallFunction"}),
+])
+def test_wall_bcs_per_mode(tmp_path, mode, expected):
+    if mode == "wall_resolved":
+        case = PipeCase.mvp_wall_resolved(end_iterations=10)
+    else:
+        case = PipeCase(mesh_level=0.5, end_iterations=10)
+    d = write_case(case, tmp_path / mode)
+    for field_name, bc in expected.items():
+        assert f"type {bc};" in _wall_entry(d, field_name), field_name
+    if mode == "wall_resolved":
+        assert "value uniform 0;" in _wall_entry(d, "k")
+        assert "blending stepwise;" in _wall_entry(d, "omega")
+
+
+def test_wall_resolved_refines_the_wall_cell():
+    base = PipeCase.mvp_wall_resolved()
+    fine = PipeCase.mvp_wall_resolved(mesh_level=1.3)
+    assert fine.first_cell_height() == pytest.approx(base.first_cell_height() / 1.3, rel=1e-12)
+    assert fine.wall_growth_ratio() < base.wall_growth_ratio()
+    # Systematic refinement of a geometric layer: growth ratio ~ base_growth ** (1/r).
+    assert fine.wall_growth_ratio() == pytest.approx(base.wall_growth_ratio() ** (1 / 1.3), rel=2e-3)
+
+
+def test_wall_functions_keep_the_wall_cell_fixed():
+    assert PipeCase(mesh_level=1.3).first_cell_height() == pytest.approx(PipeCase().first_cell_height())
+
+
+def test_mvp_wall_resolved_preset():
+    case = PipeCase.mvp_wall_resolved()
+    case.validate()
+    assert case.re == pytest.approx(26876, abs=1)
+    assert case.estimated_wall_yplus() == pytest.approx(0.5, rel=1e-6)
+    assert case.wall_growth_ratio() <= case.max_wall_growth
+
+
+@pytest.mark.parametrize("kwargs,message", [
+    (dict(target_yplus=2.0), "target_yplus <= 1"),
+    (dict(n_radial=10), "wall-layer growth"),
+])
+def test_wall_resolved_validation(kwargs, message):
+    with pytest.raises(ValueError, match=message):
+        PipeCase.mvp_wall_resolved(**kwargs).validate()
+
+
+def test_wall_functions_validation():
+    with pytest.raises(ValueError, match="target_yplus >= 30"):
+        PipeCase(target_yplus=5.0).validate()
+    with pytest.raises(ValueError, match="wall_treatment"):
+        PipeCase(wall_treatment="automatic").validate()
