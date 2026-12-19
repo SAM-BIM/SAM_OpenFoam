@@ -55,6 +55,15 @@ def test_write_case_creates_complete_case(tmp_path):
     assert _case_from_dir(d).mesh_level == 0.5
 
 
+def test_sampling_planes_use_point_and_normal_dict(tmp_path):
+    # OpenFOAM v2606 aborts with "Entry 'pointAndNormalDict' not found" if point/normal
+    # sit directly in the cuttingPlane dictionary (found on the first real run).
+    d = write_case(PipeCase(mesh_level=0.5, end_iterations=10), tmp_path / "c")
+    text = (d / "system" / "controlDict").read_text()
+    assert text.count("pointAndNormalDict") == 2
+    assert re.search(r"pointAndNormalDict\s*\{\s*point\s+\(0 0 8\);\s*normal\s+\(0 0 1\);", text)
+
+
 def _fake_postprocessing(d, name, rows):
     p = d / "postProcessing" / name / "0"
     p.mkdir(parents=True)
