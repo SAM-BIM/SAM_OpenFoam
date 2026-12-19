@@ -69,11 +69,34 @@ design and balancing course (building services learning tool).
   supplied by the owner); review 3 approved revision 3 to merge.
 - Open: exact v2606 low-Re wall BCs (before WP1); elbow reference source and its licensing (WP0).
 
+## 2026-12-19 closeout: PR #3, WP0 K convention and fitting library contract (merged)
+
+- PR: https://github.com/SAM-BIM/SAM_OpenFoam/pull/3, base `sow/2026-Q4`, merge commit `feff2c61` (owner-approved).
+  Tested content `a5324b32` (revision 2); final head `3b9d8970` (record only). Record:
+  `documentation/WP0-K-Convention-Library-Contract-PR.md`.
+- Status: merged. Documentation, schema, validation code, CI filter, tests. No CFD.
+- Work: `documentation/K-Convention.md` (normative: library K is excess K; friction counted once by the network
+  solver over the full centreline length; CFD records use the case's measured f; extraction verification kept apart
+  from agreement with Colebrook; two straight-pipe regression cases; L_eq and reference velocity per type);
+  `python/samfoam/schema/fitting-record.v1.schema.json` (v1.0.0); `python/samfoam/library.py` (finite numbers,
+  fitting rules, gross/excess consistency, single-point scalar applicability, generated/approved stores, licensing
+  gate, active approved selection, `check_use`); `library/` stores (empty) and two example records;
+  `documentation/Reference-Selection-Criteria.md` (C7a validation use required, C7b redistribution recorded);
+  `library/**` added to the Python CI path filters; jsonschema as optional extra.
+- Validation: local `cd python && python -m pytest -q` 92 passed (also in a clean venv with `.[test]`); reproduced
+  review failures turned into regression tests; mutation checks on seven rules. GitHub at `3b9d8970`: Build
+  (Windows), Python tests, SPDX PASS. Independent review (GPT, supplied by the owner): revision 1 changes requested,
+  revision 2 approved.
+- Decisions: CFD records use `friction_basis = cfd_measured` (refines the plan's Colebrook f for CFD records);
+  schema v1 = one operating point per record; L_eq for reducers and tees provisional.
+- Open actions: published elbow reference selection (owner, licensed copies; criteria document); sudden-expansion
+  acceptance band before WP2 results; v2606 low-Re wall BCs (start of WP1).
+
 ## Validation status
 
 | Check | Result |
 | --- | --- |
-| Python unit tests (37) | PASS (local and GitHub, 2026-12-19) |
+| Python unit tests (92) | PASS (local and GitHub, 2026-12-19, after PR #3) |
 | blockMesh / checkMesh | PASS (local Docker, v2606; Mesh OK) |
 | simpleFoam convergence | PASS (converged at iteration 333, residualControl) |
 | f_CFD vs Colebrook | PASS at one coarse mesh (-3.4 %); mesh independence NOT RUN |
@@ -91,10 +114,11 @@ design and balancing course (building services learning tool).
 - k and omega convection schemes are first-order upwind; scheme sensitivity not yet checked.
 - Inlet is a uniform plug profile; the 40D development length is relied on. Fittings
   will need a mapped, fully developed inlet.
-- Licensing of published K tables (e.g. ASHRAE) for redistribution: check before shipping.
+- Licensing of published K tables (e.g. ASHRAE) for redistribution: check before shipping (criteria C7a/C7b).
+- Open action: select the published elbow reference (owner, licensed copies) before WP3.
+- Open action: set the sudden-expansion acceptance band before WP2 results.
 
 ## Next action
 
-WP0 on a feature branch: `documentation/K-Convention.md`, versioned JSON Schema for library records, example records
-(generated and approved stores), validation tests (incl. both straight-pipe regression cases), reference-selection
-criteria. No CFD until WP1.
+WP1 on a feature branch, starting with verification of the OpenFOAM v2606 low-Re wall boundary conditions, then the
+wall-resolved straight pipe at D = 0.125 m, U = 3.2595 m/s (Re about 26 876) on three systematically refined meshes.
