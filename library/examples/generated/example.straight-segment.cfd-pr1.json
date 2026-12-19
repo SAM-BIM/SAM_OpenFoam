@@ -3,7 +3,7 @@
   "id": "example.straight-segment.cfd-pr1",
   "record_version": 1,
   "example": true,
-  "description": "Example: the PR #1 CFD straight pipe treated as a 15 D 'fitting' between its sampling planes (40 D and 55 D). A correct method gives K_excess = 0; the nonzero value shows why generated coefficients are not approved automatically (one coarse wall-function mesh, f_CFD 3.4 % below Colebrook).",
+  "description": "Example: the PR #1 CFD straight pipe treated as a 15 D segment between its sampling planes (40 D and 55 D). Extraction check: with the case's own measured friction factor, K_excess = 0 (here by construction, because f was measured on the same two planes). Physical agreement is a separate check: f_CFD is 3.4 % below smooth Colebrook (0.018996 vs 0.019656), which is not part of K. Generated, not approved: one coarse wall-function mesh, no GCI.",
   "fitting": {
     "type": "straight_segment",
     "shape": "round",
@@ -25,7 +25,7 @@
     }
   },
   "coefficient": {
-    "k_excess": -0.009895928856381131,
+    "k_excess": 0.0,
     "k_gross": 0.28493858638400005,
     "path": "single"
   },
@@ -36,8 +36,9 @@
     "reference_section": "pipe, D = 0.2 m",
     "reference_planes": "stated",
     "leq_over_d": 15.0,
-    "friction_factor": 0.019655634349358745,
-    "friction_basis": "smooth Colebrook at the record Re"
+    "friction_factor": 0.018995905758933337,
+    "friction_basis": "cfd_measured",
+    "friction_note": "Developed-flow friction factor measured in the same run (planes at 40 D and 55 D). Smooth Colebrook at this Re is 0.019656."
   },
   "validity": {
     "reynolds": {

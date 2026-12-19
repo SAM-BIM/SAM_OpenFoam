@@ -44,9 +44,11 @@ def _store_record():
 def _tee_record():
     r = _store_record()
     r["id"] = "test.tee"
+    r.pop("formula", None)
     r["fitting"].update(type="tee_dividing", parameters={"branch_area_ratio": 0.64})
-    r["validity"] = {"reynolds": {"min": 1e4, "max": 1e5}, "flow_ratio": {"min": 0.0, "max": 1.0},
-                     "parameters": {"branch_area_ratio": {"min": 0.5, "max": 1.0}}}
+    r["validity"] = {"reynolds": {"min": 1e4, "max": 1e5}, "reynolds_justification": "test",
+                     "flow_ratio": {"min": 0.3, "max": 0.3},
+                     "parameters": {"branch_area_ratio": {"min": 0.64, "max": 0.64}}}
     r["flow"]["flow_ratio"] = 0.3
     r["coefficient"]["path"] = "branch"
     r["convention"]["reference_velocity"] = "combined_flow"
@@ -72,12 +74,16 @@ def test_example_records_are_valid(path):
 
 
 def test_generated_example_matches_pr1_evidence():
+    """Extraction check uses the case's own measured f (K_excess = 0); physical agreement with
+    Colebrook is a separate check and is not part of K."""
     record = _load(GEN_EXAMPLE)
     ev = _load(REPO / "documentation" / "straight-pipe-evidence" / "mesh-0.75" / "samfoam_result.json")
     assert record["coefficient"]["k_gross"] == pytest.approx(ev["f_cfd"] * 15.0, rel=1e-12)
-    assert record["convention"]["friction_factor"] == pytest.approx(ev["f_colebrook"], rel=1e-12)
-    # A correct method would give 0; the coarse wall-function run gives about -0.0099.
-    assert record["coefficient"]["k_excess"] == pytest.approx(-0.009896, abs=1e-6)
+    assert record["convention"]["friction_basis"] == "cfd_measured"
+    assert record["convention"]["friction_factor"] == pytest.approx(ev["f_cfd"], rel=1e-12)
+    assert record["coefficient"]["k_excess"] == pytest.approx(0.0, abs=1e-12)
+    # Physical agreement (WP1 gate, separate from K): f_CFD vs smooth Colebrook.
+    assert ev["f_cfd"] / ev["f_colebrook"] - 1 == pytest.approx(-0.0336, abs=5e-4)
 
 
 # ----- schema rejections -------------------------------------------------------------------------
@@ -276,3 +282,177 @@ def test_check_use_flags_out_of_range():
     joined = " | ".join(findings)
     assert "Re 5000 outside" in joined and "branch_area_ratio 0.4 outside" in joined
     assert "flow_ratio not given" in joined
+    assert "flow_ratio 0.5 outside" in " ".join(lib.check_use(r, 2e4, {"branch_area_ratio": 0.64}, 0.5))
+
+
+# ----- review 1 of PR #3: reproduced failures and their rules ------------------------------------
+
+def test_b1_scalar_not_applicable_at_other_area_ratio():
+    """Reproduced: check_use accepted area ratio 0.25 for the K = 0.1296 record (Borda-Carnot gives
+    0.5625 there). The scalar applies only at its own geometry; the formula range does not widen it."""
+    r = _load(APP_EXAMPLE)
+    assert r["formula"]["valid_for"]["parameters"]["area_ratio"] == {"min": 0.0, "max": 1.0}
+    assert lib.check_use(r, 2e4, {"area_ratio": 0.64}) == []
+    assert lib.check_use(r, 2e4, {"area_ratio": (0.100 / 0.125) ** 2}) == []
+    assert "area_ratio 0.25 outside" in " ".join(lib.check_use(r, 2e4, {"area_ratio": 0.25}))
+
+
+def test_b1_geometry_range_must_be_a_single_point():
+    r = _store_record()
+    r["validity"]["parameters"]["area_ratio"] = {"min": 0.0, "max": 1.0}
+    assert "must be the single point" in _problems(r)
+
+
+def test_b1_flow_ratio_range_must_be_a_single_point():
+    r = _tee_record()
+    r["validity"]["flow_ratio"] = {"min": 0.0, "max": 1.0}
+    assert "flow_ratio must be the single point" in _problems(r)
+
+
+def test_b1_reynolds_range_needs_justification():
+    r = _store_record()
+    del r["validity"]["reynolds_justification"]
+    assert "reynolds_justification" in _problems(r)
+    r["validity"]["reynolds"] = {"min": 2e4, "max": 2e4}
+    r.pop("formula")
+    lib.validate_record(r)
+
+
+def test_b1_formula_must_contain_the_record():
+    r = _store_record()
+    r["formula"]["valid_for"]["parameters"]["area_ratio"] = {"min": 0.0, "max": 0.5}
+    assert "outside formula.valid_for" in _problems(r)
+
+
+def _reproduced_bad_expansion():
+    r = _store_record()
+    r["convention"]["reference_velocity"] = "downstream_bulk"
+    r["fitting"]["parameters"] = {}
+    r["validity"]["parameters"] = {}
+    r.pop("formula")
+    r["coefficient"].update(k_excess=float("nan"), k_gross=None)
+    return r
+
+
+def test_b2_reproduced_record_rejected_from_approved_store():
+    with pytest.raises(lib.RecordError):
+        lib.check_store_admission(_reproduced_bad_expansion(), "approved")
+
+
+@pytest.mark.parametrize("value", [float("nan"), float("inf"), float("-inf")])
+def test_b2_non_finite_numbers_rejected(value):
+    r = _store_record()
+    r["coefficient"]["k_excess"] = value
+    r["coefficient"]["k_gross"] = None
+    assert "non-finite" in _problems(r)
+
+
+def test_b2_non_finite_json_tokens_rejected_on_load(tmp_path):
+    text = json.dumps(_store_record()).replace('"k_excess": 0.1295999999999999', '"k_excess": NaN')
+    assert "NaN" in text
+    with pytest.raises(ValueError, match="non-finite"):
+        lib.loads_record(text)
+    (tmp_path / "r.json").write_text(text, encoding="utf-8")
+    with pytest.raises(lib.RecordError, match="non-finite"):
+        lib.load_store(tmp_path, "approved")
+
+
+def test_b2_sudden_expansion_needs_upstream_velocity():
+    r = _store_record()
+    r["convention"]["reference_velocity"] = "downstream_bulk"
+    assert "upstream_bulk" in _problems(r)
+
+
+def test_b2_sudden_expansion_needs_its_geometry():
+    r = _store_record()
+    r["fitting"]["parameters"] = {}
+    r["validity"]["parameters"] = {}
+    r.pop("formula")
+    assert "needs parameters ['area_ratio']" in _problems(r)
+
+
+def test_b2_sudden_contraction_uses_downstream_velocity():
+    r = _store_record()
+    r["fitting"]["type"] = "sudden_contraction"
+    assert "downstream_bulk" in _problems(r)
+    r["convention"]["reference_velocity"] = "downstream_bulk"
+    lib.validate_record(r)
+
+
+def test_b2_parameter_domain_enforced():
+    r = _store_record()
+    r["fitting"]["parameters"]["area_ratio"] = 1.2
+    assert "outside its physical domain" in _problems(r)
+
+
+def _bend(leq):
+    r = _store_record()
+    r.pop("formula")
+    r["fitting"].update(type="bend", parameters={"angle_deg": 90.0, "r_over_d": 1.0})
+    r["validity"]["parameters"] = {"angle_deg": {"min": 90.0, "max": 90.0}, "r_over_d": {"min": 1.0, "max": 1.0}}
+    r["convention"].update(reference_velocity="section_bulk", leq_over_d=leq, friction_factor=0.0241,
+                           friction_basis="colebrook_smooth")
+    r["coefficient"].update(k_gross=None, k_excess=0.2)
+    return r
+
+
+def test_b2_bend_equivalent_length_rule():
+    lib.validate_record(_bend(math.pi / 2))
+    assert "needs leq_over_d" in _problems(_bend(1.0))
+
+
+def test_b2_straight_segment_equivalent_length_rule():
+    r = _load(GEN_EXAMPLE)
+    r["convention"]["leq_over_d"] = 10.0
+    assert "needs leq_over_d = 15.0" in _problems(r)
+
+
+def test_b2_cfd_records_use_measured_friction():
+    r = _load(GEN_EXAMPLE)
+    r["convention"]["friction_basis"] = "colebrook_smooth"
+    assert "cfd_measured" in _problems(r)
+
+
+def test_b2_negative_excess_k_is_legitimate():
+    """Physically legitimate negative K_excess (e.g. a tee straight path) must be admitted."""
+    r = _tee_record()
+    r["coefficient"].update(path="straight", k_excess=-0.05, k_gross=None)
+    lib.check_store_admission(r, "approved")
+
+
+def test_b3_python_ci_runs_on_library_changes():
+    text = (REPO / ".github" / "workflows" / "python-tests.yml").read_text(encoding="utf-8")
+    path_lines = [line for line in text.splitlines() if line.strip().startswith("paths:")]
+    assert len(path_lines) == 2
+    assert all('"library/**"' in line for line in path_lines)
+
+
+def _version(r, version, state, superseded_by=None):
+    r = copy.deepcopy(r)
+    r["record_version"] = version
+    r["status"] = {"state": state, "reviewed_by": "test", "date": "2026-12-19", "evidence": "test"}
+    if superseded_by:
+        r["status"]["superseded_by"] = superseded_by
+    return r
+
+
+def test_s1_active_approved_excludes_superseded(tmp_path):
+    base = _store_record()
+    old = _version(base, 1, "superseded", superseded_by=base["id"])
+    new = _version(base, 2, "approved")
+    for i, r in enumerate((old, new)):
+        (tmp_path / f"{i}.json").write_text(json.dumps(r), encoding="utf-8")
+    active = lib.load_active_approved(tmp_path)
+    assert list(active) == [base["id"]] and active[base["id"]]["record_version"] == 2
+
+
+def test_s1_two_active_versions_rejected():
+    base = _store_record()
+    with pytest.raises(lib.RecordError, match="more than one approved version"):
+        lib.active_approved([_version(base, 1, "approved"), _version(base, 2, "approved")])
+
+
+def test_s1_superseded_needs_an_active_successor():
+    base = _store_record()
+    with pytest.raises(lib.RecordError, match="no active approved record"):
+        lib.active_approved([_version(base, 1, "superseded", superseded_by="missing.id")])

@@ -16,8 +16,10 @@ Every record follows `python/samfoam/schema/fitting-record.v1.schema.json` and t
 
 ```bash
 cd python && python -m pip install -e .[library]
-python -c "from samfoam.library import load_store; print(len(load_store('../library/approved', 'approved')))"
+python -c "from samfoam.library import load_active_approved; print(len(load_active_approved('../library/approved')))"
 ```
 
-A coefficient is never extrapolated outside its validity range: `samfoam.library.check_use` returns the findings the
-caller must show to the user. CFD never runs in the learner workflow; a missing coefficient is flagged and requested.
+Each record is one scalar at one operating point: it applies only at its own geometry and flow ratio, and over a
+Reynolds range only if that range is justified; a `formula` block never widens it. Outside that, `samfoam.library.check_use`
+returns the findings the caller must show to the user; nothing is extrapolated. The solver uses only active approved
+records (`load_active_approved`); superseded records stay for traceability. CFD never runs in the learner workflow; a missing coefficient is flagged and requested.

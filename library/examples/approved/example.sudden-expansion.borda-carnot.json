@@ -3,7 +3,7 @@
   "id": "example.sudden-expansion.borda-carnot",
   "record_version": 1,
   "example": true,
-  "description": "Example: sudden expansion 100 mm to 125 mm, idealised Borda-Carnot loss K = (1 - A1/A2)^2 on the upstream bulk velocity. L_eq = 0, so K_gross = K_excess. The approval fields are illustrative; no real approval took place.",
+  "description": "Example: sudden expansion 100 mm to 125 mm (area ratio 0.64), idealised Borda-Carnot loss on the upstream bulk velocity: K = (1 - 0.64)^2 = 0.1296. The scalar applies only at area ratio 0.64; the formula's own range (0-1) is in 'formula' and does not widen it. L_eq = 0, so K_gross = K_excess. The approval fields are illustrative; no real approval took place.",
   "fitting": {
     "type": "sudden_expansion",
     "shape": "round",
@@ -37,17 +37,18 @@
     "reference_planes": "tangent_planes",
     "leq_over_d": 0.0,
     "friction_factor": null,
-    "friction_basis": "Not needed: leq_over_d = 0."
+    "friction_basis": "not_needed"
   },
   "validity": {
     "reynolds": {
       "min": 10000.0,
       "max": 1000000.0
     },
+    "reynolds_justification": "The idealised Borda-Carnot loss does not depend on Re; applied to fully turbulent flow only.",
     "parameters": {
       "area_ratio": {
-        "min": 0.0,
-        "max": 1.0
+        "min": 0.6400000000000001,
+        "max": 0.6400000000000001
       }
     }
   },
@@ -81,5 +82,21 @@
     "reviewed_by": "illustrative example, not a real approval",
     "date": "2026-12-19",
     "evidence": "documentation/K-Convention.md (example)"
+  },
+  "formula": {
+    "expression": "K = (1 - area_ratio)^2, on the upstream bulk velocity",
+    "valid_for": {
+      "reynolds": {
+        "min": 10000.0,
+        "max": 1000000.0
+      },
+      "parameters": {
+        "area_ratio": {
+          "min": 0.0,
+          "max": 1.0
+        }
+      }
+    },
+    "note": "Momentum and energy balance with uniform velocity profiles."
   }
 }

@@ -13,15 +13,17 @@ acceptance bands). The choice is made once per fitting, recorded with reasons, a
 | C4 | Inlet condition | Fully developed upstream flow, or the condition stated |
 | C5 | Uncertainty | Stated uncertainty, scatter or underlying measurements identifiable |
 | C6 | Traceability | Edition, table or diagram, page; primary source preferred to a compilation that copies it |
-| C7 | Licensing | Use for validation permitted; whether values may be committed or shipped is recorded separately |
+| C7a | Validation-use permission | The licence or terms allow using the values to validate CFD results (reading, comparing, reporting the comparison) |
+| C7b | Redistribution permission | Whether the values may be committed to this repository or shipped in the library; recorded, not required |
 
-C1, C2 and C3 are required. Among candidates that meet them, prefer the best C5 and C6. A source that fails C7 can
-still be used for validation if its values stay out of the repository.
+C1, C2, C3 and **C7a are required**. Among candidates that meet them, prefer the best C5 and C6. C7b decides only
+where the values may live: without it, the comparison is reported but the source's values stay out of the repository
+and out of the library stores (store records need `redistribution = permitted`).
 
 ## 2. Process
 
 1. A person with the licensed copy reads each candidate and fills the record below. Values are not committed unless
-   C7 allows it.
+   C7b allows it.
 2. Convert the candidate's value to K_excess at the WP3 point with the f and L_eq stated in the record.
 3. Choose one reference per fitting by the rules in section 1 and record the reasons, including why the others were
    not chosen.
@@ -30,7 +32,7 @@ still be used for validation if its values stay out of the repository.
 
 ## 3. Candidates to assess for WP3 (90-degree round bend, R/D = 1)
 
-Not yet assessed: whether each meets C1-C7 has to be read from the licensed copy.
+Not yet assessed: whether each meets C1-C7b has to be read from the licensed copy.
 
 | Source | To check |
 | --- | --- |
@@ -52,8 +54,9 @@ C3 Re coverage:         range; correction used to reach Re = 26 876
 C4 inlet:               stated condition
 C5 uncertainty:         stated value or scatter
 C6 traceability:        primary or compiled; original data source
-C7 licensing:           validation use; commit/ship allowed?
-Value at WP3 point:     K_source (not committed unless C7 allows), conversion, K_excess
+C7a validation use:     permitted? (required)
+C7b redistribution:     commit/ship allowed? (recorded)
+Value at WP3 point:     K_source (not committed unless C7b allows), conversion, K_excess
 Decision:               chosen / not chosen, reasons
 Recorded by, date:
 ```
