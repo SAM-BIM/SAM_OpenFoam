@@ -1,7 +1,8 @@
 # Plan: shared K convention, fitting library contract, and the first CFD milestone
 
-Status: **draft, revision 3 (after reviews 1 and 2). Nothing in this plan is implemented.** Base `sow/2026-Q4`.
-Revisions: 1 `02bd6c4c`, 2 `486677e5`. Review findings and how each was handled: section 10.
+Status: **revision 4, approved by independent review 3 as a planning document; owner merge pending. Nothing in this
+plan is implemented.** Base `sow/2026-Q4`. Revisions: 1 `02bd6c4c`, 2 `486677e5`, 3 `ed1a76a5`. Review findings and
+how each was handled: section 10.
 
 ## 1. Context
 
@@ -21,12 +22,19 @@ Repository: https://github.com/SAM-BIM/SAM_OpenFoam (public, LGPL-3.0-or-later).
   wall y+ 30-52. Sampled cross-section 0.64 % smaller in area than the exact circle (polygonal mesh).
 - One mesh, one Re; the -3.4 % is unexplained and not attributed to the turbulence model.
 
-### MVP flow regime (assumption until the MVP building is chosen)
-Small MVHR ductwork is typically about 100-160 mm diameter at about 2-4 m/s, so **Re is about 1.3e4-4.5e4**, below
-the first run's 6.6e4. At these Re smooth Colebrook f is 0.021-0.029 and, for a 90-degree R/D = 1 bend, the friction
-of the fitting's own length (f pi/2) is **0.034-0.045** of dynamic pressure: the convention in section 2 matters more
-here than at Re 1e5. CFD Re ranges below are set from this regime and are re-set once the building's duct sizes and
-flows exist.
+### MVP building and flow regime (owner decision, 2026-12-19)
+85 m2 single-storey two-bedroom apartment, seven spaces, balanced MVHR at **40 l/s per side**, circular rigid ducts
+**125 mm (mains) and 100 mm (branches)**. Owner-calculated operating Re about **6 700-26 900** (air, nu = 1.516e-5 m2/s):
+
+| Point | Duct | Flow | U | Re | smooth f | f pi/2 |
+| --- | --- | --- | --- | --- | --- | --- |
+| Upper: full flow in a main | 125 mm | 40 l/s | 3.2595 m/s | 26 876 | 0.0241 | 0.038 |
+| Lower: smallest terminal branch | 100 mm | about 8 l/s | about 1.02 m/s | about 6 700 | about 0.034 | about 0.053 |
+
+Consistency note: 40 l/s through a 100 mm duct would be Re 33 600, above the stated range, so 100 mm carries branch
+flows only. At these Re the friction of a bend's own length (f pi/2 = 0.037-0.053) is large against a typical elbow
+K, so the convention in section 2 is decisive. Re about 7 000 is turbulent but close to the low end of fully
+turbulent pipe data; Re dependence of K is strongest here.
 
 ## 2. Shared K convention (one definition for network solver, library and CFD)
 
@@ -45,13 +53,16 @@ flows exist.
   use. A gross source is converted to excess with the f and L_eq recorded; ASHRAE, Idelchik and CIBSE are not
   assumed to share a convention.
 - **Reference velocity:** stated per fitting type. Bends and reducers: the stated section's bulk velocity. Dividing
-  and combining tees: K per path (straight and branch), referenced to the **combined-flow** duct velocity, as a
-  function of flow ratio and area ratio, with L_eq per path. If a source uses another reference, the conversion is
-  recorded.
+  and combining tees: K per path (straight and branch), referenced to the **combined-flow** duct velocity (owner
+  approved), as a function of flow ratio and area ratio, with L_eq per path. A source on another reference is
+  converted, and the conversion is documented in the record (owner approved).
 - **Pressure:** OpenFOAM p is kinematic (p/rho); p_t = p + |U|^2/2; K formed with U_ref^2/2. Pa only in reports, with
   rho stated. SI throughout.
-- **Regression check:** a straight duct segment modelled as "duct + fitting with K_excess = 0" gives the same pressure
-  drop as the duct alone; a CFD straight pipe gives K_gross = K_excess = 0 within the fit uncertainty.
+- **Regression checks (two distinct cases):**
+  - *Coincident reference planes* (zero-length "fitting" in a straight pipe): K_gross = K_excess = 0.
+  - *Finite straight segment* of length L treated as a fitting between its two end planes: K_gross = f L / D and
+    K_excess = 0. The network solver gives the same pressure drop for "duct" and for "duct + this fitting".
+  In CFD both hold within the fit uncertainty; in the library and solver tests they hold exactly.
 
 ## 3. Fitting library data contract (brought forward: delivered before any fitting result)
 
@@ -89,11 +100,18 @@ M1 = **verified straight pipe + validated extraction machinery + one independent
 Re sweeps and further fittings come only after M1, using measured run times.
 
 ### WP0 - convention, contract, references, criteria (documentation and schema only)
-- Write section 2 as `documentation/K-Convention.md` and the JSON Schema with one example record per store; schema
-  validation unit test.
-- Select the convention-matched reference for the R/D = 1 elbow and for the sudden expansion; record its convention,
-  Re basis and uncertainty. Values read by a person from the licensed copy; not committed until licensing is checked.
-- Fix the acceptance band (section 6) before any result.
+Deliverables (implementation of WP0 starts only after this plan is merged):
+- `documentation/K-Convention.md`: section 2 as the normative definition, with both regression cases worked.
+- Versioned JSON Schema for library records (section 3), example records for the generated and approved stores, and
+  unit tests: schema validation, rejection of invalid records, generated/approved separation, and the two regression
+  cases computed with `physics` helpers.
+- Reference-selection criteria, applied to choose the WP3 elbow reference and the sudden-expansion reference:
+  geometry match (smooth round constant-area 90-degree bend, R/D = 1); stated convention (gross / excess, reference
+  velocity, planes) or enough detail to convert; data at or a documented Re correction down to Re about 2.7e4 (and
+  ideally 7 000); stated uncertainty or scatter; licensing that allows the intended use. Candidates: Idelchik
+  handbook, ASHRAE duct fitting data, CIBSE Guide C. The choice is recorded with reasons; values are read by a person
+  from the licensed copy and not committed until licensing is checked.
+- Acceptance bands (section 6) fixed before any result.
 
 ### WP1 - straight pipe, wall-resolved, one Re, three meshes (verification)
 1. Low-Re generator mode. Wall BCs confirmed against the v2606 sources, then a unit test per mode: k `fixedValue` ~0;
@@ -108,7 +126,8 @@ Re sweeps and further fittings come only after M1, using measured run times.
    recorded.
 5. Celik et al. (2008): observed order, convergence type, GCI_fine (Fs = 1.25); no Richardson value outside the
    asymptotic range.
-6. One Re inside the MVP regime (proposed Re = 3e4 at D = 0.2 m, U about 2.3 m/s, until the building fixes it).
+6. One case at the MVP upper operating point: **D = 0.125 m, U = 3.2595 m/s, Re about 26 876** (owner decision).
+   Smooth Colebrook f = 0.0241; first cell for y+ = 1 at the cell centre about 1.7e-4 m (u_tau about 0.179 m/s).
 7. Measure wall time and cells per run: the input to every later cost estimate.
 
 ### WP2 - extraction machinery (validation)
@@ -127,7 +146,7 @@ Re sweeps and further fittings come only after M1, using measured run times.
   accepted.
 - Three meshes, GCI on K; K, secondary velocity and separation monitored; persistent oscillation triggers a transient
   check; one model or transient sensitivity run.
-- **One Re**, the reference's Re nearest the MVP regime.
+- **One Re**: the selected reference's Re nearest 26 876 (D = 0.125 m), or 26 876 itself if the reference covers it.
 - K_excess compared with the preselected reference; result enters the **generated** store; approval is a separate
   owner decision with an independent review.
 
@@ -143,13 +162,14 @@ Re sweeps and further fittings come only after M1, using measured run times.
 | Straight pipe K_gross | 0 within fit uncertainty |
 | Sudden expansion K vs Borda-Carnot | band set in WP0 |
 | Fine-grid GCI on elbow K | <= 5 % |
-| Elbow K_excess vs convention-matched reference | +/-10 % or +/-0.02 absolute, whichever is larger (absolute value to confirm in WP0) |
+| Elbow K_excess vs convention-matched reference | +/-10 % or +/-0.02 absolute, whichever is larger (owner approved, provisional) |
 
 The straight-pipe percentage error is not transferred to elbow uncertainty. Numerical, model and reference uncertainty
 are reported separately.
 
 ## 7. After M1 (planned only once M1 passes and run times are measured)
-- Re sweep across the MVP regime for the elbow; scheme sensitivity (k/omega linearUpwind vs upwind); parallel runs.
+- Re coverage **7 000-30 000** (MVP operating range 6 700-26 900 with margin) for the elbow and later fittings, at
+  D = 0.100 m and 0.125 m; scheme sensitivity (k/omega linearUpwind vs upwind); parallel runs.
 - Further fittings **taken from the MVP building's fitting list** (MVP next action), expected to include dividing
   tees (supply) and combining tees (extract), reducers and bends of other R/D. Published tables first; CFD only where a
   fitting is not covered or the reference is restricted. Terminals and valves normally use manufacturer data.
@@ -165,7 +185,8 @@ are reported separately.
 - Low-Re SST convergence; steady RANS may not settle in the bend (transient check in WP3).
 - SST error in secondary flow: reported as model sensitivity, not tuned away.
 - Published sources disagree and differ in convention; WP0 fixes one reference per fitting in advance.
-- Low MVP Re: fewer published data, stronger Re dependence of K.
+- Low MVP Re (7 000-30 000): fewer published data, stronger Re dependence of K, and Re about 7 000 close to the
+  lower limit of fully turbulent data and of the turbulence model's comfort range.
 - Licensing limits what can be committed or shipped.
 - The network solver is not in this repository: section 2 must be adopted by whichever repository implements it.
 - Docker Hub rate limits in CI.
@@ -206,11 +227,24 @@ Supplied by the owner as direction for revision 3.
 | CFD outside the learner workflow | Accepted: section 3 (offline request, approval before use) |
 | Preserve review 1 blocking findings | Kept: WP1, WP2, section 2 |
 
-Added by the author in revision 3 (not from the reviews): MVP Re regime assumption (section 1) and the choice of
-WP1 and WP3 Re from it.
+Added by the author in revision 3 (not from the reviews): MVP Re regime assumption, superseded in revision 4 by the
+owner's building data.
 
-## 11. Open points for the next review
-1. Exact v2606 low-Re wall BCs (WP1 item 1).
-2. Absolute K tolerance (+/-0.02 proposed) and the reference per fitting (WP0).
-3. Tee reference velocity: combined-flow velocity proposed; confirm against the selected sources.
-4. Whether the MVP building's duct sizes confirm the Re regime in section 1.
+### Review 3 - GPT, 2026-12-19, final review of revision 3 (`ed1a76a5`)
+Supplied by the owner. Verdict: approved to merge as a planning document, with one clarification. Owner decisions
+given with it are recorded as such.
+
+| Item | Disposition |
+| --- | --- |
+| Distinguish coincident-plane regression (K_gross = K_excess = 0) from finite segment (K_gross = fL/D, K_excess = 0) | Accepted: section 2, WP0 |
+| Combined-flow reference velocity for tees | Owner approved: section 2 |
+| Documented source conversions | Owner approved: section 2 |
+| Elbow acceptance +/-10 % or +/-0.02, whichever is larger | Owner approved (provisional): section 6 |
+| MVP building: 85 m2 apartment, 40 l/s per side, 100/125 mm ducts, Re 6 700-26 900 | Owner decision: section 1 |
+| WP1 at D = 0.125 m, U = 3.2595 m/s, Re about 26 876 | Owner decision: WP1 item 6 |
+| WP3 reference: closest appropriate published source | WP0 criteria |
+| Later coverage Re 7 000-30 000 | Section 7 |
+
+## 11. Open points
+1. Exact v2606 low-Re wall BCs (WP1 item 1), confirmed from the v2606 sources before WP1.
+2. Which published source meets the WP0 criteria for the elbow at Re about 2.7e4, and its licensing.
