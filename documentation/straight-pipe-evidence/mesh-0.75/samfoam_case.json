@@ -1,0 +1,23 @@
+{
+  "case_type": "straight_pipe",
+  "parameters": {
+    "diameter": 0.2,
+    "velocity": 5.0,
+    "length_d": 60.0,
+    "plane1_d": 40.0,
+    "plane2_d": 55.0,
+    "fluid": {
+      "rho": 1.204,
+      "nu": 1.516e-05
+    },
+    "target_yplus": 50.0,
+    "mesh_level": 0.75,
+    "inner_square_ratio": 0.4,
+    "n_core": 10,
+    "n_radial": 12,
+    "cells_per_d_axial": 8.0,
+    "end_iterations": 3000
+  },
+  "solver_image": "mirror.gcr.io/opencfd/openfoam-run:2606",
+  "samfoam_version": "0.1.0"
+}
