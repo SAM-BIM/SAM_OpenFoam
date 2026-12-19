@@ -4,15 +4,15 @@
   "k_wall_max_abs": 0.0,
   "nut_wall_max_abs": 0.0,
   "yplus_lam": 11.530107304327,
-  "yplus_k_max": 0.013269043009335107,
+  "yplus_k_max": 0.01326904300846707,
   "omega_ratio_min": 0.9999999997070955,
   "omega_ratio_max": 1.0000000001956033,
   "omega_ratio_mean": 0.9999999999700745,
   "omega_rel_tol": 0.02,
   "wall_yplus": {
-    "min": 0.3740252668,
-    "max": 0.9522031114,
-    "average": 0.4616813139
+    "min": 0.3740255493,
+    "max": 0.9522031113,
+    "average": 0.4616809621
   },
   "bc_types": {
     "k": "fixedValue",

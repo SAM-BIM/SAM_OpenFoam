@@ -2,7 +2,8 @@
   "cores": 4,
   "mode": "docker",
   "completed": true,
-  "started": "2026-12-19T21:40:50+0000",
-  "solve_wall_s": 200.303053085,
-  "wall_distance_s": 1.2110108050000008
+  "case_hash": "7403efba83050cc8e07bc11fe47364ae311901dec0979435285008e3202969da",
+  "started": "2026-12-19T22:06:25+0000",
+  "solve_wall_s": 219.59065818300041,
+  "wall_distance_s": 1.3032324969999536
 }

@@ -1,18 +1,18 @@
 {
-  "time": "520",
+  "time": "541",
   "wall_faces": 4624,
   "k_wall_max_abs": 0.0,
   "nut_wall_max_abs": 0.0,
   "yplus_lam": 11.530107304327,
-  "yplus_k_max": 0.005981776570654508,
+  "yplus_k_max": 0.005981772102424289,
   "omega_ratio_min": 0.9999999994697215,
   "omega_ratio_max": 1.0000000003443201,
-  "omega_ratio_mean": 0.9999999999618361,
+  "omega_ratio_mean": 0.9999999999617354,
   "omega_rel_tol": 0.02,
   "wall_yplus": {
-    "min": 0.2167218073,
-    "max": 0.6400614913,
-    "average": 0.2737111346
+    "min": 0.2167323048,
+    "max": 0.6400614758,
+    "average": 0.2737150098
   },
   "bc_types": {
     "k": "fixedValue",

@@ -10,9 +10,9 @@
   "omega_ratio_mean": 1.0000000000705702,
   "omega_rel_tol": 0.02,
   "wall_yplus": {
-    "min": 0.2840566449,
+    "min": 0.2840552888,
     "max": 0.7800524178,
-    "average": 0.3551073609
+    "average": 0.3551074076
   },
   "bc_types": {
     "k": "fixedValue",

@@ -1,9 +1,19 @@
 {
+  "kind": "pilot",
   "levels": [
     1.0,
     1.31,
     1.71
   ],
+  "gates_used": {
+    "f_vs_colebrook_fine": 0.03,
+    "gci_fine_f": 0.02,
+    "yplus_max": 1.5,
+    "mass_imbalance": 0.001,
+    "gradient_drift": 0.001,
+    "drift_vs_mesh_change": 0.1,
+    "min_ratio": 1.3
+  },
   "cases": [
     {
       "case_dir": "L1p00",
@@ -31,8 +41,8 @@
       "hydraulic_diameter": 0.12461466666292602,
       "diameter_nominal": 0.125,
       "q_inlet": 0.039835792076,
-      "q_outlet": 0.039835792045,
-      "mass_imbalance": -7.781946727212033e-10,
+      "q_outlet": 0.039835792041,
+      "mass_imbalance": -8.786069278888407e-10,
       "u_bulk": 3.2594999999613794,
       "u_nominal": 3.2595,
       "re_bulk": 26792.97532869358,
@@ -44,45 +54,46 @@
         8.0
       ],
       "p_planes": [
-        0.86007181846,
-        0.70885528423,
-        0.56325891111,
-        0.42198849592,
-        0.28417580129
+        0.86007015502,
+        0.70885356521,
+        0.56325718566,
+        0.42198689008,
+        0.28417447719
       ],
       "fit": {
-        "intercept": 1.4308653557920001,
-        "slope": -1.1509270581200002,
-        "r2": 0.9996633262158906,
-        "max_abs_residual": 0.004669991727999978
+        "intercept": 1.430863273106,
+        "slope": -1.150926424632,
+        "r2": 0.9996633088892392,
+        "max_abs_residual": 0.004670094229999866
       },
-      "dpdx": 1.1509270581200002,
-      "gradient_drift": 0.0005011507831193909,
-      "f": 0.026998832554212412,
+      "dpdx": 1.150926424632,
+      "gradient_drift": 0.0004985573447641246,
+      "f": 0.026998817693638648,
       "f_basis": "hydraulic diameter of the mesh section and bulk velocity from the inlet flux",
-      "f_nominal_basis": 0.027082318314306623,
+      "f_nominal_basis": 0.02708230340778101,
       "f_colebrook_at_re_bulk": 0.024118833752412555,
       "solver": {
         "converged_iterations": 245,
         "last_iteration": 245.0,
-        "execution_time_s": 30.64,
-        "clock_time_s": 31.0,
-        "continuity_sum_local": 2.734500495e-08,
-        "continuity_global": -2.015294952e-09,
-        "continuity_cumulative": 0.08679968411,
+        "execution_time_s": 37.21,
+        "clock_time_s": 37.0,
+        "continuity_sum_local": 2.729953845e-08,
+        "continuity_global": -2.22610047e-09,
+        "continuity_cumulative": 0.08110786932,
         "wall_yplus": {
-          "min": 0.3740252668,
-          "max": 0.9522031114,
-          "average": 0.4616813139
+          "min": 0.3740255493,
+          "max": 0.9522031113,
+          "average": 0.4616809621
         }
       },
       "timing": {
         "cores": 4,
         "mode": "docker",
         "completed": true,
-        "started": "2026-12-19T21:40:14+0000",
-        "solve_wall_s": 34.60248218200002,
-        "wall_distance_s": 0.8767926589999888
+        "case_hash": "d22c9c808e47da13e3fbd33c35d8009e97ea49084b6ddaee4b6bd0690aeee92d",
+        "started": "2026-12-19T22:05:43+0000",
+        "solve_wall_s": 41.16023183700008,
+        "wall_distance_s": 0.8389432079998187
       },
       "wall_bc_check": {
         "time": "245",
@@ -90,15 +101,15 @@
         "k_wall_max_abs": 0.0,
         "nut_wall_max_abs": 0.0,
         "yplus_lam": 11.530107304327,
-        "yplus_k_max": 0.013269043009335107,
+        "yplus_k_max": 0.01326904300846707,
         "omega_ratio_min": 0.9999999997070955,
         "omega_ratio_max": 1.0000000001956033,
         "omega_ratio_mean": 0.9999999999700745,
         "omega_rel_tol": 0.02,
         "wall_yplus": {
-          "min": 0.3740252668,
-          "max": 0.9522031114,
-          "average": 0.4616813139
+          "min": 0.3740255493,
+          "max": 0.9522031113,
+          "average": 0.4616809621
         },
         "bc_types": {
           "k": "fixedValue",
@@ -113,11 +124,16 @@
         },
         "passed": true
       },
-      "f_rel_colebrook": 0.11940870903477152,
+      "f_rel_colebrook": 0.11940809289495657,
+      "yplus_target_met": true,
       "gates": {
-        "yplus_max_le_1": true,
+        "checkmesh_ok": true,
+        "section_area_matches_polygon": true,
+        "yplus_max_le_1p5": true,
         "converged": true,
-        "wall_bcs_pass": true
+        "wall_bcs_pass": true,
+        "mass_imbalance_le_0p1pct": true,
+        "gradient_drift_le_0p1pct": true
       }
     },
     {
@@ -146,8 +162,8 @@
       "hydraulic_diameter": 0.12477194423275091,
       "diameter_nominal": 0.125,
       "q_inlet": 0.039902820459,
-      "q_outlet": 0.039902820435,
-      "mass_imbalance": -6.014613277326498e-10,
+      "q_outlet": 0.039902820433,
+      "mass_imbalance": -6.515830325875277e-10,
       "u_bulk": 3.25949999987355,
       "u_nominal": 3.2595,
       "re_bulk": 26826.79104293365,
@@ -159,45 +175,46 @@
         8.0
       ],
       "p_planes": [
-        0.86051385546,
-        0.71343549474,
-        0.54381614524,
-        0.4068549963,
-        0.27306187565
+        0.8605163319,
+        0.71343793881,
+        0.54381894364,
+        0.4068575292,
+        0.27306374232
       ],
       "fit": {
-        "intercept": 1.448427148314,
-        "slope": -1.185187566448,
-        "r2": 0.9980939834558553,
-        "max_abs_residual": 0.01572032823800007
+        "intercept": 1.448430250436,
+        "slope": -1.185188471016,
+        "r2": 0.9980940906863858,
+        "max_abs_residual": 0.01571995353400002
       },
-      "dpdx": 1.185187566448,
-      "gradient_drift": 0.0005116696178251217,
-      "f": 0.027837616920763295,
+      "dpdx": 1.185188471016,
+      "gradient_drift": 0.0005106290878969874,
+      "f": 0.027837638167204085,
       "f_basis": "hydraulic diameter of the mesh section and bulk velocity from the inlet flux",
-      "f_nominal_basis": 0.027888497981039338,
+      "f_nominal_basis": 0.027888519266313964,
       "f_colebrook_at_re_bulk": 0.02411160350110939,
       "solver": {
         "converged_iterations": 339,
         "last_iteration": 339.0,
-        "execution_time_s": 193.39,
-        "clock_time_s": 196.0,
-        "continuity_sum_local": 2.281517701e-08,
-        "continuity_global": -1.566822848e-09,
-        "continuity_cumulative": 0.02514064274,
+        "execution_time_s": 213.01,
+        "clock_time_s": 215.0,
+        "continuity_sum_local": 2.255196969e-08,
+        "continuity_global": -1.639395863e-09,
+        "continuity_cumulative": 0.06881383319,
         "wall_yplus": {
-          "min": 0.2840566449,
+          "min": 0.2840552888,
           "max": 0.7800524178,
-          "average": 0.3551073609
+          "average": 0.3551074076
         }
       },
       "timing": {
         "cores": 4,
         "mode": "docker",
         "completed": true,
-        "started": "2026-12-19T21:40:50+0000",
-        "solve_wall_s": 200.303053085,
-        "wall_distance_s": 1.2110108050000008
+        "case_hash": "7403efba83050cc8e07bc11fe47364ae311901dec0979435285008e3202969da",
+        "started": "2026-12-19T22:06:25+0000",
+        "solve_wall_s": 219.59065818300041,
+        "wall_distance_s": 1.3032324969999536
       },
       "wall_bc_check": {
         "time": "339",
@@ -211,9 +228,9 @@
         "omega_ratio_mean": 1.0000000000705702,
         "omega_rel_tol": 0.02,
         "wall_yplus": {
-          "min": 0.2840566449,
+          "min": 0.2840552888,
           "max": 0.7800524178,
-          "average": 0.3551073609
+          "average": 0.3551074076
         },
         "bc_types": {
           "k": "fixedValue",
@@ -228,11 +245,16 @@
         },
         "passed": true
       },
-      "f_rel_colebrook": 0.15453196298132843,
+      "f_rel_colebrook": 0.1545328441521221,
+      "yplus_target_met": true,
       "gates": {
-        "yplus_max_le_1": true,
+        "checkmesh_ok": true,
+        "section_area_matches_polygon": true,
+        "yplus_max_le_1p5": true,
         "converged": true,
-        "wall_bcs_pass": true
+        "wall_bcs_pass": true,
+        "mass_imbalance_le_0p1pct": true,
+        "gradient_drift_le_0p1pct": true
       }
     },
     {
@@ -261,8 +283,8 @@
       "hydraulic_diameter": 0.12486662180729877,
       "diameter_nominal": 0.125,
       "q_inlet": 0.039943189052,
-      "q_outlet": 0.039943189029,
-      "mass_imbalance": -5.758177623161153e-10,
+      "q_outlet": 0.039943189073,
+      "mass_imbalance": 5.25746712973523e-10,
       "u_bulk": 3.2595000000100782,
       "u_nominal": 3.2595,
       "re_bulk": 26847.14734710744,
@@ -274,61 +296,62 @@
         8.0
       ],
       "p_planes": [
-        0.85393126887,
-        0.71771392027,
-        0.5644603686,
-        0.41593752322,
-        0.27116059458
+        0.85395911504,
+        0.71774083077,
+        0.56448538115,
+        0.41596115517,
+        0.27118239201
       ],
       "fit": {
-        "intercept": 1.445031382486,
-        "slope": -1.173854196504,
-        "r2": 0.9997142186785265,
-        "max_abs_residual": 0.0063414105990000635
+        "intercept": 1.4450656478239998,
+        "slope": -1.173866497328,
+        "r2": 0.9997141969432692,
+        "max_abs_residual": 0.006341743776000053
       },
-      "dpdx": 1.173854196504,
-      "gradient_drift": 0.00010138442548103546,
-      "f": 0.027592340712331596,
+      "dpdx": 1.173866497328,
+      "gradient_drift": 5.198388817342915e-05,
+      "f": 0.027592629852608012,
       "f_basis": "hydraulic diameter of the mesh section and bulk velocity from the inlet flux",
-      "f_nominal_basis": 0.027621813893432108,
+      "f_nominal_basis": 0.027622103342558137,
       "f_colebrook_at_re_bulk": 0.024107256948000717,
       "solver": {
-        "converged_iterations": 520,
-        "last_iteration": 520.0,
-        "execution_time_s": 780.07,
-        "clock_time_s": 784.0,
-        "continuity_sum_local": 1.869704231e-08,
-        "continuity_global": -1.534970211e-09,
-        "continuity_cumulative": -0.004294678972,
+        "converged_iterations": 541,
+        "last_iteration": 541.0,
+        "execution_time_s": 985.2,
+        "clock_time_s": 991.0,
+        "continuity_sum_local": 1.846416511e-08,
+        "continuity_global": 1.367809693e-09,
+        "continuity_cumulative": 0.07155532286,
         "wall_yplus": {
-          "min": 0.2167218073,
-          "max": 0.6400614913,
-          "average": 0.2737111346
+          "min": 0.2167323048,
+          "max": 0.6400614758,
+          "average": 0.2737150098
         }
       },
       "timing": {
         "cores": 4,
         "mode": "docker",
         "completed": true,
-        "started": "2026-12-19T21:44:11+0000",
-        "solve_wall_s": 793.6811802399999,
-        "wall_distance_s": 2.239955237999993
+        "case_hash": "57cc2ec364b1d8bc9ac566c52afede4b90aabeca7f9e2a0d77c4c666cfabf120",
+        "started": "2026-12-19T22:10:06+0000",
+        "solve_wall_s": 1000.7996802980001,
+        "wall_distance_s": 1.9722954140002003
       },
       "wall_bc_check": {
-        "time": "520",
+        "time": "541",
         "wall_faces": 4624,
         "k_wall_max_abs": 0.0,
         "nut_wall_max_abs": 0.0,
         "yplus_lam": 11.530107304327,
-        "yplus_k_max": 0.005981776570654508,
+        "yplus_k_max": 0.005981772102424289,
         "omega_ratio_min": 0.9999999994697215,
         "omega_ratio_max": 1.0000000003443201,
-        "omega_ratio_mean": 0.9999999999618361,
+        "omega_ratio_mean": 0.9999999999617354,
         "omega_rel_tol": 0.02,
         "wall_yplus": {
-          "min": 0.2167218073,
-          "max": 0.6400614913,
-          "average": 0.2737111346
+          "min": 0.2167323048,
+          "max": 0.6400614758,
+          "average": 0.2737150098
         },
         "bc_types": {
           "k": "fixedValue",
@@ -343,74 +366,149 @@
         },
         "passed": true
       },
-      "f_rel_colebrook": 0.14456575345126144,
+      "f_rel_colebrook": 0.14457774736151996,
+      "yplus_target_met": true,
       "gates": {
-        "yplus_max_le_1": true,
+        "checkmesh_ok": true,
+        "section_area_matches_polygon": true,
+        "yplus_max_le_1p5": true,
         "converged": true,
-        "wall_bcs_pass": true
+        "wall_bcs_pass": true,
+        "mass_imbalance_le_0p1pct": true,
+        "gradient_drift_le_0p1pct": true
       }
     }
   ],
   "gci": {
     "r21": 1.3072516193749735,
     "r32": 1.2992716827661286,
-    "eps21": 0.0002452762084316981,
-    "eps32": -0.0008387843665508821,
+    "eps21": 0.00024500831459607283,
+    "eps32": -0.0008388204735654374,
     "fs": 1.25,
     "p": null,
     "phi_ext21": null,
-    "e_a21": 0.008889286015596314,
+    "e_a21": 0.008879483974700404,
     "e_ext21": null,
     "gci_fine21": null,
     "gci_32": null,
     "asymptotic_ratio": null,
     "in_asymptotic_range": false,
-    "R": -0.2924186694612402,
-    "convergence": "oscillatory"
+    "R": -0.2920867126128383,
+    "convergence": "oscillatory",
+    "extrapolation_allowed": false
+  },
+  "validation": {
+    "per_mesh": true,
+    "failed_meshes": {},
+    "refinement_ratios": [
+      1.3072516193749735,
+      1.2992716827661286
+    ],
+    "refinement_ratio_ok": false,
+    "iterative_vs_mesh": {
+      "max_drift": 0.0005106290878969874,
+      "mesh_changes_f": [
+        0.008879483974700404,
+        0.03013260207375149
+      ],
+      "ratio": 0.057506617428657064,
+      "limit": 0.1
+    },
+    "iterative_vs_mesh_ok": true,
+    "passed": false
+  },
+  "acceptance": {
+    "gates": {
+      "production_study": {
+        "value": "pilot",
+        "limit": "production",
+        "passed": false
+      },
+      "mesh_validation": {
+        "value": false,
+        "limit": true,
+        "passed": false
+      },
+      "f_vs_colebrook_fine": {
+        "value": 0.14457774736151996,
+        "limit": 0.03,
+        "passed": false
+      },
+      "gci_fine_f": {
+        "value": null,
+        "limit": 0.02,
+        "passed": false
+      },
+      "yplus_max": {
+        "value": 0.9522031113,
+        "limit": 1.5,
+        "passed": true
+      },
+      "mass_imbalance": {
+        "value": 8.786069278888407e-10,
+        "limit": 0.001,
+        "passed": true
+      },
+      "gradient_drift": {
+        "value": 0.0005106290878969874,
+        "limit": 0.001,
+        "passed": true
+      },
+      "drift_vs_mesh_change": {
+        "value": 0.057506617428657064,
+        "limit": 0.1,
+        "passed": true
+      },
+      "refinement_ratio": {
+        "value": 1.2992716827661286,
+        "limit": 1.3,
+        "passed": false
+      }
+    },
+    "passed": false,
+    "yplus_exceptions_to_document": [],
+    "not_in_wp1": "straight-pipe K_gross = 0 within fit uncertainty is the WP2 extraction gate"
   },
   "notes": [
-    "not in the asymptotic range: no Richardson extrapolation reported"
+    "mesh validation failed: no Richardson extrapolation reported (see validation)",
+    "pilot: not an acceptance run; acceptance is reported for the pipeline only"
   ],
   "gci_by_quantity": {
     "f": {
       "r21": 1.3072516193749735,
       "r32": 1.2992716827661286,
-      "eps21": 0.0002452762084316981,
-      "eps32": -0.0008387843665508821,
+      "eps21": 0.00024500831459607283,
+      "eps32": -0.0008388204735654374,
       "fs": 1.25,
       "p": null,
       "phi_ext21": null,
-      "e_a21": 0.008889286015596314,
+      "e_a21": 0.008879483974700404,
       "e_ext21": null,
       "gci_fine21": null,
       "gci_32": null,
       "asymptotic_ratio": null,
       "in_asymptotic_range": false,
-      "R": -0.2924186694612402,
-      "convergence": "oscillatory"
+      "R": -0.2920867126128383,
+      "convergence": "oscillatory",
+      "extrapolation_allowed": false
     },
     "dpdx": {
       "r21": 1.3072516193749735,
       "r32": 1.2992716827661286,
-      "eps21": 0.011333369944000138,
-      "eps32": -0.03426050832799987,
+      "eps21": 0.01132197368799992,
+      "eps32": -0.03426204638399999,
       "fs": 1.25,
       "p": null,
       "phi_ext21": null,
-      "e_a21": 0.00965483616087368,
+      "e_a21": 0.009645026682140968,
       "e_ext21": null,
       "gci_fine21": null,
       "gci_32": null,
       "asymptotic_ratio": null,
       "in_asymptotic_range": false,
-      "R": -0.3307998187154096,
-      "convergence": "oscillatory"
+      "R": -0.33045234838299564,
+      "convergence": "oscillatory",
+      "extrapolation_allowed": false
     }
-  },
-  "iterative_vs_mesh": {
-    "fine_drift": 0.00010138442548103546,
-    "fine_to_medium_change": 0.008889286015596314,
-    "ratio": 0.011405238317583187
-  },
-  "pilot": true
+  }
 }

@@ -9,8 +9,8 @@ Build  : _481094f-20260618 OPENFOAM=2606 version=2606
 Arch   : "LSB;label=32;scalar=64"
 Exec   : decomposePar -force
 Date   : Dec 19 2026
-Time   : 21:40:16
-Host   : 93708390d49f
+Time   : 22:05:45
+Host   : 2ed2a4846729
 PID    : 224
 I/O    : uncollated
 Case   : /case
@@ -35,7 +35,7 @@ Create mesh
 Calculating distribution of cells
 Decomposition method scotch [4] (region region0)
 
-Finished decomposition in 0.2 s
+Finished decomposition in 0.21 s
 
 Calculating original mesh data
 
@@ -48,49 +48,49 @@ Distributing points to processors
 Constructing processor meshes
 
 Processor 0
-    Number of cells = 13130
-    Number of points = 14235
-    Number of faces shared with processor 1 = 819
-    Number of faces shared with processor 2 = 671
-    Number of faces shared with processor 3 = 6
+    Number of cells = 13000
+    Number of points = 14112
+    Number of faces shared with processor 1 = 825
+    Number of faces shared with processor 2 = 26
+    Number of faces shared with processor 3 = 639
     Number of processor patches = 3
-    Number of processor faces = 1496
-    Number of boundary faces = 632
+    Number of processor faces = 1490
+    Number of boundary faces = 650
 
 Processor 1
-    Number of cells = 12870
-    Number of points = 14418
-    Number of faces shared with processor 0 = 819
-    Number of faces shared with processor 2 = 16
-    Number of faces shared with processor 3 = 710
+    Number of cells = 12995
+    Number of points = 14540
+    Number of faces shared with processor 0 = 825
+    Number of faces shared with processor 2 = 710
+    Number of faces shared with processor 3 = 19
     Number of processor patches = 3
-    Number of processor faces = 1545
-    Number of boundary faces = 1465
+    Number of processor faces = 1554
+    Number of boundary faces = 1450
 
 Processor 2
-    Number of cells = 13130
-    Number of points = 14244
-    Number of faces shared with processor 0 = 671
-    Number of faces shared with processor 1 = 16
-    Number of faces shared with processor 3 = 825
+    Number of cells = 13125
+    Number of points = 14677
+    Number of faces shared with processor 0 = 26
+    Number of faces shared with processor 1 = 710
+    Number of faces shared with processor 3 = 826
     Number of processor patches = 3
-    Number of processor faces = 1512
-    Number of boundary faces = 632
+    Number of processor faces = 1562
+    Number of boundary faces = 1456
 
 Processor 3
-    Number of cells = 12870
-    Number of points = 14419
-    Number of faces shared with processor 0 = 6
-    Number of faces shared with processor 1 = 710
-    Number of faces shared with processor 2 = 825
+    Number of cells = 12880
+    Number of points = 13986
+    Number of faces shared with processor 0 = 639
+    Number of faces shared with processor 1 = 19
+    Number of faces shared with processor 2 = 826
     Number of processor patches = 3
-    Number of processor faces = 1541
-    Number of boundary faces = 1471
+    Number of processor faces = 1484
+    Number of boundary faces = 644
 
-Number of processor faces = 3047
-Max number of cells = 13130 (1% above average 13000)
+Number of processor faces = 3045
+Max number of cells = 13125 (0.9615384615% above average 13000)
 Max number of processor patches = 3 (0% above average 3)
-Max number of faces between processors = 1545 (1.411224155% above average 1523.5)
+Max number of faces between processors = 1562 (2.594417077% above average 1522.5)
 
 
 Time = 0

@@ -1,5 +1,8 @@
 # WP1 three-mesh study - running it locally
 
+**Status: on hold.** The production study is not to be run until the owner releases it. The tooling, tests and a pilot
+are ready.
+
 Phase 4 plan WP1 items 2-7: the wall-resolved straight pipe at the MVP point (D = 0.125 m, U = 3.2595 m/s,
 Re 26 876), three meshes refined in every direction, Celik et al. (2008) GCI. The driver is
 `python/samfoam/mesh_study.py`. It writes, runs, checks and collects the study; this page is what a workstation needs.
@@ -49,14 +52,26 @@ python -m samfoam.mesh_study collect ../runs/wp1             # writes documentat
 Use the number of physical cores for `--cores`. Install with `-e`: `collect` writes into this checkout's
 `documentation/` folder (or pass `--dest`).
 
-- `run` takes the meshes in order, coarse first. A mesh that completed is skipped, so an interrupted study is resumed
-  by running the same command again; `--force` re-runs a mesh.
+- `write` records the study in `runs/wp1/samfoam_study.json`: its kind (`production`, or `pilot` with `--pilot`) and
+  its levels. A folder holds one study.
+  - A folder written for the other kind, or for other levels, is refused, even with `--force`. Use a new folder.
+  - An existing mesh folder whose case parameters match is kept.
+  - A mesh folder with other parameters is refused. With `--force` it is deleted and rewritten, so no stale output
+    survives. Only folders that hold a samfoam case are ever deleted.
+- `run` and `check` refuse a folder without that record, a folder of the other kind (add or drop `--pilot`), and any
+  mesh whose case parameters are not those of this study.
+- `run` takes the meshes in order, coarse first. A mesh is skipped only when its run record carries the hash of its
+  case parameters as written, so an interrupted study resumes with the same command. `run --force` re-runs every mesh;
+  `all --force` rewrites the cases first.
 - In parallel, each mesh runs `blockMesh`, `checkMesh`, `decomposePar` (scotch), `mpirun -np N simpleFoam -parallel`
   and `reconstructPar -latestTime`, then `checkMesh -writeFields '(wallDistance)'` for the wall check.
 - Docker runs mount the case folder and use `--shm-size=2g` (MPI shared memory; Docker's default is 64 MB). They allow
   OpenMPI to run as root inside the throwaway container, which Docker Desktop needs because it maps no host user.
 - `check` (also the last step of `all`) does not run OpenFOAM. It writes `runs/wp1/study_result.json` and
-  `runs/wp1/study_summary.md` and exits 1 if a per-mesh gate fails.
+  `runs/wp1/study_summary.md`. Exit codes:
+  - production: 0 only if every WP1 acceptance gate passes, otherwise 1;
+  - pilot: 0 if every per-mesh gate passes (a pilot is never accepted);
+  - 2 for a refused folder or case.
 
 ## What `check` reports
 
@@ -73,14 +88,45 @@ Per mesh:
   the log, and wall time measured by the driver;
 - wall y+ (yPlus function object) and the low-Re wall-BC check (`samfoam.verify_wall_bcs`).
 
-Gates per mesh: wall y+ max <= 1, solver converged (residualControl met), wall-BC check PASS.
+Mesh validation (`validation`). Any failure suppresses every Richardson value and fails acceptance.
+- Per mesh:
+  - `checkMesh` reports "Mesh OK.";
+  - inlet and plane areas match the polygon within 1e-6;
+  - wall y+ max <= 1.5;
+  - solver converged (residualControl met);
+  - wall-BC check PASS;
+  - mass imbalance <= 0.1 %;
+  - final gradient drift <= 0.1 %.
+- Across meshes:
+  - achieved h ratios >= 1.3;
+  - the largest drift is below 10 % of the smallest relative mesh-to-mesh change of f.
 
-Across meshes: Celik et al. (2008) for f and dp/dz (U_b is set by the plug inlet, so its mesh-to-mesh differences are round-off). This gives r21, r32, the convergence type, the observed order
-p, e_a21, GCI_fine21 (Fs = 1.25) and GCI_32. The Richardson value is reported only "in the asymptotic range". That is
-defined here, provisionally and for review, as monotonic convergence with p within 0.5-3 and GCI_32 / (r21^p GCI_21)
-within 1 +- 0.10. The second test alone is weak: with a constant ratio, three grids fit a power law exactly, so the
-ratio is about phi1/phi2 by construction. The study also compares the fine mesh's iterative drift with the fine-to-medium
-change.
+Celik et al. (2008) is applied to f and dp/dz. U_b is set by the plug inlet, so its mesh-to-mesh differences are
+round-off. This gives r21, r32, the convergence type, the observed order p, e_a21, GCI_fine21 (Fs = 1.25) and GCI_32.
+A Richardson value (f_ext21, e_ext21) is reported only when all of these hold:
+- mesh validation passes;
+- convergence is monotonic;
+- p is within 0.5-3 (owner-accepted, review 2 of PR #4);
+- GCI_32 / (r21^p GCI_21) is within 1 +- 0.10. This test alone is weak: with a constant ratio, three grids fit a power
+  law exactly, so the ratio is about phi1/phi2 by construction.
+
+WP1 acceptance (`acceptance`; the plan's section 6 gates for the straight pipe, plus the review-2 rules). Every gate
+must pass:
+
+| Gate | Limit |
+|---|---|
+| production study (a pilot is never accepted) | - |
+| mesh validation | pass |
+| fine-mesh f against smooth Colebrook at Re_b | <= 3 % |
+| fine-grid GCI on f (needs monotonic convergence and p in 0.5-3) | <= 2 % |
+| wall y+ max, every mesh (target <= 1; meshes between 1 and 1.5 are listed as exceptions to document) | <= 1.5 |
+| mass imbalance, every mesh | <= 0.1 % |
+| final pressure-gradient drift, every mesh | <= 0.1 % |
+| largest drift / smallest mesh-to-mesh change of f | <= 10 % |
+| achieved refinement ratio | >= 1.3 |
+
+The limits are `GATES` in `mesh_study.py`; changing one is a plan change. The plan's "straight-pipe K_gross = 0
+within fit uncertainty" is the WP2 extraction gate and is not applied here.
 
 ## What to send back
 
@@ -93,4 +139,6 @@ files to the PR. Note the machine: CPU model, cores used, memory, OS, Docker or 
 `--pilot` runs the same pipeline on a 10 D pipe with planes at 4-8 D (52 000, 114 244 and 255 476 cells). It exercises
 every step, parallel included, in minutes. Its friction factors are those of developing flow from a plug inlet. It is
 **not** the study and its GCI is not evidence. The pilot's coarse ratio is 1.299 because its axial counts round
-differently; `write` warns and continues for the pilot only.
+differently. `write` warns and continues for the pilot only, and the pilot's mesh validation then fails the ratio
+check, so it never reports a Richardson value. Use a separate folder for the pilot (`../runs/wp1_pilot`); the study
+record makes `run` and `check` refuse to mix the two.

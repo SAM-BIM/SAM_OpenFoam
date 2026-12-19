@@ -3,10 +3,12 @@
 """WP1 three-mesh study tooling (no OpenFOAM needed)."""
 import json
 import math
+import shutil
 
 import pytest
 
 from samfoam import foam, mesh_study as ms
+from samfoam.physics import colebrook
 from samfoam.straight_pipe import PipeCase, control_dict, sample_plane_name, write_case
 
 
@@ -170,23 +172,43 @@ def _write_dat(case_dir, name, rows, area=None):
     (d / "surfaceFieldValue.dat").write_text(head + "".join(f"{t}\t{v!r}\n" for t, v in rows))
 
 
-def _synthetic_case(tmp_path, f_true=0.0245, ub=3.25, imbalance=0.0, planes=ms.PILOT_PLANES_D, level=1.0):
-    case = ms.study_case(level, pilot=True)
+def _synthetic_case(tmp_path, f_true=0.0245, ub=3.25, imbalance=0.0, planes=ms.PILOT_PLANES_D, level=1.0,
+                    yplus_max=0.9, drift=1e-5, checkmesh_ok=True, wall_ok=True, pilot=True, converged=True):
+    """A finished case with synthetic function-object output. ``drift`` is the relative change of the
+    pressure gradient over the last 10 samples."""
+    case = ms.study_case(level, pilot=pilot)
     d = write_case(case, tmp_path / ms.level_name(level))
     area, dh = case.mesh_area(), case.mesh_hydraulic_diameter()
     grad = f_true * 0.5 * ub ** 2 / dh
-    for zd in planes:
+    for zd in planes if pilot else ms.STUDY_PLANES_D:
         z = zd * case.diameter
-        p = 10.0 - grad * z
-        _write_dat(d, sample_plane_name(zd), [(it, p * (1 + 1e-3 / it)) for it in range(10, 301, 10)], area)
+        rows = [(it, 10.0 * (1 + 1e-3 / it) - grad * z * (1 + drift * (it - 300) / 90.0)) for it in range(10, 301, 10)]
+        _write_dat(d, sample_plane_name(zd), rows, area)
     q = ub * area
     _write_dat(d, "inletFlux", [(300, -q)], area)
     _write_dat(d, "outletFlux", [(300, q * (1 + imbalance))], area)
     (d / "log.simpleFoam").write_text(
         "Time = 300\n\ntime step continuity errors : sum local = 1e-09, global = 1e-12, cumulative = 1e-10\n"
-        "    patch wall y+ : min = 0.3, max = 0.9, average = 0.5\n"
-        "ExecutionTime = 30.1 s  ClockTime = 31 s\n\nSIMPLE solution converged in 300 iterations\n")
+        f"    patch wall y+ : min = 0.3, max = {yplus_max}, average = 0.5\n"
+        "ExecutionTime = 30.1 s  ClockTime = 31 s\n\n"
+        + ("SIMPLE solution converged in 300 iterations\n" if converged else "End\n"))
+    (d / "log.checkMesh").write_text("Mesh OK.\n" if checkmesh_ok else "Failed 1 mesh checks.\n")
+    (d / "samfoam_wall_bc_check.json").write_text(json.dumps({"passed": wall_ok}))
+    (d / "samfoam_timing.json").write_text(json.dumps({"completed": True, "case_hash": ms.case_hash(d),
+                                                         "cores": 4, "solve_wall_s": 31.0}))
     return case, d
+
+
+def _study(tmp_path, a=0.003, f_scale=1.0, overrides=None, kind="production"):
+    """Three synthetic production meshes with f = f_ref (1 + a (h/h_fine)^2): monotonic, second order."""
+    overrides = overrides or {}
+    cases = [ms.study_case(lv) for lv in ms.STUDY_LEVELS]
+    hs = [(c.mesh_area() * c.length / c.n_cells()) ** (1 / 3) for c in cases]
+    for lv, c, h in zip(ms.STUDY_LEVELS, cases, hs):
+        re_b = 3.25 * c.mesh_hydraulic_diameter() / c.fluid.nu
+        f = colebrook(re_b, 0.0) * f_scale * (1 + a * (h / min(hs)) ** 2)
+        _synthetic_case(tmp_path, f_true=f, level=lv, pilot=False, **overrides.get(lv, {}))
+    return ms.evaluate_study(tmp_path, kind=kind)
 
 
 def test_evaluate_case_recovers_friction_factor_on_hydraulic_basis(tmp_path):
@@ -200,7 +222,7 @@ def test_evaluate_case_recovers_friction_factor_on_hydraulic_basis(tmp_path):
     assert r["re_bulk"] == pytest.approx(3.25 * r["hydraulic_diameter"] / case.fluid.nu)
     assert r["gradient_drift"] < 1e-4
     assert r["solver"]["converged_iterations"] == 300 and r["solver"]["wall_yplus"]["max"] == 0.9
-    assert r["gates"] == {"yplus_max_le_1": True, "converged": True, "wall_bcs_pass": False}
+    assert all(r["gates"].values()) and r["yplus_target_met"]
 
 
 def test_evaluate_case_rejects_non_finite_or_reversed_flux(tmp_path):
@@ -228,14 +250,204 @@ def test_evaluate_study_runs_gci_across_three_meshes(tmp_path):
 
 def test_collect_copies_small_files_only(tmp_path):
     _, d = _synthetic_case(tmp_path)
-    (d / "samfoam_timing.json").write_text("{}")
     (tmp_path / "study_summary.md").write_text("x")
+    (tmp_path / ms.STUDY_FILE).write_text("{}")
     dest = ms.collect(tmp_path, tmp_path / "evidence", levels=(1.0,))
     got = sorted(p.relative_to(dest).as_posix() for p in dest.rglob("*") if p.is_file())
-    assert got == ["L1p00/log.simpleFoam.tail.txt", "L1p00/samfoam_case.json", "L1p00/samfoam_timing.json",
+    assert got == ["L1p00/log.checkMesh", "L1p00/log.simpleFoam.tail.txt", "L1p00/samfoam_case.json",
+                   "L1p00/samfoam_timing.json", "L1p00/samfoam_wall_bc_check.json", ms.STUDY_FILE,
                    "study_summary.md"]
 
 
 def test_surface_header_reader(tmp_path):
     _write_dat(tmp_path, "inletFlux", [(10, -1.0)], 0.0122)
     assert foam.read_surface_field_header(tmp_path, "inletFlux") == {"Faces": 100, "Area": 0.0122}
+
+
+# ----- review 2 of PR #4: case reuse, validation-gated extrapolation, WP1 acceptance gates -------------
+
+def test_write_records_study_kind_and_levels(tmp_path):
+    ms.write_study(tmp_path, pilot=True, levels=ms.STUDY_LEVELS)
+    assert ms.read_study(tmp_path) == {"kind": "pilot", "levels": list(ms.STUDY_LEVELS)}
+    ms.require_study(tmp_path, pilot=True, levels=ms.STUDY_LEVELS)
+
+
+def test_production_write_refuses_a_pilot_folder(tmp_path, capsys):
+    assert ms.main(["write", str(tmp_path), "--pilot"]) == 0
+    before = (tmp_path / "L1p00" / "samfoam_case.json").read_text()
+    for argv in (["write", str(tmp_path)], ["write", str(tmp_path), "--force"]):
+        assert ms.main(argv) == 2
+    assert "holds a pilot study" in capsys.readouterr().err
+    assert (tmp_path / "L1p00" / "samfoam_case.json").read_text() == before  # nothing replaced
+
+
+def test_pilot_write_refuses_a_production_folder(tmp_path):
+    ms.write_study(tmp_path, pilot=False, levels=ms.STUDY_LEVELS)
+    with pytest.raises(ms.StudyMismatch, match="production study"):
+        ms.write_study(tmp_path, pilot=True, levels=ms.STUDY_LEVELS, force=True)
+
+
+@pytest.mark.parametrize("action", ["run", "check"])
+def test_run_and_check_refuse_the_other_study_kind(tmp_path, action, capsys):
+    ms.write_study(tmp_path, pilot=True, levels=ms.STUDY_LEVELS)
+    assert ms.main([action, str(tmp_path)]) == 2
+    assert "holds a pilot study" in capsys.readouterr().err
+    ms.write_study(tmp_path / "prod", pilot=False, levels=ms.STUDY_LEVELS)
+    assert ms.main([action, str(tmp_path / "prod"), "--pilot"]) == 2
+
+
+def test_run_and_check_refuse_a_folder_without_study_record(tmp_path):
+    assert ms.main(["check", str(tmp_path)]) == 2
+
+
+def test_require_study_refuses_a_pilot_case_inside_a_production_study(tmp_path):
+    ms.write_study(tmp_path / "prod", pilot=False, levels=ms.STUDY_LEVELS)
+    ms.write_study(tmp_path / "pilot", pilot=True, levels=ms.STUDY_LEVELS)
+    shutil.rmtree(tmp_path / "prod" / "L1p31")
+    shutil.copytree(tmp_path / "pilot" / "L1p31", tmp_path / "prod" / "L1p31")
+    with pytest.raises(ms.StudyMismatch, match="L1p31"):
+        ms.require_study(tmp_path / "prod", pilot=False, levels=ms.STUDY_LEVELS)
+
+
+def test_require_study_refuses_other_levels(tmp_path):
+    ms.write_study(tmp_path, pilot=False, levels=ms.STUDY_LEVELS)
+    with pytest.raises(ms.StudyMismatch, match="levels"):
+        ms.require_study(tmp_path, pilot=False, levels=(1.0, 1.31, 1.72))
+
+
+def test_mismatched_case_needs_force_and_force_clears_stale_output(tmp_path):
+    d = tmp_path / "L1p00"
+    write_case(ms.study_case(1.0, pilot=True), d)  # a pilot case where a production case belongs
+    (d / "postProcessing").mkdir()
+    (d / "samfoam_timing.json").write_text("{}")
+    with pytest.raises(ms.StudyMismatch, match="other parameters"):
+        ms.write_study(tmp_path, pilot=False, levels=ms.STUDY_LEVELS)
+    ms.write_study(tmp_path, pilot=False, levels=ms.STUDY_LEVELS, force=True)
+    assert ms.case_matches(d, 1.0, pilot=False)
+    assert not (d / "postProcessing").exists() and not (d / "samfoam_timing.json").exists()
+
+
+def test_force_never_deletes_a_folder_that_is_not_a_case(tmp_path):
+    d = tmp_path / "L1p00"
+    d.mkdir()
+    (d / "notes.txt").write_text("keep me")
+    with pytest.raises(ms.StudyMismatch, match="not a samfoam case"):
+        ms.write_study(tmp_path, pilot=False, levels=ms.STUDY_LEVELS, force=True)
+    assert (d / "notes.txt").read_text() == "keep me"
+
+
+def test_matching_legacy_cases_are_adopted(tmp_path):
+    write_case(ms.study_case(1.0, pilot=True), tmp_path / "L1p00")
+    ms.write_study(tmp_path, pilot=True, levels=ms.STUDY_LEVELS)
+    assert ms.read_study(tmp_path)["kind"] == "pilot"
+
+
+def test_completion_marker_is_tied_to_the_case(tmp_path):
+    _, d = _synthetic_case(tmp_path)
+    assert ms._done(d)
+    manifest = json.loads((d / "samfoam_case.json").read_text())
+    manifest["parameters"]["end_iterations"] += 1
+    (d / "samfoam_case.json").write_text(json.dumps(manifest))
+    assert not ms._done(d)
+    with pytest.raises(ms.StudyMismatch, match="run record"):
+        ms.evaluate_case(d)
+
+
+def test_valid_study_reports_extrapolation_and_passes_acceptance(tmp_path):
+    study = _study(tmp_path)
+    assert study["validation"]["passed"]
+    g = study["gci"]
+    assert g["convergence"] == "monotonic" and g["p"] == pytest.approx(2.0, abs=0.05)
+    assert g["extrapolation_allowed"] and g["phi_ext21"] is not None
+    assert study["acceptance"]["passed"], study["acceptance"]["gates"]
+    assert "WP1 acceptance: PASS" in ms.summary_markdown(study)
+
+
+@pytest.mark.parametrize("bad, failed_gate", [
+    (dict(yplus_max=1.6), "yplus_max_le_1p5"),
+    (dict(checkmesh_ok=False), "checkmesh_ok"),
+    (dict(wall_ok=False), "wall_bcs_pass"),
+    (dict(converged=False), "converged"),
+    (dict(imbalance=2e-3), "mass_imbalance_le_0p1pct"),
+    (dict(drift=2e-3), "gradient_drift_le_0p1pct"),
+])
+def test_failed_mesh_validation_suppresses_extrapolation(tmp_path, bad, failed_gate):
+    study = _study(tmp_path, overrides={1.31: bad})
+    assert study["validation"]["failed_meshes"] == {"L1p31": [failed_gate]}
+    assert not study["validation"]["passed"]
+    for g in study["gci_by_quantity"].values():
+        assert g["in_asymptotic_range"] and not g["extrapolation_allowed"]
+        assert g["phi_ext21"] is None and g["e_ext21"] is None
+    assert not study["acceptance"]["passed"]
+    assert any("mesh validation failed" in n for n in study["notes"])
+
+
+def test_iterative_drift_must_be_below_ten_percent_of_mesh_change(tmp_path):
+    # Drift 8e-4 passes the 0.1 % drift gate but exceeds 10 % of the about 2e-3 mesh-to-mesh change.
+    study = _study(tmp_path, overrides={lv: dict(drift=8e-4) for lv in ms.STUDY_LEVELS})
+    v = study["validation"]
+    assert v["per_mesh"] and not v["iterative_vs_mesh_ok"] and v["iterative_vs_mesh"]["ratio"] > 0.1
+    assert study["gci"]["phi_ext21"] is None
+    assert not study["acceptance"]["gates"]["drift_vs_mesh_change"]["passed"]
+
+
+def test_iterative_criterion_passes_when_drift_is_small(tmp_path):
+    study = _study(tmp_path, overrides={lv: dict(drift=1e-4) for lv in ms.STUDY_LEVELS})
+    assert study["validation"]["iterative_vs_mesh_ok"]
+    assert study["validation"]["iterative_vs_mesh"]["ratio"] < 0.1
+
+
+def test_refinement_ratio_below_limit_fails_validation(tmp_path, monkeypatch):
+    monkeypatch.setitem(ms.GATES, "min_ratio", 1.35)
+    study = _study(tmp_path)
+    assert not study["validation"]["refinement_ratio_ok"] and study["gci"]["phi_ext21"] is None
+    assert not study["acceptance"]["gates"]["refinement_ratio"]["passed"]
+
+
+def test_gate_f_against_colebrook(tmp_path):
+    study = _study(tmp_path, f_scale=1.04)
+    gates = study["acceptance"]["gates"]
+    assert not gates["f_vs_colebrook_fine"]["passed"] and gates["gci_fine_f"]["passed"]
+    assert not study["acceptance"]["passed"]
+
+
+def test_gate_gci_on_f(tmp_path):
+    # Large mesh dependence: still monotonic and second order, but GCI_fine above 2 %.
+    study = _study(tmp_path, a=0.02, f_scale=0.98)
+    gates = study["acceptance"]["gates"]
+    assert study["gci"]["gci_fine21"] > 0.02 and not gates["gci_fine_f"]["passed"]
+
+
+def test_gci_gate_fails_without_monotonic_convergence(tmp_path):
+    for level, f in zip(ms.STUDY_LEVELS, (0.0247, 0.0250, 0.0248)):
+        _synthetic_case(tmp_path, f_true=f, level=level)
+    study = ms.evaluate_study(tmp_path)
+    assert study["gci"]["convergence"] == "oscillatory"
+    assert not study["acceptance"]["gates"]["gci_fine_f"]["passed"]
+
+
+def test_yplus_between_target_and_limit_passes_but_is_listed(tmp_path):
+    study = _study(tmp_path, overrides={1.0: dict(yplus_max=1.2)})
+    assert study["acceptance"]["gates"]["yplus_max"]["passed"]
+    assert study["acceptance"]["yplus_exceptions_to_document"] == ["L1p00"]
+
+
+def test_pilot_geometry_fails_the_refinement_ratio(tmp_path):
+    for level, f in zip(ms.STUDY_LEVELS, (0.0250, 0.0247, 0.0245)):
+        _synthetic_case(tmp_path, f_true=f, level=level)
+    study = ms.evaluate_study(tmp_path, kind="pilot")
+    assert not study["validation"]["refinement_ratio_ok"] and study["gci"]["phi_ext21"] is None
+
+
+def test_pilot_is_never_accepted(tmp_path):
+    study = _study(tmp_path, kind="pilot")
+    assert study["validation"]["passed"]
+    assert not study["acceptance"]["gates"]["production_study"]["passed"]
+    assert not study["acceptance"]["passed"]
+
+
+def test_gates_match_the_plan():
+    assert ms.GATES == {"f_vs_colebrook_fine": 0.03, "gci_fine_f": 0.02, "yplus_max": 1.5,
+                        "mass_imbalance": 1e-3, "gradient_drift": 1e-3, "drift_vs_mesh_change": 0.10,
+                        "min_ratio": 1.3}
+    assert ms.P_RANGE == (0.5, 3.0)
