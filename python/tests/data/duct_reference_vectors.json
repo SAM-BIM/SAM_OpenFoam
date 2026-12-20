@@ -1,0 +1,825 @@
+{
+  "networks": [
+    {
+      "damper_pa": {
+        "T": 0.0
+      },
+      "direction": "supply",
+      "findings": [],
+      "fittings": [],
+      "id": "A1-straight-run",
+      "index_terminal": "T",
+      "paths": [
+        {
+          "complete": true,
+          "elements": [
+            {
+              "dp_pa": 7.399045835,
+              "segment": "s1",
+              "type": "friction"
+            }
+          ],
+          "known_pa": 7.399045835,
+          "terminal": "T",
+          "total_pa": 7.399045835
+        }
+      ],
+      "required_network_pressure_pa": 7.399045835,
+      "segments": [
+        {
+          "centreline_length_m": 6.0,
+          "diameter_m": 0.125,
+          "dp_pa": 7.399045835,
+          "drawn_length_m": 6.0,
+          "dynamic_pressure_pa": 6.39582628,
+          "flow_lps": 40.0,
+          "friction_factor": 0.024101153,
+          "gradient_pa_per_m": 1.233174306,
+          "id": "s1",
+          "reynolds": 26875.768754304,
+          "velocity_m_s": 3.259493235
+        }
+      ],
+      "status": "complete",
+      "unit_flow_lps": 40.0
+    },
+    {
+      "damper_pa": {
+        "T": 0.0
+      },
+      "direction": "supply",
+      "findings": [],
+      "fittings": [
+        {
+          "coefficient_source": "none",
+          "dp_pa": 0.0,
+          "k_excess": 0.0,
+          "kind": "straight",
+          "node": "N",
+          "path_segment": "s2",
+          "reference": "section",
+          "reference_dynamic_pressure_pa": 6.39582628
+        }
+      ],
+      "id": "A2-coincident-reference-planes",
+      "index_terminal": "T",
+      "paths": [
+        {
+          "complete": true,
+          "elements": [
+            {
+              "dp_pa": 3.699522917,
+              "segment": "s1",
+              "type": "friction"
+            },
+            {
+              "dp_pa": 0.0,
+              "node": "N",
+              "type": "fitting"
+            },
+            {
+              "dp_pa": 3.699522917,
+              "segment": "s2",
+              "type": "friction"
+            }
+          ],
+          "known_pa": 7.399045834,
+          "terminal": "T",
+          "total_pa": 7.399045834
+        }
+      ],
+      "required_network_pressure_pa": 7.399045834,
+      "segments": [
+        {
+          "centreline_length_m": 3.0,
+          "diameter_m": 0.125,
+          "dp_pa": 3.699522917,
+          "drawn_length_m": 3.0,
+          "dynamic_pressure_pa": 6.39582628,
+          "flow_lps": 40.0,
+          "friction_factor": 0.024101153,
+          "gradient_pa_per_m": 1.233174306,
+          "id": "s1",
+          "reynolds": 26875.768754304,
+          "velocity_m_s": 3.259493235
+        },
+        {
+          "centreline_length_m": 3.0,
+          "diameter_m": 0.125,
+          "dp_pa": 3.699522917,
+          "drawn_length_m": 3.0,
+          "dynamic_pressure_pa": 6.39582628,
+          "flow_lps": 40.0,
+          "friction_factor": 0.024101153,
+          "gradient_pa_per_m": 1.233174306,
+          "id": "s2",
+          "reynolds": 26875.768754304,
+          "velocity_m_s": 3.259493235
+        }
+      ],
+      "status": "complete",
+      "unit_flow_lps": 40.0
+    },
+    {
+      "damper_pa": {
+        "T": 0.0
+      },
+      "direction": "supply",
+      "findings": [],
+      "fittings": [
+        {
+          "coefficient_source": "K-Convention.md section 5, regression case 2 (exact by definition)",
+          "dp_pa": 0.0,
+          "k_excess": 0.0,
+          "k_gross": 0.192809224,
+          "kind": "fitting",
+          "leq_m": 1.0,
+          "node": "F",
+          "path_segment": "s2",
+          "reference": "section",
+          "reference_dynamic_pressure_pa": 6.39582628
+        }
+      ],
+      "id": "A3-finite-straight-segment-as-fitting",
+      "index_terminal": "T",
+      "paths": [
+        {
+          "complete": true,
+          "elements": [
+            {
+              "dp_pa": 4.932697223,
+              "segment": "s1",
+              "type": "friction"
+            },
+            {
+              "dp_pa": 0.0,
+              "node": "F",
+              "type": "fitting"
+            },
+            {
+              "dp_pa": 2.466348612,
+              "segment": "s2",
+              "type": "friction"
+            }
+          ],
+          "known_pa": 7.399045835,
+          "terminal": "T",
+          "total_pa": 7.399045835
+        }
+      ],
+      "required_network_pressure_pa": 7.399045835,
+      "segments": [
+        {
+          "centreline_length_m": 4.0,
+          "diameter_m": 0.125,
+          "dp_pa": 4.932697223,
+          "drawn_length_m": 4.0,
+          "dynamic_pressure_pa": 6.39582628,
+          "flow_lps": 40.0,
+          "friction_factor": 0.024101153,
+          "gradient_pa_per_m": 1.233174306,
+          "id": "s1",
+          "reynolds": 26875.768754304,
+          "velocity_m_s": 3.259493235
+        },
+        {
+          "centreline_length_m": 2.0,
+          "diameter_m": 0.125,
+          "dp_pa": 2.466348612,
+          "drawn_length_m": 2.0,
+          "dynamic_pressure_pa": 6.39582628,
+          "flow_lps": 40.0,
+          "friction_factor": 0.024101153,
+          "gradient_pa_per_m": 1.233174306,
+          "id": "s2",
+          "reynolds": 26875.768754304,
+          "velocity_m_s": 3.259493235
+        }
+      ],
+      "status": "complete",
+      "unit_flow_lps": 40.0
+    },
+    {
+      "damper_pa": {
+        "T": 0.0
+      },
+      "direction": "supply",
+      "findings": [],
+      "fittings": [
+        {
+          "centreline_radius_m": 0.1,
+          "coefficient_source": "synthetic-test-only",
+          "dp_pa": 0.780740513,
+          "k_excess": 0.2,
+          "kind": "bend",
+          "node": "V",
+          "path_segment": "s2",
+          "reference": "section",
+          "reference_dynamic_pressure_pa": 3.903702563,
+          "tangent_trim_m": 0.1
+        },
+        {
+          "coefficient_source": "synthetic-test-only (Borda-Carnot (1 - 0.64)^2, illustrative example record)",
+          "dp_pa": 0.505919852,
+          "k_excess": 0.1296,
+          "kind": "sudden_expansion",
+          "node": "X",
+          "path_segment": "s3",
+          "reference": "upstream",
+          "reference_dynamic_pressure_pa": 3.903702563
+        }
+      ],
+      "id": "B1-bend-and-sudden-expansion",
+      "index_terminal": "T",
+      "paths": [
+        {
+          "complete": true,
+          "elements": [
+            {
+              "dp_pa": 2.087365651,
+              "segment": "s1",
+              "type": "friction"
+            },
+            {
+              "dp_pa": 0.780740513,
+              "node": "V",
+              "type": "fitting"
+            },
+            {
+              "dp_pa": 1.559864098,
+              "segment": "s2",
+              "type": "friction"
+            },
+            {
+              "dp_pa": 0.505919852,
+              "node": "X",
+              "type": "fitting"
+            },
+            {
+              "dp_pa": 0.365781237,
+              "segment": "s3",
+              "type": "friction"
+            }
+          ],
+          "known_pa": 5.299671351,
+          "terminal": "T",
+          "total_pa": 5.299671351
+        }
+      ],
+      "required_network_pressure_pa": 5.299671351,
+      "segments": [
+        {
+          "centreline_length_m": 1.978539816,
+          "diameter_m": 0.1,
+          "dp_pa": 2.087365651,
+          "drawn_length_m": 2.0,
+          "dynamic_pressure_pa": 3.903702563,
+          "flow_lps": 20.0,
+          "friction_factor": 0.027025704,
+          "gradient_pa_per_m": 1.055003105,
+          "id": "s1",
+          "reynolds": 16797.35547144,
+          "velocity_m_s": 2.546479089
+        },
+        {
+          "centreline_length_m": 1.478539816,
+          "diameter_m": 0.1,
+          "dp_pa": 1.559864098,
+          "drawn_length_m": 1.5,
+          "dynamic_pressure_pa": 3.903702563,
+          "flow_lps": 20.0,
+          "friction_factor": 0.027025704,
+          "gradient_pa_per_m": 1.055003105,
+          "id": "s2",
+          "reynolds": 16797.35547144,
+          "velocity_m_s": 2.546479089
+        },
+        {
+          "centreline_length_m": 1.0,
+          "diameter_m": 0.125,
+          "dp_pa": 0.365781237,
+          "drawn_length_m": 1.0,
+          "dynamic_pressure_pa": 1.59895657,
+          "flow_lps": 20.0,
+          "friction_factor": 0.028595307,
+          "gradient_pa_per_m": 0.365781237,
+          "id": "s3",
+          "reynolds": 13437.884377152,
+          "velocity_m_s": 1.629746617
+        }
+      ],
+      "status": "complete",
+      "unit_flow_lps": 20.0
+    },
+    {
+      "findings": [
+        "segment s1: fittings overlap (trims 0.1000 m > drawn 0.0500 m)"
+      ],
+      "id": "B2-overlapping-fittings",
+      "status": "invalid"
+    },
+    {
+      "damper_pa": {
+        "S1": 4.917528415,
+        "S2": 0.0
+      },
+      "direction": "supply",
+      "findings": [],
+      "fittings": [
+        {
+          "coefficient_source": "synthetic-test-only (dividing)",
+          "dp_pa": 0.255833051,
+          "k_excess": 0.04,
+          "kind": "tee",
+          "node": "J",
+          "path_segment": "s_s1",
+          "reference": "combined_flow:straight",
+          "reference_dynamic_pressure_pa": 6.39582628
+        },
+        {
+          "coefficient_source": "synthetic-test-only (dividing)",
+          "dp_pa": 5.756243652,
+          "k_excess": 0.9,
+          "kind": "tee",
+          "node": "J",
+          "path_segment": "s_s2",
+          "reference": "combined_flow:branch",
+          "reference_dynamic_pressure_pa": 6.39582628
+        }
+      ],
+      "id": "C1-supply-dividing-tee",
+      "index_terminal": "S2",
+      "paths": [
+        {
+          "complete": true,
+          "elements": [
+            {
+              "dp_pa": 3.699522917,
+              "segment": "s_main",
+              "type": "friction"
+            },
+            {
+              "dp_pa": 0.255833051,
+              "node": "J",
+              "type": "fitting"
+            },
+            {
+              "dp_pa": 2.011715142,
+              "segment": "s_s1",
+              "type": "friction"
+            }
+          ],
+          "known_pa": 5.96707111,
+          "terminal": "S1",
+          "total_pa": 5.96707111
+        },
+        {
+          "complete": true,
+          "elements": [
+            {
+              "dp_pa": 3.699522917,
+              "segment": "s_main",
+              "type": "friction"
+            },
+            {
+              "dp_pa": 5.756243652,
+              "node": "J",
+              "type": "fitting"
+            },
+            {
+              "dp_pa": 1.428832956,
+              "segment": "s_s2",
+              "type": "friction"
+            }
+          ],
+          "known_pa": 10.884599525,
+          "terminal": "S2",
+          "total_pa": 10.884599525
+        }
+      ],
+      "required_network_pressure_pa": 10.884599525,
+      "segments": [
+        {
+          "centreline_length_m": 3.0,
+          "diameter_m": 0.125,
+          "dp_pa": 3.699522917,
+          "drawn_length_m": 3.0,
+          "dynamic_pressure_pa": 6.39582628,
+          "flow_lps": 40.0,
+          "friction_factor": 0.024101153,
+          "gradient_pa_per_m": 1.233174306,
+          "id": "s_main",
+          "reynolds": 26875.768754304,
+          "velocity_m_s": 3.259493235
+        },
+        {
+          "centreline_length_m": 4.0,
+          "diameter_m": 0.125,
+          "dp_pa": 2.011715142,
+          "drawn_length_m": 4.0,
+          "dynamic_pressure_pa": 2.302497461,
+          "flow_lps": 24.0,
+          "friction_factor": 0.027303439,
+          "gradient_pa_per_m": 0.502928785,
+          "id": "s_s1",
+          "reynolds": 16125.461252583,
+          "velocity_m_s": 1.955695941
+        },
+        {
+          "centreline_length_m": 2.0,
+          "diameter_m": 0.1,
+          "dp_pa": 1.428832956,
+          "drawn_length_m": 2.0,
+          "dynamic_pressure_pa": 2.498369641,
+          "flow_lps": 16.0,
+          "friction_factor": 0.028595307,
+          "gradient_pa_per_m": 0.714416478,
+          "id": "s_s2",
+          "reynolds": 13437.884377152,
+          "velocity_m_s": 2.037183272
+        }
+      ],
+      "status": "complete",
+      "unit_flow_lps": 40.0
+    },
+    {
+      "damper_pa": {
+        "E1": 0.0,
+        "E2": 1.222464814
+      },
+      "direction": "extract",
+      "findings": [],
+      "fittings": [
+        {
+          "coefficient_source": "synthetic-test-only (combining)",
+          "dp_pa": 2.238539198,
+          "k_excess": 0.35,
+          "kind": "tee",
+          "node": "J",
+          "path_segment": "s_e1",
+          "reference": "combined_flow:straight",
+          "reference_dynamic_pressure_pa": 6.39582628
+        },
+        {
+          "coefficient_source": "synthetic-test-only (combining)",
+          "dp_pa": 1.59895657,
+          "k_excess": 0.25,
+          "kind": "tee",
+          "node": "J",
+          "path_segment": "s_e2",
+          "reference": "combined_flow:branch",
+          "reference_dynamic_pressure_pa": 6.39582628
+        }
+      ],
+      "id": "C2-extract-combining-tee",
+      "index_terminal": "E1",
+      "paths": [
+        {
+          "complete": true,
+          "elements": [
+            {
+              "dp_pa": 3.699522917,
+              "segment": "s_main",
+              "type": "friction"
+            },
+            {
+              "dp_pa": 2.238539198,
+              "node": "J",
+              "type": "fitting"
+            },
+            {
+              "dp_pa": 2.011715142,
+              "segment": "s_e1",
+              "type": "friction"
+            }
+          ],
+          "known_pa": 7.949777257,
+          "terminal": "E1",
+          "total_pa": 7.949777257
+        },
+        {
+          "complete": true,
+          "elements": [
+            {
+              "dp_pa": 3.699522917,
+              "segment": "s_main",
+              "type": "friction"
+            },
+            {
+              "dp_pa": 1.59895657,
+              "node": "J",
+              "type": "fitting"
+            },
+            {
+              "dp_pa": 1.428832956,
+              "segment": "s_e2",
+              "type": "friction"
+            }
+          ],
+          "known_pa": 6.727312443,
+          "terminal": "E2",
+          "total_pa": 6.727312443
+        }
+      ],
+      "required_network_pressure_pa": 7.949777257,
+      "segments": [
+        {
+          "centreline_length_m": 4.0,
+          "diameter_m": 0.125,
+          "dp_pa": 2.011715142,
+          "drawn_length_m": 4.0,
+          "dynamic_pressure_pa": 2.302497461,
+          "flow_lps": 24.0,
+          "friction_factor": 0.027303439,
+          "gradient_pa_per_m": 0.502928785,
+          "id": "s_e1",
+          "reynolds": 16125.461252583,
+          "velocity_m_s": 1.955695941
+        },
+        {
+          "centreline_length_m": 2.0,
+          "diameter_m": 0.1,
+          "dp_pa": 1.428832956,
+          "drawn_length_m": 2.0,
+          "dynamic_pressure_pa": 2.498369641,
+          "flow_lps": 16.0,
+          "friction_factor": 0.028595307,
+          "gradient_pa_per_m": 0.714416478,
+          "id": "s_e2",
+          "reynolds": 13437.884377152,
+          "velocity_m_s": 2.037183272
+        },
+        {
+          "centreline_length_m": 3.0,
+          "diameter_m": 0.125,
+          "dp_pa": 3.699522917,
+          "drawn_length_m": 3.0,
+          "dynamic_pressure_pa": 6.39582628,
+          "flow_lps": 40.0,
+          "friction_factor": 0.024101153,
+          "gradient_pa_per_m": 1.233174306,
+          "id": "s_main",
+          "reynolds": 26875.768754304,
+          "velocity_m_s": 3.259493235
+        }
+      ],
+      "status": "complete",
+      "unit_flow_lps": 40.0
+    },
+    {
+      "damper_pa": null,
+      "direction": "supply",
+      "findings": [
+        "node J: missing coefficient (combined_flow:branch)"
+      ],
+      "fittings": [
+        {
+          "coefficient_source": "synthetic-test-only (dividing); branch missing",
+          "dp_pa": 0.255833051,
+          "k_excess": 0.04,
+          "kind": "tee",
+          "node": "J",
+          "path_segment": "s_s1",
+          "reference": "combined_flow:straight",
+          "reference_dynamic_pressure_pa": 6.39582628
+        },
+        {
+          "coefficient_source": "synthetic-test-only (dividing); branch missing",
+          "dp_pa": null,
+          "k_excess": null,
+          "kind": "tee",
+          "node": "J",
+          "path_segment": "s_s2",
+          "reference": "combined_flow:branch",
+          "reference_dynamic_pressure_pa": 6.39582628
+        }
+      ],
+      "id": "C3-supply-missing-branch-coefficient",
+      "index_terminal": null,
+      "paths": [
+        {
+          "complete": true,
+          "elements": [
+            {
+              "dp_pa": 3.699522917,
+              "segment": "s_main",
+              "type": "friction"
+            },
+            {
+              "dp_pa": 0.255833051,
+              "node": "J",
+              "type": "fitting"
+            },
+            {
+              "dp_pa": 2.011715142,
+              "segment": "s_s1",
+              "type": "friction"
+            }
+          ],
+          "known_pa": 5.96707111,
+          "terminal": "S1",
+          "total_pa": 5.96707111
+        },
+        {
+          "complete": false,
+          "elements": [
+            {
+              "dp_pa": 3.699522917,
+              "segment": "s_main",
+              "type": "friction"
+            },
+            {
+              "dp_pa": null,
+              "node": "J",
+              "type": "fitting"
+            },
+            {
+              "dp_pa": 1.428832956,
+              "segment": "s_s2",
+              "type": "friction"
+            }
+          ],
+          "known_pa": 5.128355873,
+          "terminal": "S2",
+          "total_pa": null
+        }
+      ],
+      "required_network_pressure_pa": null,
+      "segments": [
+        {
+          "centreline_length_m": 3.0,
+          "diameter_m": 0.125,
+          "dp_pa": 3.699522917,
+          "drawn_length_m": 3.0,
+          "dynamic_pressure_pa": 6.39582628,
+          "flow_lps": 40.0,
+          "friction_factor": 0.024101153,
+          "gradient_pa_per_m": 1.233174306,
+          "id": "s_main",
+          "reynolds": 26875.768754304,
+          "velocity_m_s": 3.259493235
+        },
+        {
+          "centreline_length_m": 4.0,
+          "diameter_m": 0.125,
+          "dp_pa": 2.011715142,
+          "drawn_length_m": 4.0,
+          "dynamic_pressure_pa": 2.302497461,
+          "flow_lps": 24.0,
+          "friction_factor": 0.027303439,
+          "gradient_pa_per_m": 0.502928785,
+          "id": "s_s1",
+          "reynolds": 16125.461252583,
+          "velocity_m_s": 1.955695941
+        },
+        {
+          "centreline_length_m": 2.0,
+          "diameter_m": 0.1,
+          "dp_pa": 1.428832956,
+          "drawn_length_m": 2.0,
+          "dynamic_pressure_pa": 2.498369641,
+          "flow_lps": 16.0,
+          "friction_factor": 0.028595307,
+          "gradient_pa_per_m": 0.714416478,
+          "id": "s_s2",
+          "reynolds": 13437.884377152,
+          "velocity_m_s": 2.037183272
+        }
+      ],
+      "status": "incomplete",
+      "unit_flow_lps": 40.0
+    },
+    {
+      "findings": [
+        "not a tree: loop detected",
+        "not a tree: segments must equal nodes - 1 (loop or disconnected part)"
+      ],
+      "id": "C4-loop-invalid",
+      "status": "invalid"
+    },
+    {
+      "damper_pa": null,
+      "direction": "extract",
+      "findings": [
+        "terminal E2: design flow not established"
+      ],
+      "fittings": [
+        {
+          "coefficient_source": "synthetic-test-only (combining)",
+          "dp_pa": null,
+          "k_excess": 0.35,
+          "kind": "tee",
+          "node": "J",
+          "path_segment": "s_e1",
+          "reference": "combined_flow:straight",
+          "reference_dynamic_pressure_pa": null
+        },
+        {
+          "coefficient_source": "synthetic-test-only (combining)",
+          "dp_pa": null,
+          "k_excess": 0.25,
+          "kind": "tee",
+          "node": "J",
+          "path_segment": "s_e2",
+          "reference": "combined_flow:branch",
+          "reference_dynamic_pressure_pa": null
+        }
+      ],
+      "id": "C5-extract-duty-not-established",
+      "index_terminal": null,
+      "paths": [
+        {
+          "complete": false,
+          "elements": [
+            {
+              "dp_pa": null,
+              "segment": "s_main",
+              "type": "friction"
+            },
+            {
+              "dp_pa": null,
+              "node": "J",
+              "type": "fitting"
+            },
+            {
+              "dp_pa": 2.011715142,
+              "segment": "s_e1",
+              "type": "friction"
+            }
+          ],
+          "known_pa": 2.011715142,
+          "terminal": "E1",
+          "total_pa": null
+        },
+        {
+          "complete": false,
+          "elements": [
+            {
+              "dp_pa": null,
+              "segment": "s_main",
+              "type": "friction"
+            },
+            {
+              "dp_pa": null,
+              "node": "J",
+              "type": "fitting"
+            },
+            {
+              "dp_pa": null,
+              "segment": "s_e2",
+              "type": "friction"
+            }
+          ],
+          "known_pa": 0.0,
+          "terminal": "E2",
+          "total_pa": null
+        }
+      ],
+      "required_network_pressure_pa": null,
+      "segments": [
+        {
+          "centreline_length_m": 4.0,
+          "diameter_m": 0.125,
+          "dp_pa": 2.011715142,
+          "drawn_length_m": 4.0,
+          "dynamic_pressure_pa": 2.302497461,
+          "flow_lps": 24.0,
+          "friction_factor": 0.027303439,
+          "gradient_pa_per_m": 0.502928785,
+          "id": "s_e1",
+          "reynolds": 16125.461252583,
+          "velocity_m_s": 1.955695941
+        },
+        {
+          "centreline_length_m": 2.0,
+          "diameter_m": 0.1,
+          "dp_pa": null,
+          "drawn_length_m": 2.0,
+          "dynamic_pressure_pa": null,
+          "flow_lps": null,
+          "friction_factor": null,
+          "gradient_pa_per_m": null,
+          "id": "s_e2",
+          "reynolds": null,
+          "velocity_m_s": null
+        },
+        {
+          "centreline_length_m": 3.0,
+          "diameter_m": 0.125,
+          "dp_pa": null,
+          "drawn_length_m": 3.0,
+          "dynamic_pressure_pa": null,
+          "flow_lps": null,
+          "friction_factor": null,
+          "gradient_pa_per_m": null,
+          "id": "s_main",
+          "reynolds": null,
+          "velocity_m_s": null
+        }
+      ],
+      "status": "incomplete",
+      "unit_flow_lps": null
+    }
+  ],
+  "schema": "samfoam.duct_reference.vectors.v1"
+}

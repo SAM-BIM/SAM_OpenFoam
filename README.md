@@ -81,6 +81,10 @@ Generated cases go in `runs/`, which git ignores.
 - Units: SI throughout. OpenFOAM pressures are kinematic (p/ρ, m²/s²).
 - Loss coefficients: library K is excess K, friction counted once by the network solver
   (`documentation/K-Convention.md`). Records follow `python/samfoam/schema/fitting-record.v1.schema.json`.
+- Duct network reference vectors: `python -m samfoam.duct_reference tests/data/duct_reference_networks.json
+  tests/data/duct_reference_vectors.json` (from `python/`) regenerates the verification vectors for the future network
+  solver; they are checked against the independent hand calculations in `documentation/Duct-Network-Hand-Calculations.md`.
+  Architecture: `documentation/Phase0-SAM_UI-Ductwork-Architecture.md`.
 
 ## Licence
 

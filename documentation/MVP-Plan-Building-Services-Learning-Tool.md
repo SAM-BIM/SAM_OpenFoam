@@ -206,3 +206,10 @@ the CFD work where the plan text differs.
   Each has numeric gates fixed before results (Phase 4 plan, sections 5-6).
 - **References for CFD validation** are chosen by written criteria before results
   (`documentation/Reference-Selection-Criteria.md`).
+- **Phase 0 for the duct network and learner interface** (`documentation/Phase0-SAM_UI-Ductwork-Architecture.md`,
+  owner decisions 2026-12-20):
+  - SAM_UI (WPF desktop) is the MVP learner interface (D2), which closes the open question "Web front end or desktop"
+    for the MVP;
+  - persistent network data in SAM, calculations in SAM_Systems, after a persistence prototype (D1);
+  - engineering results use approved coefficients only; synthetic values in tests only (D3);
+  - smooth ducts, rho 1.204 kg/m3, nu 1.516e-5 m2/s, 20 degC (D4).
