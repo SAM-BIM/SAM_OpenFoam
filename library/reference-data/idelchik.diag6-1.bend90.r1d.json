@@ -1,0 +1,77 @@
+{
+ "_type": "SAM.Analytical.OpenFoam.ReferenceDataset",
+ "schema_version": "1.0.0",
+ "id": "idelchik.diag6-1.bend90.r1d",
+ "label": "IDL",
+ "title": "Idelchik diagram 6-1, 90° smooth bend, R0/D0 = 1, with Re correction",
+ "source": {
+  "accessed": "2026-12-20",
+  "kind": "compiled_handbook",
+  "citation": "Idelchik I.E., Handbook of Hydraulic Resistance, diagram 6-1 (A1·B1·C1 at R0/D0 = 1) with the Reynolds correction k_Re for R0/D0 > 0.7 as transcribed in Modelica Standard Library Modelica.Fluid.Dissipation (BSD-3)",
+  "url": "https://github.com/modelica/ModelicaStandardLibrary",
+  "doi": null,
+  "country": "RU",
+  "document_id": null,
+  "edition_date": null,
+  "pages": "diagram 6-1 (secondary transcription)"
+ },
+ "lineage": {
+  "derived_from": [],
+  "independent": null,
+  "note": "Handbook compiles earlier experiments; original data not traced."
+ },
+ "licensing": {
+  "redistribution": "restricted",
+  "licence": "Publisher copyright (handbook); values via BSD-3 secondary transcription",
+  "attribution": null,
+  "note": "Original diagram not seen; review decided not to commit coefficient tables."
+ },
+ "fitting": {
+  "type": "bend",
+  "shape": "round",
+  "path": "single",
+  "parameters": {
+   "angle_deg": 90.0,
+   "r_over_d": 1.0
+  }
+ },
+ "convention": {
+  "coefficient": "local",
+  "pressure": "total",
+  "reference_velocity": "section_bulk",
+  "reference_section": "pipe",
+  "measurement_planes": "Idelchik ζ = ζ_loc + ζ_fr split"
+ },
+ "fluid": {
+  "name": "not stated"
+ },
+ "extraction": {
+  "by": "Claude Code session (scratchpad scripts), checked by eye against the source figure",
+  "date": "2026-12-20",
+  "status": "extracted",
+  "method": "correlation_evaluated",
+  "detail": "ζ_loc = (A1·B1·C1)·k_Re for Re < 2e5, A1·B1·C1 above.",
+  "uncertainty": "k_Re used below its transcribed range (4e4); transcribed k_Re does not reach 1 at Re = 2e5"
+ },
+ "variables": [
+  {
+   "name": "Re",
+   "unit": "-",
+   "description": "Reynolds number"
+  },
+  {
+   "name": "zeta_loc",
+   "unit": "-",
+   "description": "Idelchik local coefficient",
+   "derived": true
+  }
+ ],
+ "series": [
+  {
+   "name": "values",
+   "data": []
+  }
+ ],
+ "data_withheld": true,
+ "notes": []
+}

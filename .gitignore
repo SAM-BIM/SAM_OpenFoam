@@ -343,3 +343,6 @@ __pycache__/
 runs/
 processor*/
 postProcessing/
+
+# Machine-local reference data (full values of datasets whose licence forbids sharing)
+library/reference-data/local/

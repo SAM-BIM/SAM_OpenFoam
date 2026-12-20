@@ -103,7 +103,7 @@ owner-reviewed PR, before any WP3 CFD result exists (criteria section 2).
 ## 6. Documents to obtain
 
 Essential:
-1. Ito, H. (1960), J. Basic Eng. 82(1):131-140, doi 10.1115/1.3662501 (ASME).
+1. Ito, H. (1960), J. Basic Eng. 82(1):131-140, doi 10.1115/1.3662501 (ASME); Crawford et al. (2007) ref. 14 gives pages 131-143: check against the original.
 2. Idelchik, *Handbook of Hydraulic Resistance*: chapter 6 introduction, diagram 6-1 and its reference list; record
    the edition (3rd, 1994, or 4th, Begell House, 2007/2008).
 3. Crawford, Cunningham & Spence (2007), doi 10.1243/0954408JPME84; accepted manuscript in QUB Pure (reviewed
@@ -161,15 +161,28 @@ Blevins);
 
 ## 9. PR record
 
-- Status: draft PR #6 (https://github.com/SAM-BIM/SAM_OpenFoam/pull/6) for owner review; documentation only.
-  Content commit `75435e5`. Base `sow/2026-Q4` (`b374af44`); branch
-  `claude/funny-tesla-zsa1cq`.
-- Work: this document. No change to criteria, plan, K convention, schema, library, code, tests or workflows.
-- Decisions: none frozen. Provisional candidates: Ito (primary), Idelchik (secondary); Crawford et al. not independent.
-  Independent-review observations on Crawford et al. recorded as [R].
-- Validation: documentation review only (link targets, no restricted values, no internal files on `master`;
-  `git diff --check`). No Python, C# or CFD change, so no tests are required (AGENTS.md validation policy).
-- Unresolved: section 7.
+- Status: draft PR #6 (https://github.com/SAM-BIM/SAM_OpenFoam/pull/6) for owner review. Base `sow/2026-Q4`
+  (`b374af44`); branch `claude/funny-tesla-zsa1cq`. Review content commit `75435e5`; reference-data commit: see the PR
+  description.
+- Work:
+  - this document;
+  - a generic reference-dataset format (owner request, 2026-12-20): schema
+    `python/samfoam/schema/reference-dataset.v1.schema.json`, module `python/samfoam/reference_data.py`, tests
+    `python/tests/test_reference_data.py`, store `library/reference-data/` (14 datasets, README) and a `.gitignore`
+    rule for the machine-local store `library/reference-data/local/`.
+  - No change to criteria, plan, K convention, `fitting-record.v1`, library coefficients or workflows.
+- Decisions:
+  - No reference frozen. Provisional candidates: Ito (primary), Idelchik (secondary); Crawford et al. not independent.
+    Independent-review observations on Crawford et al. recorded as [R].
+  - Reference datasets are evidence, separate from library records; the solver never reads them.
+  - Licensing: only `permitted` datasets carry values in the committed store (Ito correlation evaluated by SAM; TU/e
+    CC-BY-4.0 measurements). Restricted or unknown sources (LS, AP, IDL, ASH, RECK, SAB, AERO, ZMR) carry metadata
+    only; their values live in the git-ignored local store, which is machine-local and not in Git.
+- Validation: `cd python && python -m pytest -q` (local result in the PR description); shared and local stores load
+  with `samfoam.reference_data.load_store`; documentation review (links, no restricted values, no internal files on
+  `master`, `git diff --check`). No CFD run (no case generator, solver or post-processing change).
+- Unresolved: section 7; Ito page range (131-140 vs 131-143); LS and AP terms; ALNOR curve identity (only even curves
+  labelled); datasets are digitized readings with the uncertainties stated in each file.
 - Next step: the owner reads Ito and Idelchik (sections 6-7) and fills the record template in
   `documentation/Reference-Selection-Criteria.md` section 4; a later owner-reviewed PR freezes the choice before any
   WP3 CFD result. Suggested for that PR: Opus, high effort, new session, Build mode (documentation with engineering
