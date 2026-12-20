@@ -164,6 +164,11 @@ Deliverables (implementation of WP0 starts only after this plan is merged):
 | Fine-grid GCI on elbow K | <= 5 % |
 | Elbow K_excess vs convention-matched reference | +/-10 % or +/-0.02 absolute, whichever is larger (owner approved, provisional) |
 
+Added by owner acceptance in review 2 of PR #4 (WP1), applied to every mesh study:
+- a Richardson value or GCI acceptance needs mesh validation to pass, monotonic convergence and an observed order p
+  within 0.5-3;
+- the largest final iterative drift must be below 10 % of the smallest relative mesh-to-mesh change of the quantity.
+
 The straight-pipe percentage error is not transferred to elbow uncertainty. Numerical, model and reference uncertainty
 are reported separately.
 

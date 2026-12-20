@@ -35,13 +35,32 @@ class PipeCase:
     plane1_d: float = 40.0  # first sampling plane, in diameters from inlet
     plane2_d: float = 55.0  # second sampling plane
     fluid: Fluid = field(default_factory=lambda: AIR_20C)
-    target_yplus: float = 50.0  # wall-function range ~30-100
+    target_yplus: float = 50.0  # y+ at the wall-adjacent cell centre: wall functions ~30-100, wall-resolved <= 1
     mesh_level: float = 1.0  # multiplies all cell counts (refinement studies)
     inner_square_ratio: float = 0.4  # half-width of the O-grid core square / R
     n_core: int = 10  # cells across the core square (level 1)
     n_radial: int = 12  # cells from core to wall (level 1)
     cells_per_d_axial: float = 8.0  # axial cells per diameter (level 1)
     end_iterations: int = 3000
+    # "wall_functions": first cell fixed at target_yplus (sensitivity/screening mode; refinement
+    # does not refine the wall cell). "wall_resolved": low-Re wall BCs, first cell scaled by
+    # 1/mesh_level so that refinement covers every direction (Phase 4 plan, WP1).
+    wall_treatment: str = "wall_functions"
+    max_wall_growth: float = 1.25  # largest allowed cell-to-cell growth in the wall layer (wall_resolved)
+    # Extra pressure planes (diameters from inlet) for a linear fit of p(z), and inlet/outlet flux
+    # monitors; empty keeps the two-plane case of PR #1 unchanged.
+    sample_planes_d: tuple[float, ...] = ()
+
+    def __post_init__(self) -> None:
+        self.sample_planes_d = tuple(float(z) for z in self.sample_planes_d)
+
+    @classmethod
+    def mvp_wall_resolved(cls, **overrides) -> "PipeCase":
+        """WP1 case: MVP upper operating point, 40 l/s in a 125 mm main (owner decision)."""
+        params = dict(diameter=0.125, velocity=3.2595, wall_treatment="wall_resolved",
+                      target_yplus=0.5, n_radial=30)
+        params.update(overrides)
+        return cls(**params)
 
     # ----- derived quantities -------------------------------------------------
     @property
@@ -67,10 +86,39 @@ class PipeCase:
         nz = max(2, round(self.cells_per_d_axial * self.length_d * self.mesh_level))
         return nc, nr, nz
 
+    def n_cells(self) -> int:
+        nc, nr, nz = self.counts()
+        return (nc * nc + 4 * nc * nr) * nz
+
+    def n_circumferential(self) -> int:
+        """Wall faces around the circumference (four outer blocks of nc cells)."""
+        return 4 * self.counts()[0]
+
+    def mesh_area(self) -> float:
+        """Cross-section area of the mesh: blockMesh puts the wall points on the circle, equally spaced
+        in angle, and the faces between them are flat, so the section is a regular polygon."""
+        n = self.n_circumferential()
+        return 0.5 * n * self.radius ** 2 * math.sin(2.0 * math.pi / n)
+
+    def mesh_perimeter(self) -> float:
+        n = self.n_circumferential()
+        return 2.0 * n * self.radius * math.sin(math.pi / n)
+
+    def mesh_hydraulic_diameter(self) -> float:
+        return 4.0 * self.mesh_area() / self.mesh_perimeter()
+
     def first_cell_height(self) -> float:
-        """Wall-adjacent cell height giving target y+ at the cell centre."""
+        """Wall-adjacent cell height giving target y+ at the cell centre (Colebrook friction velocity).
+        Wall-resolved meshes divide it by mesh_level, so the wall layer is refined with the rest."""
         u_tau = friction_velocity(self.velocity, self.f_reference)
-        return 2.0 * wall_distance_for_yplus(self.target_yplus, u_tau, self.fluid.nu)
+        h = 2.0 * wall_distance_for_yplus(self.target_yplus, u_tau, self.fluid.nu)
+        return h / self.mesh_level if self.wall_treatment == "wall_resolved" else h
+
+    def wall_growth_ratio(self) -> float:
+        """Cell-to-cell growth ratio across the outer (wall) blocks of the O-grid."""
+        _, nr, _ = self.counts()
+        g = geometric_expansion(self.radius * (1.0 - self.inner_square_ratio), nr, self.first_cell_height())
+        return g ** (1.0 / (nr - 1)) if nr > 1 else 1.0
 
     def estimated_wall_yplus(self) -> float:
         """y+ at the wall-adjacent cell centre for the mesh actually generated
@@ -86,10 +134,27 @@ class PipeCase:
     def validate(self) -> None:
         if not 0 < self.plane1_d < self.plane2_d < self.length_d:
             raise ValueError("need 0 < plane1_d < plane2_d < length_d")
+        if self.sample_planes_d:
+            if len(self.sample_planes_d) < 3:
+                raise ValueError("a linear fit needs at least three sample planes")
+            if any(not 0 < z < self.length_d for z in self.sample_planes_d):
+                raise ValueError("sample planes must lie inside the pipe")
+            if list(self.sample_planes_d) != sorted(set(self.sample_planes_d)):
+                raise ValueError("sample planes must be distinct and increasing")
         if not 0.2 <= self.inner_square_ratio <= 0.6:
             raise ValueError("inner_square_ratio should be within 0.2-0.6")
         if self.re < 4000:
             raise ValueError(f"Re={self.re:.0f} is not turbulent; this case targets turbulent flow")
+        if self.wall_treatment not in WALL_BCS:
+            raise ValueError(f"wall_treatment must be one of {sorted(WALL_BCS)}")
+        if self.wall_treatment == "wall_resolved":
+            if self.target_yplus > 1.0:
+                raise ValueError("wall_resolved needs target_yplus <= 1")
+            if self.wall_growth_ratio() > self.max_wall_growth:
+                raise ValueError(f"wall-layer growth {self.wall_growth_ratio():.3f} exceeds "
+                                 f"{self.max_wall_growth}; increase n_radial")
+        elif self.target_yplus < 30.0:
+            raise ValueError("wall_functions needs target_yplus >= 30 (log layer)")
 
 
 def geometric_expansion(total: float, n: int, first: float) -> float:
@@ -184,13 +249,17 @@ boundary
 """
 
 
+# Iterations between writes of the pressure-plane and flux monitors (writeControl timeStep).
+MONITOR_WRITE_INTERVAL = 10
+
+
 def _plane_function(name: str, z: float) -> str:
     return f"""    {name}
     {{
         type            surfaceFieldValue;
         libs            (fieldFunctionObjects);
         writeControl    timeStep;
-        writeInterval   10;
+        writeInterval   {MONITOR_WRITE_INTERVAL};
         log             false;
         writeFields     false;
         regionType      sampledSurface;
@@ -211,9 +280,34 @@ def _plane_function(name: str, z: float) -> str:
     }}"""
 
 
+def sample_plane_name(z_d: float) -> str:
+    """Function-object name of a sample plane, e.g. 30 D -> 'z030p0'."""
+    return "z" + f"{z_d:05.1f}".replace(".", "p")
+
+
+def _patch_flux_function(name: str, patch: str) -> str:
+    return f"""    {name}
+    {{
+        type            surfaceFieldValue;
+        libs            (fieldFunctionObjects);
+        writeControl    timeStep;
+        writeInterval   {MONITOR_WRITE_INTERVAL};
+        log             false;
+        writeFields     false;
+        regionType      patch;
+        name            {patch};
+        operation       sum;
+        fields          (phi);
+    }}"""
+
+
 def control_dict(case: PipeCase) -> str:
     z1 = case.plane1_d * case.diameter
     z2 = case.plane2_d * case.diameter
+    extra = "".join(
+        "\n" + _plane_function(sample_plane_name(z), z * case.diameter) for z in case.sample_planes_d)
+    if case.sample_planes_d:
+        extra += "\n" + _patch_flux_function("inletFlux", "inlet") + "\n" + _patch_flux_function("outletFlux", "outlet")
     return foam.header("dictionary", "controlDict") + f"""
 application     simpleFoam;
 startFrom       latestTime;
@@ -233,7 +327,7 @@ runTimeModifiable true;
 functions
 {{
 {_plane_function('plane1', z1)}
-{_plane_function('plane2', z2)}
+{_plane_function('plane2', z2)}{extra}
     yPlus
     {{
         type            yPlus;
@@ -321,9 +415,31 @@ RAS
 """
 
 
+# Wall boundary conditions per wall treatment, checked against the OpenFOAM v2606 sources
+# (documentation/WP1-LowRe-Wall-BCs-Verification.md):
+# - kqRWallFunction is a zero-gradient wrapper for high-Re wall-function use;
+# - omegaWallFunction fixes omega in the wall-adjacent cell; with the default 'stepwise' blending it
+#   uses omega_vis = 6 nu / (beta1 y^2) when y+ (from k) is below yPlusLam, else the log value;
+# - nutLowReWallFunction sets nut = 0 at the wall; nutkWallFunction applies the log law above yPlusLam.
+WALL_BCS = {
+    "wall_functions": {
+        "k": "type kqRWallFunction; value uniform {k};",
+        "omega": "type omegaWallFunction; value uniform {omega};",
+        "nut": "type nutkWallFunction; value uniform 0;",
+    },
+    "wall_resolved": {
+        "k": "type fixedValue; value uniform 0;",
+        "omega": "type omegaWallFunction; blending stepwise; value uniform {omega};",
+        "nut": "type nutLowReWallFunction; value uniform 0;",
+    },
+}
+
+
 def _fields(case: PipeCase) -> dict[str, str]:
     k_in, omega_in = inlet_turbulence(case.velocity, case.diameter)
     u = case.velocity
+    wall = {name: bc.format(k=f"{k_in:.9g}", omega=f"{omega_in:.9g}")
+            for name, bc in WALL_BCS[case.wall_treatment].items()}
     return {
         "U": foam.field("volVectorField", "U", "[0 1 -1 0 0 0 0]", "(0 0 0)", {
             "inlet": f"type fixedValue; value uniform (0 0 {u:.9g});",
@@ -338,17 +454,17 @@ def _fields(case: PipeCase) -> dict[str, str]:
         "k": foam.field("volScalarField", "k", "[0 2 -2 0 0 0 0]", f"{k_in:.9g}", {
             "inlet": f"type fixedValue; value uniform {k_in:.9g};",
             "outlet": f"type inletOutlet; inletValue uniform {k_in:.9g}; value uniform {k_in:.9g};",
-            "wall": f"type kqRWallFunction; value uniform {k_in:.9g};",
+            "wall": wall["k"],
         }),
         "omega": foam.field("volScalarField", "omega", "[0 0 -1 0 0 0 0]", f"{omega_in:.9g}", {
             "inlet": f"type fixedValue; value uniform {omega_in:.9g};",
             "outlet": f"type inletOutlet; inletValue uniform {omega_in:.9g}; value uniform {omega_in:.9g};",
-            "wall": f"type omegaWallFunction; value uniform {omega_in:.9g};",
+            "wall": wall["omega"],
         }),
         "nut": foam.field("volScalarField", "nut", "[0 2 -1 0 0 0 0]", "0", {
             "inlet": "type calculated; value uniform 0;",
             "outlet": "type calculated; value uniform 0;",
-            "wall": "type nutkWallFunction; value uniform 0;",
+            "wall": wall["nut"],
         }),
     }
 
@@ -367,6 +483,12 @@ def write_case(case: PipeCase, directory: Path) -> Path:
         "constant/turbulenceProperties": TURBULENCE_PROPERTIES,
         "Allrun": "#!/bin/sh\nset -e\ncd \"${0%/*}\"\nblockMesh > log.blockMesh 2>&1\n"
                   "checkMesh > log.checkMesh 2>&1\nsimpleFoam > log.simpleFoam 2>&1\n",
+        # Parallel: foam.run(cores=N) writes system/decomposeParDict first.
+        "Allrun-parallel": "#!/bin/sh\nset -e\ncd \"${0%/*}\"\nnp=\"${1:?usage: Allrun-parallel <cores>}\"\n"
+                           "blockMesh > log.blockMesh 2>&1\ncheckMesh > log.checkMesh 2>&1\n"
+                           "decomposePar -force > log.decomposePar 2>&1\n"
+                           "mpirun -np \"$np\" simpleFoam -parallel > log.simpleFoam 2>&1\n"
+                           "reconstructPar -latestTime > log.reconstructPar 2>&1\n",
     }
     files.update({f"0/{name}": text for name, text in _fields(case).items()})
     for rel, text in files.items():
@@ -374,5 +496,6 @@ def write_case(case: PipeCase, directory: Path) -> Path:
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(text, encoding="utf-8", newline="\n")
     (d / "Allrun").chmod(0o755)
+    (d / "Allrun-parallel").chmod(0o755)
     foam.write_manifest(d, "straight_pipe", case)
     return d

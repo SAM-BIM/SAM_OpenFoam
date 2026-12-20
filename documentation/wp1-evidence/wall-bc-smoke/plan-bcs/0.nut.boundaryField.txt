@@ -1,0 +1,15 @@
+boundaryField
+{
+    inlet
+    {
+        type calculated; value uniform 0;
+    }
+    outlet
+    {
+        type calculated; value uniform 0;
+    }
+    wall
+    {
+        type nutLowReWallFunction; value uniform 0;
+    }
+}

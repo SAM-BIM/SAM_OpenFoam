@@ -1,0 +1,60 @@
+smoothSolver:  Solving for k, Initial residual = 2.671149257e-08, Final residual = 4.741109352e-09, No Iterations 1
+bounding k, min: 0 max: 0.08402515734 average: 0.04162457251
+ExecutionTime = 76.22 s  ClockTime = 78 s
+
+Time = 235
+
+smoothSolver:  Solving for Ux, Initial residual = 1.14684692e-07, Final residual = 7.36128904e-09, No Iterations 5
+smoothSolver:  Solving for Uy, Initial residual = 1.148196812e-07, Final residual = 7.372963876e-09, No Iterations 5
+smoothSolver:  Solving for Uz, Initial residual = 2.543879545e-08, Final residual = 9.390219825e-09, No Iterations 2
+GAMG:  Solving for p, Initial residual = 4.437298287e-08, Final residual = 9.907836312e-09, No Iterations 16
+time step continuity errors : sum local = 2.745411664e-08, global = -2.408673418e-09, cumulative = 0.09929662339
+smoothSolver:  Solving for omega, Initial residual = 5.846501749e-09, Final residual = 5.846501749e-09, No Iterations 0
+smoothSolver:  Solving for k, Initial residual = 2.433967312e-08, Final residual = 4.325890396e-09, No Iterations 1
+bounding k, min: 0 max: 0.08402518714 average: 0.04162457048
+ExecutionTime = 76.41 s  ClockTime = 78 s
+
+Time = 236
+
+smoothSolver:  Solving for Ux, Initial residual = 1.062157214e-07, Final residual = 6.730203273e-09, No Iterations 5
+smoothSolver:  Solving for Uy, Initial residual = 1.062109719e-07, Final residual = 6.727916158e-09, No Iterations 5
+smoothSolver:  Solving for Uz, Initial residual = 2.381494664e-08, Final residual = 8.794720742e-09, No Iterations 2
+GAMG:  Solving for p, Initial residual = 4.198141316e-08, Final residual = 9.334980939e-09, No Iterations 18
+time step continuity errors : sum local = 2.586676725e-08, global = -2.318247697e-09, cumulative = 0.09929662108
+smoothSolver:  Solving for omega, Initial residual = 5.861128627e-09, Final residual = 5.861128627e-09, No Iterations 0
+smoothSolver:  Solving for k, Initial residual = 2.225504821e-08, Final residual = 3.968012085e-09, No Iterations 1
+bounding k, min: 0 max: 0.08402521642 average: 0.04162456884
+ExecutionTime = 76.59 s  ClockTime = 78 s
+
+Time = 237
+
+smoothSolver:  Solving for Ux, Initial residual = 1.012694083e-07, Final residual = 6.400512014e-09, No Iterations 5
+smoothSolver:  Solving for Uy, Initial residual = 1.014305535e-07, Final residual = 6.415093053e-09, No Iterations 5
+smoothSolver:  Solving for Uz, Initial residual = 2.228506315e-08, Final residual = 8.22380663e-09, No Iterations 2
+GAMG:  Solving for p, Initial residual = 3.926545471e-08, Final residual = 9.701123305e-09, No Iterations 16
+time step continuity errors : sum local = 2.688134711e-08, global = -2.301326409e-09, cumulative = 0.09929661878
+smoothSolver:  Solving for omega, Initial residual = 5.874585208e-09, Final residual = 5.874585208e-09, No Iterations 0
+smoothSolver:  Solving for k, Initial residual = 2.044152837e-08, Final residual = 3.665471031e-09, No Iterations 1
+bounding k, min: 0 max: 0.08402524513 average: 0.04162456755
+ExecutionTime = 76.75 s  ClockTime = 78 s
+
+Time = 238
+
+smoothSolver:  Solving for Ux, Initial residual = 9.635249284e-08, Final residual = 9.815142574e-09, No Iterations 4
+smoothSolver:  Solving for Uy, Initial residual = 9.636297213e-08, Final residual = 9.813722251e-09, No Iterations 4
+smoothSolver:  Solving for Uz, Initial residual = 2.077487588e-08, Final residual = 7.666031399e-09, No Iterations 2
+GAMG:  Solving for p, Initial residual = 3.681402225e-08, Final residual = 9.739813594e-09, No Iterations 16
+time step continuity errors : sum local = 2.698855727e-08, global = -2.29014819e-09, cumulative = 0.09929661649
+smoothSolver:  Solving for omega, Initial residual = 5.886978211e-09, Final residual = 5.886978211e-09, No Iterations 0
+smoothSolver:  Solving for k, Initial residual = 1.887960302e-08, Final residual = 3.413175021e-09, No Iterations 1
+bounding k, min: 0 max: 0.08402527325 average: 0.04162456657
+ExecutionTime = 76.92 s  ClockTime = 78 s
+
+
+SIMPLE solution converged in 238 iterations
+
+yPlus yPlus write:
+    writing field yPlus
+    patch wall y+ : min = 0.3740165218, max = 0.9522031114, average = 0.4616796895
+End
+
