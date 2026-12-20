@@ -115,6 +115,22 @@ design and balancing course (building services learning tool).
   acceptance correctly fails (pilot, ratio 1.299, flow still developing). OpenFOAM was not re-run in review.
 - Open: production three-mesh study not run; published elbow reference selection; sudden-expansion acceptance band.
 
+## 2026-12-20 closeout: PR #5, MVP plan and agent setup aligned with SAM_Tas (merged)
+
+- PR: https://github.com/SAM-BIM/SAM_OpenFoam/pull/5, base `sow/2026-Q4`, merge commit `1a867c40` (owner-approved,
+  merge commit). Final head `a08f17e5` (record only); tested content `af4197d` (revision 2). Record:
+  `documentation/Agent-Continuity-Alignment-Q4.md`.
+- Status: merged. Documentation and one maintenance workflow; no product code, test or solver change.
+- Work: `documentation/MVP-Plan-Building-Services-Learning-Tool.md` (dated snapshot of the owner's plan);
+  `AGENTS.md` "Project goal" section; `.github/workflows/cleanup.yml` (weekly deletion of old failed/cancelled runs).
+- Decisions: review 1 found `delete_run_by_conclusion_pattern: failed|cancelled` would never match GitHub's `failure`
+  conclusion; corrected to `failure,cancelled`. SAM_Tas still has the old pattern (not modified; owner to decide).
+  Scheduled workflows run only from the default branch (`master`), so weekly cleanup is inactive until the workflow is
+  promoted by a release; default branch unchanged, nothing promoted.
+- Validation: GitHub Build (Windows) and SPDX PASS at `a08f17e5`; Python tests path-filtered, did not run. Local doc
+  checks (`git diff --check`, YAML parse, link existence) PASS. The cleanup workflow itself has NOT RUN.
+- Risks: the MVP plan (incl. business model) is public on the repository; classify it at release promotion.
+
 ## Validation status
 
 | Check | Result |
