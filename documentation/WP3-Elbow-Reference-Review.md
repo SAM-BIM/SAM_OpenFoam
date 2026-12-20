@@ -161,7 +161,8 @@ Blevins);
 
 ## 9. PR record
 
-- Status: draft PR for owner review; documentation only. Base `sow/2026-Q4` (`b374af44`); branch
+- Status: draft PR #6 (https://github.com/SAM-BIM/SAM_OpenFoam/pull/6) for owner review; documentation only.
+  Content commit `75435e5`. Base `sow/2026-Q4` (`b374af44`); branch
   `claude/funny-tesla-zsa1cq`.
 - Work: this document. No change to criteria, plan, K convention, schema, library, code, tests or workflows.
 - Decisions: none frozen. Provisional candidates: Ito (primary), Idelchik (secondary); Crawford et al. not independent.
