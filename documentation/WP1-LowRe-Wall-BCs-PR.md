@@ -1,13 +1,13 @@
 # WP1 increment 1 - v2606 low-Re wall boundary conditions and local mesh-study driver - PR record
 
 Phase 4 plan WP1 item 1 (`documentation/Plan-Phase4-WallTreatment-MeshStudy-Elbow.md`, merged `bf704a68`). Base:
-`sow/2026-Q4` (`086d9fa`). Branch: `claude/wp1-lowre-wall-bcs`. PR: #4. Validated content SHA (revision 3, after
-review 2): `fa93938a1d16091654ee44f2995396b049b01633`; revision 2 was `277d9fb`, revision 1 `b3f716bb`. Record-only commits follow; the final
+`sow/2026-Q4` (`086d9fa`). Branch: `claude/wp1-lowre-wall-bcs`. PR: #4. Validated content SHA (revision 4, after
+review 3): `5e56552732b3d75ad8842d7d1c2824a565f2c448`; revision 3 was `fa93938`, revision 2 `277d9fb`, revision 1 `b3f716bb`. Record-only commits follow; the final
 PR head and hosted checks are in the PR description. Merge needs owner approval (AGENTS.md). `PROJECT_PROGRESS.md` is not touched.
 
 ## Status
-Revision 3 ready for review. WP1 item 1 is done: the wall-resolved BC set is confirmed against the v2606 sources and
-checked on a real v2606 run. Reviews 1 and 2 are addressed (sections "Revision 2" and "Revision 3"). The three-mesh study (WP1 items 2-7) is
+Revision 4 ready for review. WP1 item 1 is done: the wall-resolved BC set is confirmed against the v2606 sources and
+checked on a real v2606 run. Reviews 1-3 are addressed (sections "Revision 2" to "Revision 4"). The three-mesh study (WP1 items 2-7) is
 **prepared for local execution, not run**. Its driver, tests, guide and a pipeline pilot are in this PR. Running the
 study is the owner's, on a workstation (owner decision: keep Python, run locally). **The production study is on hold**
 until the owner releases it.
@@ -93,6 +93,30 @@ until the owner releases it.
   extrapolation not gated, kind check removed, write accepting another study's folder, per-case match removed,
   Colebrook gate off, iterative gate off, run hash ignored.
 
+## Revision 4 (review 3)
+- **Complete, time-aligned pressure history required for drift.** Revision 3 paired the end planes' samples by
+  position, not by iteration, and accepted fewer than 10 samples (`min(10, n)`). Now `aligned_history` requires:
+  - at least 10 samples on every pressure plane;
+  - the same last 10 iterations on every plane (no offset, gap or early stop);
+  - finite values in that window;
+  - both flux monitors ending at the same final iteration.
+
+  A restart's repeated iteration keeps its last value.
+- **Drift definition.** The drift is the spread of the least-squares gradient (all planes) over the 10 aligned samples.
+  p and Q are taken at the last aligned sample.
+- **Incomplete history.** It fails the new per-mesh gate `pressure_history_complete` and the drift gate. Drift is
+  reported as null (never Infinity in JSON) and treated as unbounded, so mesh validation fails, every Richardson value
+  is withheld and acceptance fails. The study report is still written.
+- **Tests.** 13 new cases: fewer than 10 samples (1, 5, 9), exactly 10, one shorter plane, a time-shifted plane, a
+  missing sample, early stop, nan in the window, a misaligned flux monitor, restart duplicates, and the report with an
+  incomplete history.
+  - All 13 fail against the revision-3 code; all pass with the fix.
+  - Four mutations (no minimum count, no alignment check, flux time unchecked, incomplete history not gated) each
+    fail at least one test.
+- **Pilot evidence.** Re-checked with `check` only; no OpenFOAM re-run, since the history rule changes no simulation.
+  All three meshes have complete histories (iterations 150-240, 240-330 and 450-540). Drift is unchanged to two
+  figures: 5.0e-4, 5.1e-4 and 5.1e-5.
+
 ## Decisions and assumptions
 - Wall-resolved set: k `fixedValue 0`; omega `omegaWallFunction` with `blending stepwise` (the v2606 default, written
   explicitly); nut `nutLowReWallFunction`. Within the options plan WP1 item 1 allows.
@@ -110,8 +134,11 @@ until the owner releases it.
 ## Validation
 | Check | Where | Result |
 |---|---|---|
-| `cd python && python -m pytest -q` (revision 3) | local, working tree | PASS, 190 passed |
-| Same, clean `git archive fa93938` export, fresh venv, `pip install "python[test]"` | local | PASS, 190 passed |
+| `cd python && python -m pytest -q` (revision 4) | local, working tree | PASS, 203 passed |
+| Same, clean `git archive 5e56552` export, fresh venv, `pip install "python[test]"` | local | PASS, 203 passed |
+| New history tests against the revision-3 code; four mutations of the fix | local | 13 of 13 fail; each mutation fails at least one test |
+| Pilot `check --pilot` with revision 4 (existing v2606 output) | local | exit 0; histories complete; acceptance FAIL as designed |
+| Revision 3: pytest; clean export of `fa93938` | local | PASS, 190 passed |
 | Seven mutations of the revision-3 guards and gates | local | each fails at least one test |
 | Pilot re-run with revision 3 (`all ../runs/wp1_pilot --pilot --cores 4`) | local Docker v2606 | pipeline PASS (exit 0, every per-mesh gate passes); acceptance FAIL as designed: pilot kind, coarse ratio 1.299, f +14.5 % vs Colebrook (developing flow), oscillatory so no GCI; no Richardson value reported. Production `check`/`run` on the pilot folder refused, exit 2 |
 | Revision 2: pytest; clean export of `277d9fb` | local | PASS, 161 passed |
@@ -163,7 +190,7 @@ python -m samfoam.verify_wall_bcs all ../runs/wr_smoke --mode docker
   `documentation/Reference-Selection-Criteria.md`); the sudden-expansion acceptance band, fixed before WP2 results.
 
 ## Next step
-1. Review revision 3.
+1. Review revision 4.
 2. After merge, and only once the owner releases the production study, run on a workstation:
    `python -m samfoam.mesh_study all ../runs/wp1 --cores <N> --mode docker`, then `collect`.
 3. The results and evidence then go to a new WP1 results branch and PR, where they are assessed against Colebrook and
