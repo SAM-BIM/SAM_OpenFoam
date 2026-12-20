@@ -4,7 +4,8 @@ Status: implemented on `claude/mvp-plan-agent-setup`; owner review required. Not
 Kind: documentation and repository setup (internal continuity record; excluded from release promotions by `AGENTS.md`).
 Base: `sow/2026-Q4` at `086d9fa` (closeout of PR #3).
 PR: the live PR for this branch in `SAM-BIM/SAM_OpenFoam`.
-Tested content SHA: `ab345da27581745940ec75ad8f572745696f409b`. This record follows it and is the only later change.
+Tested content SHA: `ab345da27581745940ec75ad8f572745696f409b` (revision 1). Revision 2 (review 1) changes `cleanup.yml` and
+this record; its tested content SHA is `af4197ded605287de8dcf595b066c0fa38762048`.
 The final PR head and hosted check results are in the live PR description.
 Reference: SAM-BIM/SAM_Tas `sow/2026-Q4` at `922044f` (read-only comparison).
 
@@ -23,7 +24,7 @@ touches none of these files.
 | `PROJECT_PROGRESS.md` on `sow/*` only | yes | yes; `master` carries no internal files (checked) | none |
 | `.github/CODEOWNERS`, PR template, issue templates, `.editorconfig`, `COPYRIGHT_HEADER.txt` | yes | identical | none |
 | SPDX check, Windows build workflows | yes | yes, plus Python tests and manual OpenFOAM validation | none |
-| `.github/workflows/cleanup.yml` (weekly deletion of failed and cancelled runs older than 14 days) | yes | missing | added, same content |
+| `.github/workflows/cleanup.yml` (weekly deletion of failed and cancelled runs older than 14 days) | yes | missing | added; conclusion pattern corrected in revision 2 (see below) |
 | `Documentation/Agent-Continuity-*-Q4.md` | rollout record | none | this record |
 | `.gitattributes` | pins hashed evidence and golden fixtures | none | not added: no committed evidence here is hash-checked or byte-compared |
 | `.claude/` settings, agents, skills | none | none | none: the family convention is `AGENTS.md` plus the `CLAUDE.md` import |
@@ -40,7 +41,21 @@ touches none of these files.
   Marked as a planning document to classify at release, because it includes the business model.
 - `AGENTS.md`: new "Project goal" section pointing to the MVP plan. Where the Phase 4 plan or the K convention differs
   from it, they govern the CFD work.
-- `.github/workflows/cleanup.yml` (new): SAM_Tas's workflow, byte-identical except for its trailing blank line.
+- `.github/workflows/cleanup.yml` (new): SAM_Tas's workflow with one deliberate difference (revision 2, below).
+
+## Revision 2 (independent review 1, 2026-12-20)
+
+- **Defect fixed.** `delete_run_by_conclusion_pattern` was `failed|cancelled`. GitHub's conclusion value is `failure`,
+  and the action matches conclusion names exactly (comma-separated list), so failed runs would have been kept. Now
+  `failure,cancelled`. `retain_days: 14` and `keep_minimum_runs: 0` are unchanged.
+- **Divergence from SAM_Tas.** SAM_Tas `sow/2026-Q4` (`922044f`) still carries `failed|cancelled`. It was not
+  modified (out of scope; owner instruction). Recommend the owner decides whether to apply the same fix there.
+- **Scheduled runs need the default branch.** GitHub runs `schedule` triggers only from the default branch (`master`).
+  The weekly cleanup is therefore inactive until this workflow reaches `master` through a release promotion. Until
+  then it can only be run by `workflow_dispatch` where the workflow exists on the selected ref. The default branch is
+  not changed and nothing is promoted to `master` here.
+- **Public exposure.** The MVP plan (including the business model) is publicly readable on this feature branch and
+  will be on `sow/2026-Q4` after merge. Classify it at release promotion.
 
 ## Decisions and assumptions
 
@@ -68,15 +83,18 @@ python3 -c "import yaml; yaml.safe_load(open('.github/workflows/cleanup.yml'))"
 
 Result at the tested SHA (2026-12-20, Linux):
 - `git diff --check` exit 0, and `PROJECT_PROGRESS.md` is unchanged;
-- changed files: `.github/workflows/cleanup.yml`, `AGENTS.md`, the MVP plan;
+- changed files: `.github/workflows/cleanup.yml`, `AGENTS.md`, the MVP plan (plus this record);
 - no CR and no BOM, final newline present;
 - every `documentation/` path named in `AGENTS.md` and the MVP plan exists, as does `library/`;
 - `cleanup.yml` parses as YAML;
 - the MVP plan text matches the source doc section by section, with pending suggestions excluded;
 - the refinement facts were checked against the merged Phase 4 plan.
 
-The hosted checks are in the PR description. The cleanup workflow runs on its weekly schedule or by manual dispatch;
-it has not run yet.
+Revision 2 check: `grep delete_run_by_conclusion_pattern .github/workflows/cleanup.yml` shows `failure,cancelled`; YAML
+parses; `git diff --check` clean; only `cleanup.yml` and this record changed. The workflow has not run (scheduled runs
+need the default branch; manual dispatch not run). Whether the action deletes `failure` runs is NOT RUN, based on the
+action's documented conclusion values.
+The hosted checks are in the PR description.
 
 ## Remaining decisions and next step
 
