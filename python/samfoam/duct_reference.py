@@ -19,7 +19,7 @@ Network definition (JSON-compatible dict):
   upstream velocity, zero length); ``tee`` (``straight``/``branch``: ids of the two segments away from the unit,
   ``k_excess``: {"straight": .., "branch": ..} on the combined-flow velocity); ``fitting`` (generic in-line fitting,
   ``k_excess``, optional ``leq_m`` for the K_gross traceability value). A ``k_excess`` of null is a missing
-  coefficient. ``coefficient_source`` must say where every K came from.
+  coefficient. ``coefficient_source`` must be a nonblank string for every supplied fitting K.
 - ``segments``: ``id``, ``from``, ``to`` (node ids, either order), ``diameter_m``, ``drawn_length_m`` (node to node
   between drawn vertices; bends are trimmed from it, see below).
 
@@ -29,8 +29,9 @@ fittings overlap and the network is invalid.
 
 Result status:
 - ``invalid``: the network breaks a model rule; no numbers are produced.
-- ``incomplete``: valid, but a coefficient or a terminal duty is missing; known contributions are reported, but no
-  path total, index run, required network pressure or damper pressure, because the missing values could change them.
+- ``incomplete``: valid, but a coefficient or a terminal duty is missing; known contributions and totals for
+  fully known paths are reported. Incomplete paths have no total. The network has no index run, required network
+  pressure or damper pressure, because the missing values could change them.
 - ``complete``: everything is known.
 
 The required network pressure is the total-pressure loss of the index run between the unit spigot and the terminal.
@@ -178,7 +179,8 @@ def evaluate(network: dict[str, Any]) -> dict[str, Any]:
             if not d_down > d_up:
                 findings.append(f"node {k}: not an expansion in the flow direction")
         if n["kind"] == "tee":
-            if sorted([n.get("straight"), n.get("branch")]) != sorted(children[k]):
+            straight, branch = n.get("straight"), n.get("branch")
+            if straight == branch or straight not in children[k] or branch not in children[k]:
                 findings.append(f"node {k}: straight/branch must name its two segments away from the unit")
     if any("not established" not in f for f in findings):
         return _invalid(nid, [f for f in findings if "not established" not in f])
@@ -245,6 +247,10 @@ def evaluate(network: dict[str, Any]) -> dict[str, Any]:
             combined = parent_seg[k]
             for path in ("straight", "branch"):
                 entries.append((n[path], (n.get("k_excess") or {}).get(path), seg_q(combined), f"combined_flow:{path}"))
+        if kind != "straight" and any(entry[1] is not None for entry in entries):
+            source = n.get("coefficient_source")
+            if not isinstance(source, str) or not source.strip():
+                return _invalid(nid, [f"node {k}: provide a nonblank coefficient_source for supplied K values"])
         for path_seg, k_excess, q_ref, ref in entries:
             if k_excess is None and kind != "straight":
                 findings.append(f"node {k}: missing coefficient ({ref})")
