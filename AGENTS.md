@@ -13,6 +13,13 @@ Do not rely on previous conversation memory.
 - `master` is the product line. It does not carry `AGENTS.md`, `CLAUDE.md` or `PROJECT_PROGRESS.md`; these internal
   files live on `sow/*` branches only. Never merge or restore them onto `master`.
 
+## Project goal
+
+- The overall product goal is the MVP plan, `documentation/MVP-Plan-Building-Services-Learning-Tool.md` (a snapshot of
+  the owner's plan). This repository delivers its per-fitting CFD (Phase 4) and the fitting library.
+- The current CFD plan is `documentation/Plan-Phase4-WallTreatment-MeshStudy-Elbow.md`. Where it or
+  `documentation/K-Convention.md` differs from the MVP plan, they govern the CFD work.
+
 ## Before starting work
 
 Before making significant changes:
