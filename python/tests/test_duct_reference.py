@@ -170,3 +170,58 @@ def test_rule_violations_are_invalid():
     cases.append(wrong_tee)
     for case in cases:
         assert dr.evaluate(case)["status"] == "invalid"
+
+
+def _supply_tee_case():
+    network = copy.deepcopy(NETWORKS["C1-supply-dividing-tee"])
+    return network, next(node for node in network["nodes"] if node["kind"] == "tee")
+
+
+@pytest.mark.parametrize("role", ["straight", "branch"])
+@pytest.mark.parametrize("fault", ["missing", "null", "duplicate"])
+def test_invalid_tee_roles_report_findings_without_numbers(role, fault):
+    network, tee = _supply_tee_case()
+    if fault == "missing":
+        del tee[role]
+    elif fault == "null":
+        tee[role] = None
+    else:
+        tee[role] = tee["straight" if role == "branch" else "branch"]
+    result = dr.evaluate(network)
+    assert result["status"] == "invalid"
+    assert set(result) == {"id", "status", "findings"}
+    assert any("straight/branch" in finding for finding in result["findings"])
+
+
+@pytest.mark.parametrize("source", [None, "", "  ", 42])
+def test_supplied_coefficients_require_a_nonblank_source(source):
+    network, tee = _supply_tee_case()
+    if source is None:
+        del tee["coefficient_source"]
+    else:
+        tee["coefficient_source"] = source
+    result = dr.evaluate(network)
+    assert result["status"] == "invalid"
+    assert set(result) == {"id", "status", "findings"}
+    assert any("coefficient_source" in finding for finding in result["findings"])
+
+
+def test_missing_branch_k_preserves_only_the_known_path_total():
+    network, tee = _supply_tee_case()
+    tee["k_excess"]["branch"] = None
+    result = dr.evaluate(network)
+    assert result["status"] == "incomplete"
+    totals = {p["terminal"]: p["total_pa"] for p in result["paths"]}
+    assert totals["S1"] == pytest.approx(5.96707, abs=ABS)
+    assert totals["S2"] is None
+    for key in ("index_terminal", "required_network_pressure_pa", "damper_pa"):
+        assert result[key] is None
+
+
+def test_absent_coefficients_without_source_remain_incomplete():
+    network, tee = _supply_tee_case()
+    del tee["coefficient_source"]
+    tee["k_excess"] = None
+    result = dr.evaluate(network)
+    assert result["status"] == "incomplete"
+    assert all(p["total_pa"] is None for p in result["paths"])
