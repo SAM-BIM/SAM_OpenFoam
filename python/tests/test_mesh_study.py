@@ -567,3 +567,109 @@ def test_incomplete_history_still_writes_a_report(tmp_path, monkeypatch):
     assert result["validation"]["failed_meshes"]["L1p00"] == ["pressure_history_complete", "gradient_drift_le_0p1pct"]
     row = next(ln for ln in (tmp_path / "study_summary.md").read_text().splitlines() if ln.startswith("| L1p00"))
     assert row.split("|")[10].strip() == "-"  # drift column: not assessed
+
+
+# ----- review 4 of PR #4: no gaps at the write interval; final sample at the last scheduled write -------
+
+def _all_monitors(case_dir, edit, include_flux=False):
+    names = [sample_plane_name(zd) for zd in ms.STUDY_PLANES_D] + (["inletFlux", "outletFlux"] if include_flux else [])
+    for name in names:
+        _edit_rows(case_dir, name, edit)
+
+
+def _assert_suppressed(study):
+    assert not study["validation"]["passed"] and not study["acceptance"]["passed"]
+    for g in study["gci_by_quantity"].values():
+        assert g["phi_ext21"] is None and g["e_ext21"] is None and not g["extrapolation_allowed"]
+
+
+def test_gpt_repro_1_disturbance_removed_from_every_plane_is_rejected(tmp_path):
+    # A 1 % disturbance at iteration 260 on every plane fails acceptance through the drift gates ...
+    _study(tmp_path)
+    case_dir = tmp_path / "L1p31"
+    _all_monitors(case_dir, lambda rows: [(t, v * 1.01 if t == 260 else v) for t, v in rows])
+    disturbed = ms.evaluate_study(tmp_path)
+    assert not disturbed["acceptance"]["passed"]
+    # ... and deleting iteration 260 from every plane (still time-aligned) must not restore a pass.
+    _all_monitors(case_dir, lambda rows: [r for r in rows if r[0] != 260])
+    study = ms.evaluate_study(tmp_path)
+    case = next(c for c in study["cases"] if c["case_dir"] == "L1p31")
+    _assert_rejected(study, case, "not consecutive at the write interval 10: gap 250-270")
+    _assert_suppressed(study)
+
+
+def test_gpt_repro_2_monitors_truncated_before_solver_end_are_rejected(tmp_path):
+    # Every pressure plane and both flux monitors stop at 150; the solver ran to 300.
+    _study(tmp_path)
+    _all_monitors(tmp_path / "L1p31", lambda rows: [r for r in rows if r[0] <= 150])
+    for name in ("inletFlux", "outletFlux"):  # the synthetic flux monitors hold their final row only
+        _edit_rows(tmp_path / "L1p31", name, lambda rows: [(150.0, rows[-1][1])])
+    inlet = _dat_path(tmp_path / "L1p31", "inletFlux")
+    study = ms.evaluate_study(tmp_path)
+    case = next(c for c in study["cases"] if c["case_dir"] == "L1p31")
+    assert inlet.read_text().strip().splitlines()[-1].startswith("150")
+    _assert_rejected(study, case, "latest scheduled write at or before the solver's final iteration 300 is 300")
+    assert case["pressure_history"]["solver_final_iteration"] == 300
+    _assert_suppressed(study)
+
+
+def _converge_at(case_dir, iteration):
+    log = case_dir / "log.simpleFoam"
+    log.write_text(log.read_text().replace("converged in 300 iterations", f"converged in {iteration} iterations"))
+
+
+def test_convergence_between_writes_uses_the_previous_write(tmp_path):
+    # The pilot case: the solver converges at 245, the monitors last wrote at 240.
+    _study(tmp_path)
+    for lv in ms.STUDY_LEVELS:
+        d = tmp_path / ms.level_name(lv)
+        _all_monitors(d, lambda rows: [r for r in rows if r[0] <= 240], include_flux=False)
+        _edit_rows(d, "inletFlux", lambda rows: [(240.0, rows[-1][1])])
+        _edit_rows(d, "outletFlux", lambda rows: [(240.0, rows[-1][1])])
+        _converge_at(d, 245)
+    study = ms.evaluate_study(tmp_path)
+    for c in study["cases"]:
+        h = c["pressure_history"]
+        assert h["complete"], h["reason"]
+        assert h["iterations"] == [150.0, 240.0] and h["expected_final_sample"] == 240
+    assert study["validation"]["passed"] and study["gci"]["extrapolation_allowed"]
+
+
+def test_convergence_at_a_write_needs_that_write(tmp_path):
+    # Converged at 250 with monitors ending at 240: the write at 250 is missing.
+    _study(tmp_path)
+    d = tmp_path / "L1p31"
+    _all_monitors(d, lambda rows: [r for r in rows if r[0] <= 240])
+    _edit_rows(d, "inletFlux", lambda rows: [(240.0, rows[-1][1])])
+    _edit_rows(d, "outletFlux", lambda rows: [(240.0, rows[-1][1])])
+    _converge_at(d, 250)
+    study = ms.evaluate_study(tmp_path)
+    case = next(c for c in study["cases"] if c["case_dir"] == "L1p31")
+    _assert_rejected(study, case, "final iteration 250 is 250")
+
+
+def test_run_to_end_time_uses_the_last_iteration(tmp_path):
+    study = _study(tmp_path, overrides={lv: dict(converged=False) for lv in ms.STUDY_LEVELS})
+    for c in study["cases"]:
+        assert c["pressure_history"]["complete"] and c["pressure_history"]["solver_final_iteration"] == 300.0
+    assert not study["validation"]["passed"]  # not converged is still a failed gate
+    assert all(c["gates"]["converged"] is False for c in study["cases"])
+
+
+def test_log_without_iterations_is_rejected(tmp_path):
+    _study(tmp_path)
+    (tmp_path / "L1p31" / "log.simpleFoam").write_text("    patch wall y+ : min = 0.3, max = 0.9, average = 0.5\n")
+    study = ms.evaluate_study(tmp_path)
+    case = next(c for c in study["cases"] if c["case_dir"] == "L1p31")
+    _assert_rejected(study, case, "solver log gives no final iteration")
+
+
+def test_shared_gap_is_rejected_by_the_history_reader():
+    rows = [(float(t), 1.0) for t in range(10, 301, 10) if t != 260]
+    with pytest.raises(ValueError, match="gap 250-270"):
+        ms.aligned_history({"a": rows, "b": list(rows)})
+
+
+def test_monitor_interval_is_the_one_written_to_the_case():
+    text = control_dict(ms.study_case(1.0))
+    assert text.count(f"writeInterval   {ms.MONITOR_WRITE_INTERVAL};") == len(ms.STUDY_PLANES_D) + 2 + 2

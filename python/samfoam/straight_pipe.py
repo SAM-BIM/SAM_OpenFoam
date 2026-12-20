@@ -249,13 +249,17 @@ boundary
 """
 
 
+# Iterations between writes of the pressure-plane and flux monitors (writeControl timeStep).
+MONITOR_WRITE_INTERVAL = 10
+
+
 def _plane_function(name: str, z: float) -> str:
     return f"""    {name}
     {{
         type            surfaceFieldValue;
         libs            (fieldFunctionObjects);
         writeControl    timeStep;
-        writeInterval   10;
+        writeInterval   {MONITOR_WRITE_INTERVAL};
         log             false;
         writeFields     false;
         regionType      sampledSurface;
@@ -287,7 +291,7 @@ def _patch_flux_function(name: str, patch: str) -> str:
         type            surfaceFieldValue;
         libs            (fieldFunctionObjects);
         writeControl    timeStep;
-        writeInterval   10;
+        writeInterval   {MONITOR_WRITE_INTERVAL};
         log             false;
         writeFields     false;
         regionType      patch;

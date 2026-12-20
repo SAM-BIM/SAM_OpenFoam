@@ -70,12 +70,15 @@
       "gradient_drift": 0.0004978496311640008,
       "pressure_history": {
         "samples_required": 10,
+        "write_interval": 10,
         "complete": true,
         "reason": null,
         "iterations": [
           150.0,
           240.0
-        ]
+        ],
+        "solver_final_iteration": 245,
+        "expected_final_sample": 240
       },
       "f": 0.026998817693638648,
       "f_basis": "hydraulic diameter of the mesh section and bulk velocity from the inlet flux",
@@ -201,12 +204,15 @@
       "gradient_drift": 0.0005060625332319628,
       "pressure_history": {
         "samples_required": 10,
+        "write_interval": 10,
         "complete": true,
         "reason": null,
         "iterations": [
           240.0,
           330.0
-        ]
+        ],
+        "solver_final_iteration": 339,
+        "expected_final_sample": 330
       },
       "f": 0.027837638167204085,
       "f_basis": "hydraulic diameter of the mesh section and bulk velocity from the inlet flux",
@@ -332,12 +338,15 @@
       "gradient_drift": 5.1239714343220605e-05,
       "pressure_history": {
         "samples_required": 10,
+        "write_interval": 10,
         "complete": true,
         "reason": null,
         "iterations": [
           450.0,
           540.0
-        ]
+        ],
+        "solver_final_iteration": 541,
+        "expected_final_sample": 540
       },
       "f": 0.027592629852608012,
       "f_basis": "hydraulic diameter of the mesh section and bulk velocity from the inlet flux",

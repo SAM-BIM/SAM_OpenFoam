@@ -106,8 +106,12 @@ Pressure history and drift. The planes and flux monitors write every 10 iteratio
 - **Complete history.** A mesh's history is complete only when all of these hold:
   - every pressure plane has at least 10 samples (a restart's repeated iteration keeps its last value);
   - the last 10 iterations are the same iterations on every plane;
+  - those iterations are consecutive at the write interval of 10, with no gap, even one shared by every plane;
+  - the last of them is the latest scheduled write at or before the solver's final iteration. For example, a run
+    converged at 245 must end its monitors at 240, and a run converged at 250 must end them at 250. The final
+    iteration is the converged iteration, or the last iteration run when endTime is reached;
   - every value in that window is finite;
-  - both flux monitors end at the same final iteration.
+  - both flux monitors end at that same final iteration.
 - **Drift.** The drift is the spread of the least-squares gradient over those 10 aligned samples (90 iterations),
   relative to the final gradient.
 - **Incomplete history.** The drift is not assessed. It is written as null and counts as unbounded, so the mesh fails

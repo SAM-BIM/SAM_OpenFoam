@@ -39,7 +39,7 @@ from pathlib import Path
 from . import foam
 from . import verify_wall_bcs as wallbc
 from .physics import colebrook
-from .straight_pipe import PipeCase, sample_plane_name, write_case
+from .straight_pipe import MONITOR_WRITE_INTERVAL, PipeCase, sample_plane_name, write_case
 
 # Mesh levels multiply every cell count and divide the first-cell height. Cell counts are rounded, so
 # the levels are chosen for achieved ratios h_coarse/h_medium and h_medium/h_fine >= 1.3 (1.303, 1.306);
@@ -57,8 +57,10 @@ FS = 1.25  # GCI safety factor for a three-grid study (Celik et al. 2008)
 P_RANGE = (0.5, 3.0)
 ASYMPTOTIC_TOL = 0.10
 # Iterative drift needs at least DRIFT_SAMPLES valid, time-aligned samples: the last DRIFT_SAMPLES iterations written
-# by every pressure plane must be the same iterations, all values finite, and the flux monitors must end at the same
-# final iteration. Anything less is an incomplete history: drift is not assessed and the mesh fails validation.
+# by every pressure plane must be the same iterations, consecutive at MONITOR_WRITE_INTERVAL (no gap), all values
+# finite; the last of them must be the latest scheduled write at or before the solver's final iteration, and the flux
+# monitors must end there too. Anything less is an incomplete history: drift is not assessed and the mesh fails
+# validation.
 DRIFT_SAMPLES = 10  # writeInterval 10 -> the last 90 iterations
 DEFAULT_ITERATIONS = 8000  # upper bound; residualControl normally stops earlier
 
@@ -225,11 +227,12 @@ def _case_from_manifest(case_dir: Path) -> PipeCase:
     return PipeCase(**params)
 
 
-def aligned_history(series: dict[str, list[tuple[float, float]]], n: int = DRIFT_SAMPLES
-                    ) -> tuple[list[float], dict[str, list[float]]]:
+def aligned_history(series: dict[str, list[tuple[float, float]]], n: int = DRIFT_SAMPLES,
+                    interval: float = MONITOR_WRITE_INTERVAL) -> tuple[list[float], dict[str, list[float]]]:
     """Last ``n`` samples common to every series, by iteration. A repeated iteration (a restart) keeps
     its last value. Raises ValueError when any series has fewer than ``n`` samples, when the series'
-    last ``n`` iterations differ (not time-aligned, or a sample missing) or when a value is not finite."""
+    last ``n`` iterations differ (not time-aligned, or a sample missing), when they are not consecutive
+    at ``interval`` (a gap, even one shared by every series) or when a value is not finite."""
     tails = {}
     for name, rows in series.items():
         by_iter = {}
@@ -240,6 +243,10 @@ def aligned_history(series: dict[str, list[tuple[float, float]]], n: int = DRIFT
             raise ValueError(f"{name}: {len(iters)} samples, need at least {n}")
         tails[name] = [(it, by_iter[it]) for it in iters[-n:]]
     reference = [it for it, _ in next(iter(tails.values()))]
+    gaps = [(a, b) for a, b in zip(reference, reference[1:]) if b - a != interval]
+    if gaps:
+        raise ValueError(f"last {n} samples are not consecutive at the write interval {interval:g}: "
+                         f"gap {gaps[0][0]:g}-{gaps[0][1]:g}")
     for name, tail in tails.items():
         if [it for it, _ in tail] != reference:
             raise ValueError(f"{name}: last {n} samples are not time-aligned with the other planes "
@@ -267,10 +274,22 @@ def evaluate_case(case_dir: Path) -> dict:
     area = foam.read_surface_field_header(case_dir, "inletFlux")["Area"]
 
     # Pressure history: every plane at the same iterations; p and Q taken at the same final iteration.
-    history = {"samples_required": DRIFT_SAMPLES, "complete": False, "reason": None, "iterations": None}
+    log = _log_values((case_dir / "log.simpleFoam").read_text())
+    # The solver's final iteration: the converged iteration, else the last one it ran (endTime reached).
+    solver_end = log["converged_iterations"] if log["converged_iterations"] is not None else log["last_iteration"]
+    history = {"samples_required": DRIFT_SAMPLES, "write_interval": MONITOR_WRITE_INTERVAL, "complete": False,
+               "reason": None, "iterations": None, "solver_final_iteration": solver_end,
+               "expected_final_sample": None}
     try:
         iters, tails = aligned_history(series)
         final = iters[-1]
+        if solver_end is None:
+            raise ValueError("solver log gives no final iteration")
+        expected = math.floor(solver_end / MONITOR_WRITE_INTERVAL) * MONITOR_WRITE_INTERVAL
+        history["expected_final_sample"] = expected
+        if final != expected:
+            raise ValueError(f"last pressure sample at iteration {final:g}, but the latest scheduled write at or "
+                             f"before the solver's final iteration {solver_end:g} is {expected:g}")
         if inlet[-1][0] != final or outlet[-1][0] != final:
             raise ValueError(f"flux monitors end at iterations {inlet[-1][0]:g}/{outlet[-1][0]:g}, "
                              f"pressure planes at {final:g}")
@@ -307,7 +326,6 @@ def evaluate_case(case_dir: Path) -> dict:
     n_cells = counts["nCells"] if counts else case.n_cells()
     volume = area * case.length
 
-    log = _log_values((case_dir / "log.simpleFoam").read_text())
     timing_path = case_dir / "samfoam_timing.json"
     wall_check_path = case_dir / "samfoam_wall_bc_check.json"
     result = {
