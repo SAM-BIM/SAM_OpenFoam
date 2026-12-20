@@ -131,11 +131,40 @@ design and balancing course (building services learning tool).
   checks (`git diff --check`, YAML parse, link existence) PASS. The cleanup workflow itself has NOT RUN.
 - Risks: the MVP plan (incl. business model) is public on the repository; classify it at release promotion.
 
+## 2026-12-20 closeout: PR #8, PR0 Phase 0 SAM_UI ductwork architecture and reference networks (merged)
+
+- PR: https://github.com/SAM-BIM/SAM_OpenFoam/pull/8, base `sow/2026-Q4`, merge commit `e2d3e2c6` (owner-approved,
+  merge commit pinned to head `d74bd3f6`). Validated content `d767f53c` (revision 2, owner review fixes); revision 1
+  `f31506df`. Record: `documentation/Phase0-Architecture-PR.md`. Tracking issue: #7 (milestones M0-M11).
+- Status: merged. M0 (MVP Phase 0 for the duct network and learner interface) done. Documentation, a Python
+  verification module, test data and tests. No C#, no other repository, no CFD.
+- Work: `documentation/Phase0-SAM_UI-Ductwork-Architecture.md` (architecture and gap assessment, revision 2 with six
+  independent-review findings); `documentation/Duct-Network-Hand-Calculations.md` (networks A-C, computed without
+  samfoam, awk appendix); `python/samfoam/duct_reference.py` (reference evaluator; verification tool only, the product
+  solver stays C#); `python/tests/data/duct_reference_{networks,vectors}.json` (synthetic coefficients labelled
+  test-only; vectors for the future C# solver tests); `python/tests/test_duct_reference.py` (43 cases); README and MVP
+  plan refinements.
+- Decisions (owner, 2026-12-20): D1 persistence prototype first (data in SAM.Analytical, calculations in SAM_Systems,
+  unless the prototype shows safe cross-application round-trip; `IAirMovementObject` rejected, `IAnalyticalEquipment`
+  candidate); D2 SAM_UI WPF is the MVP desktop interface; D3 approved coefficients only for engineering results,
+  synthetic in tests only; D4 smooth, rho 1.204 kg/m3, nu 1.516e-5 m2/s, 20 degC; D5 seven-space apartment fixture
+  planned, not created; D6 Ventilation ribbon tab and docked results panel. Statuses complete / incomplete / invalid:
+  no index run, network pressure or damper pressure unless complete.
+- Validation: local `cd python && python -m pytest -q` 254 passed at `d74bd3f6` (this session; 242 at `f31506df`);
+  vectors regenerate byte-identically; mutation checks caught. GitHub Build (Windows), SPDX, Python tests PASS at
+  `d74bd3f6`. Owner review (issue #7) recomputed the six published totals independently (bisection Colebrook) to
+  0.00001 Pa; its three follow-ups (tee-role validation, nonblank coefficient source, incomplete docstring) fixed in
+  `014cbdf`/`d767f53`.
+- Open: engineering decisions E1-E11 (architecture section 16); approved fitting library empty, so real designs stay
+  incomplete until approved records exist; SAM_Tas round-trip not inspected (M1); owner's proposed plan amendment on
+  issue #7 (cross-sections, SD5-9 tee check, coefficient screening, Revit export, experimental validation) not yet
+  folded into the architecture document.
+
 ## Validation status
 
 | Check | Result |
 | --- | --- |
-| Python unit tests (211) | PASS (local and GitHub, 2026-12-20, after PR #4) |
+| Python unit tests (254) | PASS (local and GitHub, 2026-12-20, after PR #8) |
 | blockMesh / checkMesh | PASS (local Docker, v2606; Mesh OK) |
 | simpleFoam convergence | PASS (converged at iteration 333, residualControl) |
 | f_CFD vs Colebrook | PASS at one coarse mesh (-3.4 %); mesh independence NOT RUN |
@@ -163,3 +192,8 @@ design and balancing course (building services learning tool).
 Owner decides when to release the WP1 production three-mesh study (run locally per
 `documentation/WP1-Mesh-Study-Local-Run.md`). Do not start production CFD before that. Then interpret results and GCI
 (Opus, High), followed by WP2 extraction methodology.
+
+Duct network stream (issue #7): M1 persistence prototype in SAM (cluster validity, unloaded-assembly behaviour,
+SAM_UI / Grasshopper / SAM_Tas round-trip, Part F unchanged), deciding E1 and E2. Owner to decide whether the
+issue #7 plan amendment is folded into the architecture document first. Suggested: Opus, High, new session, Plan mode
+then Build.
