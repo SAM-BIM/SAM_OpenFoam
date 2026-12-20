@@ -451,3 +451,119 @@ def test_gates_match_the_plan():
                         "mass_imbalance": 1e-3, "gradient_drift": 1e-3, "drift_vs_mesh_change": 0.10,
                         "min_ratio": 1.3}
     assert ms.P_RANGE == (0.5, 3.0)
+
+
+# ----- review 3 of PR #4: drift needs >= 10 valid, time-aligned pressure samples ----------------------
+
+def _dat_path(case_dir, name):
+    return case_dir / "postProcessing" / name / "0" / "surfaceFieldValue.dat"
+
+
+def _edit_rows(case_dir, name, edit):
+    """Rewrite one monitor's data rows through ``edit(rows) -> rows`` (header kept)."""
+    path = _dat_path(case_dir, name)
+    lines = path.read_text().splitlines()
+    head = [ln for ln in lines if ln.startswith("#")]
+    rows = [(float(a), float(b)) for a, b in (ln.split() for ln in lines if ln and not ln.startswith("#"))]
+    path.write_text("\n".join(head + [f"{t:g}\t{v!r}" for t, v in edit(rows)]) + "\n")
+
+
+MID = sample_plane_name(ms.STUDY_PLANES_D[2])
+
+
+def _study_with_edit(tmp_path, name, edit, level=1.31):
+    """Valid production study, then one monitor of one mesh edited; returns the study and that mesh."""
+    _study(tmp_path)  # writes the three meshes
+    _edit_rows(tmp_path / ms.level_name(level), name, edit)
+    study = ms.evaluate_study(tmp_path)
+    return study, next(c for c in study["cases"] if c["mesh_level"] == level)
+
+
+def _assert_rejected(study, case, reason):
+    assert not case["pressure_history"]["complete"] and reason in case["pressure_history"]["reason"]
+    assert case["gradient_drift"] is None
+    assert not case["gates"]["pressure_history_complete"] and not case["gates"]["gradient_drift_le_0p1pct"]
+    assert not study["validation"]["passed"] and study["validation"]["iterative_vs_mesh"]["ratio"] is None
+    for g in study["gci_by_quantity"].values():
+        assert g["phi_ext21"] is None and g["e_ext21"] is None and not g["extrapolation_allowed"]
+    acc = study["acceptance"]
+    assert not acc["passed"] and not acc["gates"]["gradient_drift"]["passed"]
+    assert acc["gates"]["gradient_drift"]["value"] is None  # JSON-safe, never Infinity
+    json.dumps(study, allow_nan=False)
+
+
+def test_complete_history_gives_the_injected_drift(tmp_path):
+    study = _study(tmp_path, overrides={lv: dict(drift=2e-4) for lv in ms.STUDY_LEVELS})
+    for c in study["cases"]:
+        assert c["pressure_history"]["complete"] and c["pressure_history"]["iterations"] == [210.0, 300.0]
+        assert c["gradient_drift"] == pytest.approx(2e-4, rel=0.01)
+    json.dumps(study, allow_nan=False)
+
+
+@pytest.mark.parametrize("n_kept", [1, 5, 9])
+def test_fewer_than_ten_samples_is_rejected(tmp_path, n_kept):
+    # Every plane holds the same short history: aligned, but too short (the old code accepted it).
+    _study(tmp_path)
+    for zd in ms.STUDY_PLANES_D:
+        _edit_rows(tmp_path / "L1p31", sample_plane_name(zd), lambda rows: rows[-n_kept:])
+    study = ms.evaluate_study(tmp_path)
+    case = next(c for c in study["cases"] if c["case_dir"] == "L1p31")
+    _assert_rejected(study, case, f"{n_kept} samples, need at least 10")
+
+
+def test_exactly_ten_aligned_samples_is_enough(tmp_path):
+    _study(tmp_path)
+    for zd in ms.STUDY_PLANES_D:
+        _edit_rows(tmp_path / "L1p31", sample_plane_name(zd), lambda rows: rows[-10:])
+    study = ms.evaluate_study(tmp_path)
+    assert all(c["pressure_history"]["complete"] for c in study["cases"]) and study["validation"]["passed"]
+
+
+def test_one_plane_with_a_shorter_history_is_rejected(tmp_path):
+    study, case = _study_with_edit(tmp_path, MID, lambda rows: rows[-8:])
+    _assert_rejected(study, case, "8 samples")
+
+
+def test_time_shifted_plane_is_rejected(tmp_path):
+    # Same count, offset by 5 iterations: index pairing (the old code) would have mixed iterations.
+    study, case = _study_with_edit(tmp_path, MID, lambda rows: [(t + 5, v) for t, v in rows])
+    _assert_rejected(study, case, "not time-aligned")
+
+
+def test_missing_sample_inside_the_window_is_rejected(tmp_path):
+    study, case = _study_with_edit(tmp_path, MID, lambda rows: [r for r in rows if r[0] != 250])
+    _assert_rejected(study, case, "not time-aligned")
+
+
+def test_plane_that_stops_early_is_rejected(tmp_path):
+    study, case = _study_with_edit(tmp_path, MID, lambda rows: rows[:-1])
+    _assert_rejected(study, case, "not time-aligned")
+
+
+def test_non_finite_sample_in_the_window_is_rejected(tmp_path):
+    study, case = _study_with_edit(tmp_path, MID, lambda rows: [(t, math.nan if t == 260 else v) for t, v in rows])
+    _assert_rejected(study, case, "non-finite value at iteration 260")
+
+
+def test_flux_monitor_not_at_the_final_iteration_is_rejected(tmp_path):
+    study, case = _study_with_edit(tmp_path, "inletFlux", lambda rows: [(290.0, rows[-1][1])])
+    _assert_rejected(study, case, "flux monitors end at iterations 290")
+
+
+def test_restart_duplicates_keep_the_last_value(tmp_path):
+    # A restart rewrites iteration 300 twice; the later value is the one kept, and the history stays complete.
+    hist = {"p": [(float(t), 1.0) for t in range(10, 301, 10)] + [(300.0, 2.0)]}
+    iters, tails = ms.aligned_history(hist)
+    assert len(iters) == 10 and iters[-1] == 300.0 and tails["p"][-1] == 2.0
+
+
+def test_incomplete_history_still_writes_a_report(tmp_path, monkeypatch):
+    _study(tmp_path)
+    ms.write_study(tmp_path, pilot=False, levels=ms.STUDY_LEVELS)  # adopts the matching synthetic cases
+    _edit_rows(tmp_path / "L1p00", MID, lambda rows: rows[-3:])
+    monkeypatch.setattr(ms, "check_wall", lambda d: None)  # keep the synthetic wall results (no fields)
+    assert ms.main(["check", str(tmp_path)]) == 1
+    result = json.loads((tmp_path / "study_result.json").read_text())
+    assert result["validation"]["failed_meshes"]["L1p00"] == ["pressure_history_complete", "gradient_drift_le_0p1pct"]
+    row = next(ln for ln in (tmp_path / "study_summary.md").read_text().splitlines() if ln.startswith("| L1p00"))
+    assert row.split("|")[10].strip() == "-"  # drift column: not assessed

@@ -84,7 +84,7 @@ Per mesh:
 - the p(z) least-squares line (slope, R^2, largest residual) and its gradient;
 - f = (dp/dz) D_h / (U_b^2 / 2) on the hydraulic diameter and the bulk velocity. The basis is stated in the result, and
   f on the nominal D and U is reported as well. Re_b and smooth Colebrook at Re_b are given for context;
-- gradient drift over the last 100 iterations, solver iterations, continuity errors, ExecutionTime and ClockTime from
+- the pressure history and gradient drift (below), solver iterations, continuity errors, ExecutionTime and ClockTime from
   the log, and wall time measured by the driver;
 - wall y+ (yPlus function object) and the low-Re wall-BC check (`samfoam.verify_wall_bcs`).
 
@@ -96,10 +96,24 @@ Mesh validation (`validation`). Any failure suppresses every Richardson value an
   - solver converged (residualControl met);
   - wall-BC check PASS;
   - mass imbalance <= 0.1 %;
+  - a complete pressure history (below);
   - final gradient drift <= 0.1 %.
 - Across meshes:
   - achieved h ratios >= 1.3;
   - the largest drift is below 10 % of the smallest relative mesh-to-mesh change of f.
+
+Pressure history and drift. The planes and flux monitors write every 10 iterations.
+- **Complete history.** A mesh's history is complete only when all of these hold:
+  - every pressure plane has at least 10 samples (a restart's repeated iteration keeps its last value);
+  - the last 10 iterations are the same iterations on every plane;
+  - every value in that window is finite;
+  - both flux monitors end at the same final iteration.
+- **Drift.** The drift is the spread of the least-squares gradient over those 10 aligned samples (90 iterations),
+  relative to the final gradient.
+- **Incomplete history.** The drift is not assessed. It is written as null and counts as unbounded, so the mesh fails
+  validation, no Richardson value is reported and acceptance fails.
+- **Reporting.** p and Q are taken at the last aligned sample. That can be up to 9 iterations before the solver's
+  converged iteration, inside the drift window.
 
 Celik et al. (2008) is applied to f and dp/dz. U_b is set by the plug inlet, so its mesh-to-mesh differences are
 round-off. This gives r21, r32, the convergence type, the observed order p, e_a21, GCI_fine21 (Fs = 1.25) and GCI_32.

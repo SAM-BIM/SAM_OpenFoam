@@ -56,7 +56,10 @@ FS = 1.25  # GCI safety factor for a three-grid study (Celik et al. 2008)
 #   exactly, so this ratio is close to phi1/phi2 by construction and is a weak check on its own.
 P_RANGE = (0.5, 3.0)
 ASYMPTOTIC_TOL = 0.10
-DRIFT_SAMPLES = 10  # last N plane samples (writeInterval 10 -> last 100 iterations) for iterative drift
+# Iterative drift needs at least DRIFT_SAMPLES valid, time-aligned samples: the last DRIFT_SAMPLES iterations written
+# by every pressure plane must be the same iterations, all values finite, and the flux monitors must end at the same
+# final iteration. Anything less is an incomplete history: drift is not assessed and the mesh fails validation.
+DRIFT_SAMPLES = 10  # writeInterval 10 -> the last 90 iterations
 DEFAULT_ITERATIONS = 8000  # upper bound; residualControl normally stops earlier
 
 # WP1 acceptance gates: the Phase 4 plan's M1 gates (section 6) that apply to the straight pipe, the observed-order
@@ -222,23 +225,62 @@ def _case_from_manifest(case_dir: Path) -> PipeCase:
     return PipeCase(**params)
 
 
+def aligned_history(series: dict[str, list[tuple[float, float]]], n: int = DRIFT_SAMPLES
+                    ) -> tuple[list[float], dict[str, list[float]]]:
+    """Last ``n`` samples common to every series, by iteration. A repeated iteration (a restart) keeps
+    its last value. Raises ValueError when any series has fewer than ``n`` samples, when the series'
+    last ``n`` iterations differ (not time-aligned, or a sample missing) or when a value is not finite."""
+    tails = {}
+    for name, rows in series.items():
+        by_iter = {}
+        for it, value in rows:
+            by_iter[it] = value
+        iters = sorted(by_iter)
+        if len(iters) < n:
+            raise ValueError(f"{name}: {len(iters)} samples, need at least {n}")
+        tails[name] = [(it, by_iter[it]) for it in iters[-n:]]
+    reference = [it for it, _ in next(iter(tails.values()))]
+    for name, tail in tails.items():
+        if [it for it, _ in tail] != reference:
+            raise ValueError(f"{name}: last {n} samples are not time-aligned with the other planes "
+                             f"({tail[0][0]:g}-{tail[-1][0]:g} vs {reference[0]:g}-{reference[-1]:g})")
+        bad = [it for it, v in tail if not math.isfinite(v)]
+        if bad:
+            raise ValueError(f"{name}: non-finite value at iteration {bad[0]:g}")
+    return reference, {name: [v for _, v in tail] for name, tail in tails.items()}
+
+
 def evaluate_case(case_dir: Path) -> dict:
     """Post-process one finished study case. Raises when its outputs are missing or non-finite."""
     case_dir = Path(case_dir)
     case = _case_from_manifest(case_dir)
     nu = case.fluid.nu
     z = [zd * case.diameter for zd in case.sample_planes_d]
-    p_last, drift, plane_area = [], [], []
+    plane_area = []
     series = {}
     for zd in case.sample_planes_d:
         name = sample_plane_name(zd)
-        rows = foam.read_surface_field_value(case_dir, name)
-        series[name] = rows
-        p_last.append(rows[-1][1])
+        series[name] = foam.read_surface_field_value(case_dir, name)
         plane_area.append(foam.read_surface_field_header(case_dir, name)["Area"])
     inlet = foam.read_surface_field_value(case_dir, "inletFlux")
     outlet = foam.read_surface_field_value(case_dir, "outletFlux")
     area = foam.read_surface_field_header(case_dir, "inletFlux")["Area"]
+
+    # Pressure history: every plane at the same iterations; p and Q taken at the same final iteration.
+    history = {"samples_required": DRIFT_SAMPLES, "complete": False, "reason": None, "iterations": None}
+    try:
+        iters, tails = aligned_history(series)
+        final = iters[-1]
+        if inlet[-1][0] != final or outlet[-1][0] != final:
+            raise ValueError(f"flux monitors end at iterations {inlet[-1][0]:g}/{outlet[-1][0]:g}, "
+                             f"pressure planes at {final:g}")
+        history.update(complete=True, iterations=[iters[0], final])
+        p_hist = [[tails[sample_plane_name(zd)][k] for zd in case.sample_planes_d] for k in range(len(iters))]
+    except ValueError as exc:
+        history["reason"] = str(exc)
+        p_hist = None
+    # Without a complete history the final rows are still reported, but the mesh fails validation.
+    p_last = p_hist[-1] if p_hist else [series[sample_plane_name(zd)][-1][1] for zd in case.sample_planes_d]
     q_in, q_out = inlet[-1][1], outlet[-1][1]
     values = [*p_last, *plane_area, area, q_in, q_out]
     if not all(math.isfinite(v) for v in values):
@@ -248,13 +290,11 @@ def evaluate_case(case_dir: Path) -> dict:
 
     fit = linear_fit(z, p_last)
     grad = -fit["slope"]  # kinematic pressure drop per metre
-    # Iterative drift of the gradient over the last DRIFT_SAMPLES samples of the end planes.
-    first, last = series[sample_plane_name(case.sample_planes_d[0])], series[sample_plane_name(case.sample_planes_d[-1])]
-    n = min(len(first), len(last))
-    gap = z[-1] - z[0]
-    g_hist = [(a[1] - b[1]) / gap for a, b in zip(first[:n], last[:n])]
-    tail = g_hist[-min(DRIFT_SAMPLES, n):]
-    drift = (max(tail) - min(tail)) / abs(g_hist[-1]) if g_hist[-1] else float("inf")
+    # Drift: spread of the fitted gradient over the aligned samples, relative to the final gradient.
+    drift = None
+    if p_hist:
+        g_hist = [-linear_fit(z, p)["slope"] for p in p_hist]
+        drift = (max(g_hist) - min(g_hist)) / abs(g_hist[-1]) if g_hist[-1] else math.inf
 
     perimeter = case.mesh_perimeter()
     dh = 4.0 * area / perimeter
@@ -280,7 +320,7 @@ def evaluate_case(case_dir: Path) -> dict:
         "q_inlet": -q_in, "q_outlet": q_out, "mass_imbalance": (q_out + q_in) / -q_in,
         "u_bulk": u_bulk, "u_nominal": case.velocity, "re_bulk": re_b,
         "planes_d": list(case.sample_planes_d), "p_planes": p_last, "fit": fit,
-        "dpdx": grad, "gradient_drift": drift,
+        "dpdx": grad, "gradient_drift": drift, "pressure_history": history,
         "f": f_dh, "f_basis": "hydraulic diameter of the mesh section and bulk velocity from the inlet flux",
         "f_nominal_basis": f_nominal, "f_colebrook_at_re_bulk": colebrook(re_b, 0.0),
         "solver": log,
@@ -300,9 +340,15 @@ def evaluate_case(case_dir: Path) -> dict:
         "converged": log["converged_iterations"] is not None,
         "wall_bcs_pass": bool(result["wall_bc_check"] and result["wall_bc_check"].get("passed")),
         "mass_imbalance_le_0p1pct": abs(result["mass_imbalance"]) <= GATES["mass_imbalance"],
-        "gradient_drift_le_0p1pct": drift <= GATES["gradient_drift"],
+        "pressure_history_complete": history["complete"],
+        "gradient_drift_le_0p1pct": drift is not None and drift <= GATES["gradient_drift"],
     }
     return result
+
+
+def _finite_or_none(x):
+    """JSON has no infinity: an unbounded or unassessed value is written as null."""
+    return x if x is None or math.isfinite(x) else None
 
 
 def _gate(value, limit, passed) -> dict:
@@ -323,7 +369,9 @@ def evaluate_study(root: Path, levels=STUDY_LEVELS, kind: str = "production") ->
     r21, r32 = order[1]["h"] / order[0]["h"], order[2]["h"] / order[1]["h"]
     f = [c["f"] for c in order]
     changes = [abs(f[0] - f[1]) / abs(f[0]), abs(f[1] - f[2]) / abs(f[1])]
-    max_drift = max(c["gradient_drift"] for c in order)
+    # An unassessed drift (incomplete history) counts as unbounded.
+    drifts = [math.inf if c["gradient_drift"] is None else c["gradient_drift"] for c in order]
+    max_drift = max(drifts)
     min_change = min(changes)
     drift_ratio = max_drift / min_change if min_change > 0 else math.inf
     failed_meshes = {c["case_dir"]: [k for k, v in c["gates"].items() if not v] for c in order
@@ -333,8 +381,8 @@ def evaluate_study(root: Path, levels=STUDY_LEVELS, kind: str = "production") ->
         "failed_meshes": failed_meshes,
         "refinement_ratios": [r21, r32],
         "refinement_ratio_ok": min(r21, r32) >= GATES["min_ratio"],
-        "iterative_vs_mesh": {"max_drift": max_drift, "mesh_changes_f": changes, "ratio": drift_ratio,
-                              "limit": GATES["drift_vs_mesh_change"]},
+        "iterative_vs_mesh": {"max_drift": _finite_or_none(max_drift), "mesh_changes_f": changes,
+                              "ratio": _finite_or_none(drift_ratio), "limit": GATES["drift_vs_mesh_change"]},
         "iterative_vs_mesh_ok": drift_ratio <= GATES["drift_vs_mesh_change"],
     }
     validation["passed"] = (validation["per_mesh"] and validation["refinement_ratio_ok"]
@@ -368,8 +416,9 @@ def evaluate_study(root: Path, levels=STUDY_LEVELS, kind: str = "production") ->
                            all(y is not None and y <= GATES["yplus_max"] for y in yplus)),
         "mass_imbalance": _gate(max(abs(c["mass_imbalance"]) for c in order), GATES["mass_imbalance"],
                                 all(abs(c["mass_imbalance"]) <= GATES["mass_imbalance"] for c in order)),
-        "gradient_drift": _gate(max_drift, GATES["gradient_drift"], max_drift <= GATES["gradient_drift"]),
-        "drift_vs_mesh_change": _gate(drift_ratio, GATES["drift_vs_mesh_change"],
+        "gradient_drift": _gate(_finite_or_none(max_drift), GATES["gradient_drift"],
+                                max_drift <= GATES["gradient_drift"]),
+        "drift_vs_mesh_change": _gate(_finite_or_none(drift_ratio), GATES["drift_vs_mesh_change"],
                                       validation["iterative_vs_mesh_ok"]),
         "refinement_ratio": _gate(min(r21, r32), GATES["min_ratio"], validation["refinement_ratio_ok"]),
     }
@@ -394,7 +443,8 @@ def summary_markdown(study: dict) -> str:
         lines.append(
             f"| {c['case_dir']} | {c['cells']} | {c['h'] * 1e3:.3f} | {f'{wy:.3f}' if wy is not None else '-'} "
             f"| {c['u_bulk']:.5f} | {c['hydraulic_diameter'] * 1e3:.3f} | {c['dpdx']:.6g} | {c['f']:.6f} "
-            f"| {c['f_rel_colebrook']:+.4f} | {c['gradient_drift']:.1e} | {c['mass_imbalance']:.1e} "
+            f"| {c['f_rel_colebrook']:+.4f} "
+            f"| {'-' if c['gradient_drift'] is None else format(c['gradient_drift'], '.1e')} | {c['mass_imbalance']:.1e} "
             f"| {it} | {f'{clock:.0f}' if clock is not None else '-'} "
             f"| {'PASS' if all(c['gates'].values()) else 'FAIL ' + ','.join(k for k, v in c['gates'].items() if not v)} |")
     g = study.get("gci")
@@ -412,7 +462,8 @@ def summary_markdown(study: dict) -> str:
         it = v["iterative_vs_mesh"]
         lines.append(f"Mesh validation: {'PASS' if v['passed'] else 'FAIL'} (per mesh {v['per_mesh']}, "
                      f"ratios {v['refinement_ratios'][0]:.4f}/{v['refinement_ratios'][1]:.4f}, "
-                     f"drift/mesh change {it['ratio']:.3g} <= {it['limit']})")
+                     f"drift/mesh change {'not assessed' if it['ratio'] is None else format(it['ratio'], '.3g')} "
+                     f"<= {it['limit']})")
     a = study.get("acceptance")
     if a:
         lines += ["", "| WP1 gate | Value | Limit | Result |", "|---|---|---|---|"]
