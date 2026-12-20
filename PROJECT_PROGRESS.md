@@ -92,16 +92,40 @@ design and balancing course (building services learning tool).
 - Open actions: published elbow reference selection (owner, licensed copies; criteria document); sudden-expansion
   acceptance band before WP2 results; v2606 low-Re wall BCs (start of WP1).
 
+## 2026-12-20 closeout: PR #4, WP1 low-Re wall BCs and local mesh-study driver (merged)
+
+- PR: https://github.com/SAM-BIM/SAM_OpenFoam/pull/4, base `sow/2026-Q4`, merge commit `3c759d6e` (owner-approved,
+  merge commit). Final head `6cb4ab90` (record only); tested content `116f4ce` (revision 5). Record:
+  `documentation/WP1-LowRe-Wall-BCs-PR.md`.
+- Status: merged. WP1 item 1 done; the three-mesh study (WP1 items 2-7) is prepared for local execution and NOT RUN.
+  **Production CFD is on hold** until the owner releases it.
+- Work: v2606 low-Re wall set verified against sources and on a real v2606 run (k `fixedValue 0`, omega
+  `omegaWallFunction` with `blending stepwise`, nut `nutLowReWallFunction`); `python/samfoam/verify_wall_bcs.py`
+  (hardened data checks); `python/samfoam/mesh_study.py` (`plan|write|run|check|all|collect`, pilot/production
+  separation, study record and case hashes, mesh validation, WP1 gates, Celik GCI); `straight_pipe.py` wall-resolved
+  mode and preset; `foam.py` readers and parallel runs; guide `documentation/WP1-Mesh-Study-Local-Run.md`; pilot and
+  smoke evidence under `documentation/wp1-evidence/`.
+- Decisions: Python driver run locally by the owner; production study only; no extrapolation when mesh validation or
+  pressure history is incomplete (10 consecutive samples at the write interval; final sample at the last scheduled
+  write at or before solver end); acceptance requires production, refinement ratio >= 1.3, p in 0.5-3.
+- Validation: local `cd python && python -m pytest -q` 211 passed (re-run on the PR head `6cb4ab9` by this session,
+  and by independent review); GitHub Build (Windows), Python tests, SPDX PASS at `6cb4ab9`. Review 5 (GPT) approved
+  revision 5: false-pass reproductions (gap in all planes, monitors stopping at 150 vs 300, solver 250 vs monitors
+  240) rejected; solver 245 / monitors 240 accepted. Pilot (v2606, 4 cores) is pipeline evidence only, not physics:
+  acceptance correctly fails (pilot, ratio 1.299, flow still developing). OpenFOAM was not re-run in review.
+- Open: production three-mesh study not run; published elbow reference selection; sudden-expansion acceptance band.
+
 ## Validation status
 
 | Check | Result |
 | --- | --- |
-| Python unit tests (92) | PASS (local and GitHub, 2026-12-19, after PR #3) |
+| Python unit tests (211) | PASS (local and GitHub, 2026-12-20, after PR #4) |
 | blockMesh / checkMesh | PASS (local Docker, v2606; Mesh OK) |
 | simpleFoam convergence | PASS (converged at iteration 333, residualControl) |
 | f_CFD vs Colebrook | PASS at one coarse mesh (-3.4 %); mesh independence NOT RUN |
 | C# solution build | PASS (GitHub Build (Windows)) |
 | Manual OpenFOAM workflow on GitHub | NOT RUN |
+| WP1 production three-mesh study | NOT RUN (on hold; pilot pipeline check only) |
 
 ## Open issues and risks
 
@@ -120,5 +144,6 @@ design and balancing course (building services learning tool).
 
 ## Next action
 
-WP1 on a feature branch, starting with verification of the OpenFOAM v2606 low-Re wall boundary conditions, then the
-wall-resolved straight pipe at D = 0.125 m, U = 3.2595 m/s (Re about 26 876) on three systematically refined meshes.
+Owner decides when to release the WP1 production three-mesh study (run locally per
+`documentation/WP1-Mesh-Study-Local-Run.md`). Do not start production CFD before that. Then interpret results and GCI
+(Opus, High), followed by WP2 extraction methodology.
