@@ -17,6 +17,6 @@ jobs:
         with:
           token: ${{ secrets.GITHUB_TOKEN }}
           repository: ${{ github.repository }}
-          delete_run_by_conclusion_pattern: failed|cancelled
+          delete_run_by_conclusion_pattern: failure,cancelled
           retain_days: 14
           keep_minimum_runs: 0
