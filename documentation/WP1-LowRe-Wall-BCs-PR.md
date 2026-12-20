@@ -1,13 +1,13 @@
 # WP1 increment 1 - v2606 low-Re wall boundary conditions and local mesh-study driver - PR record
 
 Phase 4 plan WP1 item 1 (`documentation/Plan-Phase4-WallTreatment-MeshStudy-Elbow.md`, merged `bf704a68`). Base:
-`sow/2026-Q4` (`086d9fa`). Branch: `claude/wp1-lowre-wall-bcs`. PR: #4. Validated content SHA (revision 4, after
-review 3): `5e56552732b3d75ad8842d7d1c2824a565f2c448`; revision 3 was `fa93938`, revision 2 `277d9fb`, revision 1 `b3f716bb`. Record-only commits follow; the final
+`sow/2026-Q4` (`086d9fa`). Branch: `claude/wp1-lowre-wall-bcs`. PR: #4. Validated content SHA (revision 5, after
+review 4): `116f4ce14e35c5f13158010be7b2c275affdc246`; revision 4 was `5e56552`, revision 3 `fa93938`, revision 2 `277d9fb`, revision 1 `b3f716bb`. Record-only commits follow; the final
 PR head and hosted checks are in the PR description. Merge needs owner approval (AGENTS.md). `PROJECT_PROGRESS.md` is not touched.
 
 ## Status
-Revision 4 ready for review. WP1 item 1 is done: the wall-resolved BC set is confirmed against the v2606 sources and
-checked on a real v2606 run. Reviews 1-3 are addressed (sections "Revision 2" to "Revision 4"). The three-mesh study (WP1 items 2-7) is
+Revision 5 ready for review. WP1 item 1 is done: the wall-resolved BC set is confirmed against the v2606 sources and
+checked on a real v2606 run. Reviews 1-4 are addressed (sections "Revision 2" to "Revision 5"). The three-mesh study (WP1 items 2-7) is
 **prepared for local execution, not run**. Its driver, tests, guide and a pipeline pilot are in this PR. Running the
 study is the owner's, on a workstation (owner decision: keep Python, run locally). **The production study is on hold**
 until the owner releases it.
@@ -117,6 +117,37 @@ until the owner releases it.
   All three meshes have complete histories (iterations 150-240, 240-330 and 450-540). Drift is unchanged to two
   figures: 5.0e-4, 5.1e-4 and 5.1e-5.
 
+## Revision 5 (review 4)
+GPT reproduced two holes in revision 4. Both passed because every monitor was cut the same way, so the samples stayed
+aligned with each other:
+1. Removing iteration 260 from every plane restored PASS after a 1 % disturbance there had failed acceptance.
+2. Truncating every pressure and flux monitor at 150, while the solver ran to 300, passed.
+
+Fix:
+- `aligned_history` also requires the last 10 samples to be consecutive at the write interval. The interval is
+  `MONITOR_WRITE_INTERVAL` = 10, now one constant shared with the generated function objects.
+- `evaluate_case` requires the last aligned sample to equal the latest scheduled write at or before the solver's
+  final iteration: floor(final / 10) x 10. The final iteration is the converged iteration, or the last iteration run
+  when endTime is reached. A log without a final iteration is rejected.
+- The pilot's legitimate case is kept: converged at 245 with the last write at 240.
+- A failure is an incomplete history, with the effects of revision 4: drift not assessed, mesh validation failed, no
+  Richardson value, acceptance failed.
+
+Tests: 8 new cases:
+- both reproductions, with suppression checked;
+- convergence at 245 accepted with writes to 240;
+- convergence at 250 with writes to 240 rejected;
+- a run to endTime;
+- a log without iterations;
+- a gap shared by every series;
+- the interval written to the case.
+
+Against the revision-4 code, the reproductions fail; all pass with the fix. Three mutations each fail at least one
+test: no gap check, no final-write check, and an exact solver-end match that would reject the 245/240 case.
+
+Pilot re-checked with `check` (no OpenFOAM run): every history is complete and ends at its expected write (solver
+245/339/541, last sample 240/330/540). Mesh validation still fails only on the pilot's coarse ratio of 1.299.
+
 ## Decisions and assumptions
 - Wall-resolved set: k `fixedValue 0`; omega `omegaWallFunction` with `blending stepwise` (the v2606 default, written
   explicitly); nut `nutLowReWallFunction`. Within the options plan WP1 item 1 allows.
@@ -134,8 +165,11 @@ until the owner releases it.
 ## Validation
 | Check | Where | Result |
 |---|---|---|
-| `cd python && python -m pytest -q` (revision 4) | local, working tree | PASS, 203 passed |
-| Same, clean `git archive 5e56552` export, fresh venv, `pip install "python[test]"` | local | PASS, 203 passed |
+| `cd python && python -m pytest -q` (revision 5) | local, working tree | PASS, 211 passed |
+| Same, clean `git archive 116f4ce` export, fresh venv, `pip install "python[test]"` | local | PASS, 211 passed |
+| Review-4 reproductions against the revision-4 code; three mutations of the fix | local | reproductions fail on revision 4; each mutation fails at least one test |
+| Pilot `check --pilot` with revision 5 (existing v2606 output) | local | exit 0; histories complete, final samples 240/330/540 for solver ends 245/339/541 |
+| Revision 4: pytest; clean export of `5e56552` | local | PASS, 203 passed |
 | New history tests against the revision-3 code; four mutations of the fix | local | 13 of 13 fail; each mutation fails at least one test |
 | Pilot `check --pilot` with revision 4 (existing v2606 output) | local | exit 0; histories complete; acceptance FAIL as designed |
 | Revision 3: pytest; clean export of `fa93938` | local | PASS, 190 passed |
@@ -190,7 +224,7 @@ python -m samfoam.verify_wall_bcs all ../runs/wr_smoke --mode docker
   `documentation/Reference-Selection-Criteria.md`); the sudden-expansion acceptance band, fixed before WP2 results.
 
 ## Next step
-1. Review revision 4.
+1. Review revision 5.
 2. After merge, and only once the owner releases the production study, run on a workstation:
    `python -m samfoam.mesh_study all ../runs/wp1 --cores <N> --mode docker`, then `collect`.
 3. The results and evidence then go to a new WP1 results branch and PR, where they are assessed against Colebrook and
