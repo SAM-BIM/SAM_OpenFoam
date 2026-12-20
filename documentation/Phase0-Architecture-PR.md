@@ -1,13 +1,13 @@
 # PR0 - Phase 0 SAM_UI ductwork architecture and reference networks - PR record
 
-Base: `sow/2026-Q4` (`b374af4`). Branch: `claude/trusting-clarke-g17iz7`. Draft PR into `sow/2026-Q4` (number in the PR
-description). Tracking issue: https://github.com/SAM-BIM/SAM_OpenFoam/issues/7. **Validated content SHA:
-`f31506dfd031bfe84e00446229f3b8aec9a52c25`.** Record-only commits follow; the final PR head and hosted checks are in
+Base: `sow/2026-Q4` (`b374af4`). Branch: `claude/trusting-clarke-g17iz7`. Draft PR #8 into `sow/2026-Q4`.
+Tracking issue: https://github.com/SAM-BIM/SAM_OpenFoam/issues/7. **Validated content SHA:
+`d767f53c82a62bd7e9b83f4c9ca93986839a0445`.** Record-only commits follow; the final PR head and hosted checks are in
 the PR description. Merge needs owner approval (AGENTS.md). `PROJECT_PROGRESS.md` is not touched.
 
 ## Status
 
-Draft, ready for independent review. Owner authorised PR0 only (2026-12-20). Documentation, a Python verification
+Draft, review fixes tested and awaiting owner review. Owner authorised PR0 only (2026-12-20). Documentation, a Python verification
 module, test data and tests. **No C# code, no change to any other repository, no CFD, nothing merged.**
 
 ## Work
@@ -36,7 +36,7 @@ module, test data and tests. **No C# code, no change to any other repository, no
   overlap detection, reference velocities per K-Convention §4, and a CLI that writes the vectors.
 - `python/tests/data/duct_reference_networks.json` (definitions plus transcribed hand values; synthetic coefficients
   labelled `synthetic-test-only`), `python/tests/data/duct_reference_vectors.json` (generated vectors for the future
-  C# solver), `python/tests/test_duct_reference.py` (31 tests).
+  C# solver), `python/tests/test_duct_reference.py` (43 cases including the 12 review regressions).
 - `README.md`: pointer to the reference vectors and the architecture. `documentation/MVP-Plan-Building-Services-Learning-Tool.md`:
   "Refinements" entry for Phase 0 and D1-D4.
 
@@ -78,6 +78,22 @@ module, test data and tests. **No C# code, no change to any other repository, no
 Hosted checks: see the PR description (Build (Windows), SPDX, Python tests). Not run: anything in C#, SAM_UI,
 SAM_Systems or SAM; OpenFOAM (not affected; production CFD on hold).
 
+## PR #8 review follow-up (20 December 2026)
+
+[Issue #7 findings](https://github.com/SAM-BIM/SAM_OpenFoam/issues/7#issuecomment-7886695435) addressed in
+`014cbdf` and `d767f53`. Missing, null or duplicate tee roles return invalid without numbers. Supplied fitting
+coefficients require a nonblank source. Missing K on a valid path remains incomplete. Fully known path totals
+survive, while the network index, required pressure and damper pressures remain unavailable.
+
+The existing Python evaluator is a verification tool only. SAM application code and the SAM_Systems solver stay
+in C#. Consume the committed JSON vectors directly in C# tests. No Python runtime is needed by SAM.
+The 24/16 L/s synthetic tee fixture remains separate from the provisional 25/15 L/s SD5-9 research case.
+
+GitHub checks on `d767f53` passed (Windows build, SPDX and [Python tests](https://github.com/SAM-BIM/SAM_OpenFoam/actions/runs/50625674635)).
+The hosted run used `python -m pip install -e .[test]` and `python -m pytest -q` from `python/`.
+All 254 cases passed, including vector regeneration. No local rerun for this revision. The runner reported a
+Node.js 20 deprecation warning for checkout and setup-python. No workflow or CFD changes.
+
 ## Unresolved issues and risks
 
 - Engineering decisions E1-E11 (architecture section 16), mainly:
@@ -94,6 +110,6 @@ SAM_Systems or SAM; OpenFOAM (not affected; production CFD on hold).
 
 ## Next step
 
-Independent review of PR0, then owner merge decision. After merge: `PROJECT_PROGRESS.md` closeout on `sow/2026-Q4`,
+Owner review and merge decision. After merge: `PROJECT_PROGRESS.md` closeout on `sow/2026-Q4`,
 update tracking issue #7, then M1 (persistence prototype in SAM). Suggested setup: Opus, high effort, new session,
 Plan mode, then Build. M1 is cross-repository persistence work with compatibility risk.
