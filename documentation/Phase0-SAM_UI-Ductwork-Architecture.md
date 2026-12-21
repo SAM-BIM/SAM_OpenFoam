@@ -1,9 +1,12 @@
 # Phase 0: SAM_UI as the learner desktop interface - architecture and gap assessment
 
-Status: **revision 2, PR0 (documentation and verification vectors only).** Revision 1 was the architecture proposal
+Status: **revision 3 (documentation only).** Revision 1 was the architecture proposal
 of 2026-12-20, independently reviewed (GPT, supplied by the owner). The owner approved its overall direction and
-decided D1-D6 (section 10). Revision 2 includes the six review findings (section 11). **Nothing here is implemented
-in C#**, and no other repository is changed by PR0.
+decided D1-D6 (section 10). Revision 2 (PR0, merged) includes the six review findings (section 11). Revision 3 folds in
+the owner's proposed plan amendment of 2026-12-20 (issue #7: duct fitting evidence and mixed sections) and the CIBSE
+Guide C source note; it adds section 17, the port cross-section rule in section 6, and changes to sections 12, 13 and
+16. **D1-D6, the milestone order and the production-CFD hold are unchanged.** **Nothing here is implemented
+in C#**, and no other repository is changed.
 
 This document is the MVP plan's Phase 0 deliverable ("audit what exists; gap list have / missing / build",
 `documentation/MVP-Plan-Building-Services-Learning-Tool.md`) for the duct network, the learner desktop interface and
@@ -149,6 +152,14 @@ The calculation geometry and the rendered geometry come from **one** derivation,
   optional index-run CFD comparison (MVP Phase 5) exists to show where this matters.
 - **Rendering.** 2D draws the trimmed straights and the arc (or a polyline approximation) at duct width. 3D sweeps a
   tube along the same centreline. The displayed duct is the one that is calculated.
+- **Port cross-sections (amendment, revision 3).** Every port carries a cross-section: shape, dimensions, local
+  orientation (local axes), area A, wetted perimeter P and hydraulic diameter D_h = 4A/P. Material roughness is a
+  separate property of the segment or material, never part of the cross-section. Calculation, 2D and 3D use the same
+  derivation. The MVP implements **circular ducts only**; the data model reserves width, height and local axes so that
+  rectangular and mixed networks (stage two) need no redesign. Information that distinguishes fittings of the same
+  hydraulic diameter is preserved: bend plane, radii, turning vanes, transition angles and connector shapes. **A round
+  fitting coefficient is never selected by hydraulic diameter alone.** Guide C notes that bend and tee factors depend
+  on size and aspect ratio (section 17.7).
 
 Regression cases (finding 4, corrected):
 - **coincident reference planes in an unchanged straight duct** give K = 0 (A2);
@@ -294,6 +305,9 @@ if a key cannot be formed. Tests mutate each input in turn and assert the result
 | R13 | Cross-repository dependency order. | Merge dependencies first; check dependency selection in the CI log (AGENTS.md). |
 | R14 | `SAM.Analytical.UI` deliberately free of SAM_Systems. | Geometry merged in the WPF layer; new UI-free project. |
 | R15 | Low-Re flows: small terminals can fall below Re 4 000, where Colebrook is indicative only. | Finding raised per segment; still computed, but labelled. |
+| R16 | Source conventions differ (friction included or not, reference velocity, pressure planes, edition); a coefficient copied between sources can double-count friction or use the wrong velocity. | Section 17.3 and 17.5: record the convention per source; reconcile to full-centreline friction plus K_excess before approval; no silent conversion. |
+| R17 | Tee data are keyed by diameter ratio in one source and area ratio in another (Crane TP-410 gap, section 17.6). | Both interpretations stay unapproved until the original table and its footnotes are checked. |
+| R18 | Licensed tables (CIBSE, ASHRAE, DFDB, Crane) copied into Git. | Cite edition, section and table number only; values stay in licensed local copies; only records with `redistribution = permitted` are committed (`library/README.md`). |
 
 ## 13. Milestones (incremental PR roadmap)
 
@@ -304,10 +318,10 @@ merge first. Tracking issue: see the PR0 record.
 |---|---|---|---|
 | M0 (PR0) | SAM_OpenFoam | This document; hand calculations A-C; Python reference evaluator and vectors; tracking issue. | Docs reviewed; `pytest` green; vectors match the independent hand calculations. |
 | M1 | SAM (+ manual SAM_UI/GH/Tas checks) | **Persistence prototype** (section 4, items 1-6). | Evidence recorded; D1 confirmed or revised; terminal binding (E2) decided. |
-| M2 | SAM (+ SAM_Systems) | Network data model (per M1); validation; geometry derivation (section 6); JSON. | Tests green in CI; B2-style overlap and C4-style loop rejected. |
-| M3 | SAM_UI | **Early read-only 2D/3D visual prototype**: network from a file or fixture shown in 2D and 3D from one geometry derivation; selection across tabs; colour by geometric properties (diameter, direction). **Independent of solver completion.** | On Windows, the same network shows in 2D and 3D with identical selection. |
-| M4 | SAM_Systems | Solver v1 (design flow, statuses, breakdown, cache key). | Reproduces the PR0 vectors and hand calculations; invariance, property and cache-invalidation tests pass in CI. |
-| M5 | SAM_Systems | Coefficient provider (approved v1 records, use rules, licensing, library identity hash). | Same decisions as `check_use` on shared fixtures. |
+| M2 | SAM (+ SAM_Systems) | Network data model (per M1); validation; geometry derivation (section 6); JSON. **Port cross-sections** (shape, dimensions, local axes, A, P, D_h = 4A/P; circular only, rectangular fields reserved; roughness separate). | Tests green in CI; B2-style overlap and C4-style loop rejected; D_h equals 4A/P for circular ports. |
+| M3 | SAM_UI | **Early read-only 2D/3D visual prototype**: network from a file or fixture shown in 2D and 3D from one geometry derivation (same cross-section derivation); selection across tabs; colour by geometric properties (diameter, direction). **Independent of solver completion.** | On Windows, the same network shows in 2D and 3D with identical selection. |
+| M4 | SAM_Systems | Solver v1 (design flow, statuses, breakdown, cache key). **SD5-9 tee arithmetic check** (section 17.2) added to the tests as an arithmetic check only; source friction reconciled with full-centreline friction plus K_excess (section 17.3). | Reproduces the PR0 vectors and hand calculations; the SD5-9 figures reproduce; invariance, property and cache-invalidation tests pass in CI. |
+| M5 | SAM_Systems | Coefficient provider (approved v1 records, use rules, licensing, library identity hash). **Coefficient screening** (section 17.5): correlations, manufacturer records, licensed local datasets and approved CFD predictions pass the same eligibility checks; library identity in the cache key. | Same decisions as `check_use` on shared fixtures; no extrapolation and no silent zero fallback; a case with a path lacking an approved record stays incomplete. |
 | M6 | SAM_UI | Result colouring, binned legend, results panel; incomplete/invalid presentation. | Panel numbers equal the solver; incomplete never shows an index run. |
 | M7 | SAM_UI | Tool hook, snapping, Draw Supply/Extract, Place Unit and Terminals; one commit per gesture; undo; save and reopen. | Snap and tool tests; latency measured; manual draw, undo and reopen pass. |
 | M8 | SAM_UI | Modify: drag, split into a tee or branch, delete, diameter and elevation, risers. | Tests; manual acceptance. |
@@ -379,3 +393,130 @@ Each step is recorded as PASS / FAIL / NOT RUN / BLOCKED, separately from the CI
 | E9 | When to leave the smooth reference for a stated roughness (for example galvanised steel). | Before course content |
 | E10 | Whether SAM_UI CI gains a test step for the new UI-free tests. | M3 |
 | E11 | Low-Re handling below Re 4 000 (label only, or block the result). | M4 |
+| E12 | Crane TP-410 branch-tee gap: diameter ratio 0.8 versus area ratio 0.64 (section 17.6). | M5, before any Crane-derived record |
+| E13 | Per source: which friction is inside its coefficient (none, a stated length, or the whole fitting) and how it is reconciled with full-centreline friction plus K_excess (sections 17.3, 17.7). | First tee record; M4 |
+| E14 | Where the read-only SAM_Revit export specification lives and who owns its tests (section 17.8). | Before any Revit work |
+
+## 17. Fitting evidence, tee verification and mixed sections (revision 3 amendment)
+
+Source: the owner's proposed plan amendment on issue #7 (2026-12-20), plus a read of CIBSE Guide C (2007) section 4.9
+(2026-12-21). **Research and architecture only.** D1-D6, the milestone order and the production-CFD hold are
+unchanged; M1 persistence remains first. Revit agreement checks calculation consistency; experimental comparison
+assesses physical accuracy; **neither approves a coefficient automatically.** Licensed table values are never copied
+into Git (R18).
+
+### 17.1 Where each item lands
+
+| Item | Section | Milestone |
+|---|---|---|
+| Port cross-sections (circular MVP, rectangular reserved) | 6 | M2, M3 |
+| SD5-9 tee arithmetic check | 17.2 | M4 |
+| DFDB Lite comparison; friction reconciliation | 17.3 | M4, M5 |
+| Completeness rule for the tee case | 17.4 | M4, M5 |
+| Coefficient screening | 17.5 | M5 |
+| Crane TP-410 gap | 17.6 | M5 (E12) |
+| CIBSE Guide C as a candidate source | 17.7 | M5 |
+| Read-only SAM_Revit export | 17.8 | Independent |
+| Experimental validation plan | 17.9 | Independent |
+
+### 17.2 SD5-9 tee check (arithmetic only)
+
+The owner's check reproduces the 2009 ASHRAE Fundamentals SD5-9 interpolation for a 90° diverging tee. The two-room
+case named in issue #7 is a verification example alongside the M10 seven-space apartment.
+
+| Path | Flow | Duct | Provisional K (common-flow reference) | Pressure loss |
+|---|---|---|---|---|
+| Common | 40 l/s | 125 mm | reference | V_c = 3.2595 m/s, p_v = 6.3958 Pa at ρ = 1.204 kg/m³ |
+| Straight | 25 l/s | 125 mm | 0.06152 | 0.3935 Pa |
+| Branch | 15 l/s | 100 mm | 1.09966 | 7.0332 Pa (issue #7 states 7.0333; the 0.0001 Pa difference is rounding of the coefficient, not a different method) |
+
+Flow ratios: Q_b/Q_c = 0.375 and V_b/V_c = 0.5859375. The arithmetic in this section was recomputed from the stated
+inputs for this revision (awk, same ρ). **The coefficients themselves were not checked against the ASHRAE source in this
+revision**; they are the owner's provisional values.
+
+Rules:
+- This is an **arithmetic check, not an approved record.** Do not replace the synthetic verification vectors with
+  these numbers.
+- Keep it apart from case C1, which uses 24/16 l/s (Q_b/Q_c = 0.40, V_b/V_c = 0.625). The SD5-9 check is **supply only**
+  and cannot fill either C2 combining path.
+- When M4 adds it to the tests, it is labelled as provisional and arithmetic-only, with the source edition in the label.
+
+### 17.3 DFDB Lite comparison and friction reconciliation
+
+- Compare both paths with DFDB Lite and record: edition, internal dimensions, edge profile, reference velocity and
+  pressure planes. Do not copy proprietary tables into Git.
+- **Reconcile source friction before approval.** Each source states whether its coefficient includes friction over some
+  length of the fitting (K-Convention §2 and §3). The comparison must reduce both sides to the project convention:
+  full-centreline friction counted once by the network solver, plus K_excess between the fitting's reference planes.
+  The conversion is recorded in the record's `source_conversion` (E13).
+- A mismatch is a finding, not a reason to adjust either side.
+
+### 17.4 Completeness rule for the tee case
+
+A tee case stays **incomplete** until **both** paths have active approved fitting-record v1 coverage. While incomplete,
+the index run, network pressure and damper pressure are suppressed (section 5, D3). Synthetic values stay in tests
+only. Provisional numbers (17.2) never fill a path in an engineering result.
+
+### 17.5 Coefficient screening
+
+Correlations, manufacturer records, licensed local datasets and approved CFD predictions pass the **same eligibility
+checks** before use. Each candidate keeps: source path, source version, geometry, validity range, pressure convention,
+rights, uncertainty and approval state.
+- The checks match `samfoam.library.check_use` (`python/samfoam/library.py`): outside the validity range is a finding;
+  **no extrapolation and no silent zero fallback**.
+- The library identity (hash) is part of the cache key, so a changed library invalidates cached results (section 9).
+- The existing C# provider (M5) must give the same decisions as `check_use` on shared fixtures (R9).
+
+### 17.6 Crane TP-410 gap
+
+Crane TP-410 branch-tee data differ by interpretation: diameter ratio 0.8 versus area ratio 0.64 (0.8² = 0.64). The
+original Table 2-3 and its footnotes must be checked against the
+[publisher errata](https://tp410.com/wp-content/uploads/2022/04/us-errata-document-11-14-13.pdf) and the
+[fluids source](https://fluids.readthedocs.io/_modules/fluids/fittings.html#K_branch_diverging_Crane). **Both
+interpretations stay unapproved** until then (E12, R17). Neither source was re-read for this revision.
+
+### 17.7 CIBSE Guide C (2007) as a candidate source
+
+The owner supplied CIBSE Guides locally (`Documents/Standards/CIBSE Guides`; machine-local, not in Git). Read for this
+revision: Guide C (2007) section 4.9 only. The fitting tables in sections 4.10 and 4.11 and Guide B2 (2016) were
+**not** read for values.
+- **Stated convention (section 4.9).** Factors are the "extra pressure drop due to the insertion of the component"; the
+  pressure drop calculated for a component is added to the pressure drop of the full length of the pipework or
+  ducting, **unless otherwise stated**; tee factors are quoted on the velocity pressure of the **combined flow**.
+  This is consistent with `K-Convention.md` (excess K, friction once over the full centreline, tee reference on the
+  combined-flow velocity). Consistency of the stated text is not approval: every record still needs its own
+  `source_conversion` and a check of the table's own notes (K-Convention §2: sources are not assumed to share a
+  convention).
+- **Size dependence (section 4.9).** The text reports that bend and tee factors depend on diameter, velocity and, for
+  rectangular bends, aspect ratio, and that larger tees give smaller factors. This supports the rule that a round
+  coefficient is never chosen by hydraulic diameter alone (section 6).
+- **Errata.** The Guide C errata sheet records a corrected caption for Table 4.125 (90° swept tees, rectangular,
+  diverging flow) and a corrected equation 4.27. Read the errata with any table used.
+- **Licence.** Each page says it was supplied by CIBSE for the sole use of the person who downloaded it. Cite edition,
+  section and table number only; never commit values. Whether validation-use is allowed is criterion C7a of
+  `documentation/Reference-Selection-Criteria.md` and is the owner's reading of the licence.
+- **Use.** Guide C remains a candidate source in `Reference-Selection-Criteria.md`; this revision does not select it.
+  Candidate tables for the MVP fittings are the circular tees and bends in sections 4.11.2, to be assessed from the
+  licensed copy under C1-C7b.
+
+### 17.8 Read-only SAM_Revit export (specification only)
+
+Specify, do not build:
+- capture the Revit model version, SI units, air properties, method, geometry, connector IDs, section membership and
+  flow;
+- read `GetCoefficient` and `GetPressureDrop` per element per section;
+- flag ambiguous tee paths;
+- reconcile both path losses and the ordered critical sections with the Revit pressure-loss report **before**
+  comparing with SAM.
+
+Revit agreement checks calculation consistency only. Where the specification lives is open (E14).
+
+### 17.9 Experimental validation plan
+
+Plan, do not run: use Costa et al., *Edge Effects on the Flow Characteristics in a 90° Tee Junction*.
+- Use the **sharp equal-diameter** case near Re 31 000 with a 50/50 split for method development.
+- Reserve rounded r/D = 0.1 and the other splits for independent checks.
+- Match tap positions and friction corrections; compare both coefficients and velocity profiles; report uncertainty.
+- The reducing residential tee is a **separate prediction**, not covered by that experiment.
+
+Production CFD stays on hold (section 1); this plan changes none of that.
