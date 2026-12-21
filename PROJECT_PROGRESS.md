@@ -160,6 +160,27 @@ design and balancing course (building services learning tool).
   issue #7 (cross-sections, SD5-9 tee check, coefficient screening, Revit export, experimental validation) not yet
   folded into the architecture document.
 
+## 2026-12-21 closeout: PR #9, Phase 0 architecture revision 3 (merged)
+
+- PR: https://github.com/SAM-BIM/SAM_OpenFoam/pull/9, base `sow/2026-Q4`, merge commit `88062d90` (owner-approved,
+  merge commit pinned to head `6b1ad782`). Validated content `18adf8e4`; final head `6b1ad782` (record only).
+  Record: `documentation/Phase0-Plan-Amendment-PR.md`. Tracking issue: #7.
+- Status: merged. Documentation only. No code, no other repository, no CFD.
+- Work: `documentation/Phase0-SAM_UI-Ductwork-Architecture.md` revision 3 folds in the owner's issue #7 plan
+  amendment: port cross-section rule (section 6; circular MVP, rectangular fields reserved, never choose a round
+  coefficient by hydraulic diameter alone), M2-M5 scope, risks R16-R18, decisions E12-E14, new section 17 (SD5-9 tee
+  arithmetic check, DFDB Lite comparison, tee completeness rule, coefficient screening, Crane TP-410 gap, CIBSE Guide C
+  (2007) section 4.9 as a candidate source, read-only SAM_Revit export, experimental validation plan).
+- Decisions: none new. D1-D6, milestone order and the production-CFD hold unchanged. Guide C is a candidate source
+  only (criteria C1-C7b not assessed; tables 4.10-4.11 and Guide B2 not read for values). No licensed values committed.
+- Validation: SD5-9 arithmetic recomputed (straight 0.3935 Pa, branch 7.0332 Pa; issue #7 says 7.0333, rounding).
+  GitHub at `6b1ad782`: Build (Windows) PASS, SPDX PASS; Python tests workflow did not run (no Python change). No
+  review comments. NOT checked: SD5-9 coefficients against ASHRAE, the Crane and `fluids` links, local Python tests.
+- Open: E12 (Crane diameter vs area ratio), E13 (source friction reconciliation), E14 (home of the Revit export spec);
+  Guide C validation-use licence (C7a, owner); CIBSE Guides are machine-local
+  (`C:\Users\michal\Documents\Standards\CIBSE Guides`), so another laptop needs its own copy.
+- Branch `claude/phase0-plan-amendment-cibse` deleted on GitHub (lease-guarded, head `6b1ad782`, fully merged, no open PR on it) and locally.
+
 ## Validation status
 
 | Check | Result |
@@ -193,7 +214,6 @@ Owner decides when to release the WP1 production three-mesh study (run locally p
 `documentation/WP1-Mesh-Study-Local-Run.md`). Do not start production CFD before that. Then interpret results and GCI
 (Opus, High), followed by WP2 extraction methodology.
 
-Duct network stream (issue #7): M1 persistence prototype in SAM (cluster validity, unloaded-assembly behaviour,
-SAM_UI / Grasshopper / SAM_Tas round-trip, Part F unchanged), deciding E1 and E2. Owner to decide whether the
-issue #7 plan amendment is folded into the architecture document first. Suggested: Opus, High, new session, Plan mode
-then Build.
+Duct network stream (issue #7): M0 and the plan amendment (PR #9) are merged. Next is M1, the persistence prototype
+in SAM (cluster validity, unloaded-assembly behaviour, SAM_UI / Grasshopper / SAM_Tas round-trip, Part F unchanged),
+deciding E1 and E2. Suggested: Opus, High, new session, Plan mode then Build.
