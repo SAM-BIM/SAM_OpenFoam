@@ -2,11 +2,12 @@
 # Copyright (c) 2020-2026 Michal Dengusiak & Jakub Ziolkowski and contributors
 """Prototype (screening only): pressure loss of a whole drawn duct network by CFD, for comparison with hand calculations.
 
-  network_cfd.py run <case>:<mesh level>:<cores>[:<iterations>] ...   drawing -> mesh -> solve -> result.json (together)
+  network_cfd.py run <case>:<mesh level>:<cores>[:<iterations>[:<start level>]] ...   drawing -> mesh -> solve -> result.json
   network_cfd.py mesh <case>:<mesh level>:<cores> ...   stop after checkMesh
   network_cfd.py check <case>:<mesh level> ...          read the results again
   network_cfd.py compare <mesh level> ...               hand calculation against CFD for A1 and B1: comparison.json and .png
 
+All cases given run together. <start level>: begin from the finished result on that mesh, which saves iterations.
 Cases are listed in CASES; the drawings are in drawings/. Needs Docker and numpy. Output: runs/network_cfd/ (git-ignored).
 One continuous half-model O-grid follows the drawn centreline, with an extra ring of cells after each sudden expansion.
 Straight duct is added before the unit point (developed flow, as the hand calculation assumes) and after the terminal
@@ -219,8 +220,14 @@ def prepare(name, m, cores, end):
           re.findall(r"Mesh OK\.|Failed \d+ mesh checks", log), flush=True)
 
 
-def solve(name, m, cores):
-    foam.run_script(folder(name, m), "bash solve.sh && " + CENTRES, shm_size="2g")
+def solve(name, m, cores, start=None):
+    """Solve; `start` is the mesh level of a finished run whose result is used as the starting field."""
+    d, first = folder(name, m), ""
+    if start is not None:
+        first = (f"cd {d.name} && mapFields ../{folder(name, start).name} -consistent -sourceTime latestTime"
+                 " > log.mapFields 2>&1 && rm -f 0/C 0/Cx 0/Cy 0/Cz 0/V 0/yPlus && ")
+        d = ROOT
+    foam.run_script(d, first + "bash solve.sh && " + CENTRES, shm_size="2g")
 
 
 def layers(name, m):
@@ -351,7 +358,8 @@ def plot(m):
 
 
 def parse(a):
-    n, m, *k = a.split(":"); return n, float(m), int(k[0]) if k else 4, int(k[1]) if len(k) > 1 else 4000
+    n, m, *k = a.split(":")
+    return n, float(m), int(k[0]) if k else 4, int(k[1]) if len(k) > 1 else 4000, float(k[2]) if len(k) > 2 else None
 
 
 def main(cmd, args):
@@ -360,8 +368,8 @@ def main(cmd, args):
     jobs = [parse(a) for a in args]
     def one(j):
         try:
-            if cmd in ("run", "mesh"): prepare(*j)
-            if cmd == "run": solve(*j[:3])
+            if cmd in ("run", "mesh"): prepare(*j[:4])
+            if cmd == "run": solve(*j[:3], j[4])
             if cmd in ("run", "check"): check(*j[:2])
         except Exception as e:
             print("FAILED", j, type(e).__name__, e, flush=True); return False

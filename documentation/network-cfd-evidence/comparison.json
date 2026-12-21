@@ -1,0 +1,108 @@
+{
+ "A1": {
+  "hand_Pa": {
+   "published": 7.39905
+  },
+  "stretches": [
+   "U to T"
+  ],
+  "hand_stretches_Pa": [
+   7.399
+  ],
+  "cfd": {
+   "1": {
+    "loss_Pa": 7.19549,
+    "vs_hand_pct": {
+     "published": -2.75
+    },
+    "stretches_Pa": [
+     7.1955
+    ]
+   },
+   "1.35": {
+    "loss_Pa": 7.31479,
+    "vs_hand_pct": {
+     "published": -1.14
+    },
+    "stretches_Pa": [
+     7.3148
+    ]
+   }
+  },
+  "mesh_change_pct": 1.66
+ },
+ "B1": {
+  "hand_Pa": {
+   "published": 5.29967,
+   "reference": 5.89928
+  },
+  "stretches": [
+   "U to V in",
+   "V in to X",
+   "X to T"
+  ],
+  "hand_stretches_Pa": [
+   2.0045,
+   3.0231,
+   0.8717
+  ],
+  "cfd": {
+   "1": {
+    "loss_Pa": 6.13776,
+    "vs_hand_pct": {
+     "published": 15.81,
+     "reference": 4.04
+    },
+    "stretches_Pa": [
+     1.9785,
+     3.2201,
+     0.9391
+    ],
+    "alone": {
+     "K_bend": 0.4114,
+     "K_expansion": 0.1582,
+     "f_100": 0.026617,
+     "f_125": 0.028701,
+     "parts_Pa": {
+      "friction": 3.9592,
+      "bend": 1.606,
+      "expansion": 0.6176
+     },
+     "sum_Pa": 6.1828,
+     "interaction_Pa": -0.045
+    }
+   },
+   "1.35": {
+    "loss_Pa": 6.29617,
+    "vs_hand_pct": {
+     "published": 18.8,
+     "reference": 6.73
+    },
+    "stretches_Pa": [
+     2.0103,
+     3.3503,
+     0.9355
+    ],
+    "alone": {
+     "K_bend": 0.4384,
+     "K_expansion": 0.1583,
+     "f_100": 0.027038,
+     "f_125": 0.029071,
+     "parts_Pa": {
+      "friction": 4.0208,
+      "bend": 1.7114,
+      "expansion": 0.618
+     },
+     "sum_Pa": 6.3501,
+     "interaction_Pa": -0.0539
+    }
+   }
+  },
+  "mesh_change_pct": 2.58,
+  "hand_parts_Pa": {
+   "friction": 4.013,
+   "bend": 1.3803,
+   "expansion": 0.5059
+  }
+ }
+}
