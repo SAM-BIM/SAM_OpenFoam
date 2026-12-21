@@ -1,0 +1,29 @@
+{
+ "schema": "samfoam.drawn_network.prototype.v0",
+ "id": "B1",
+ "description": "Reference network B1: 100 mm, 90 degree R/D = 1 bend, sudden expansion to 125 mm, 20 l/s.",
+ "direction": "supply",
+ "fluid": {"rho": 1.204, "nu": 1.516e-05},
+ "roughness_m": 0.0,
+ "points": [
+  {"id": "U", "kind": "unit", "xyz": [0, 0, 0]},
+  {"id": "V", "kind": "bend", "xyz": [2, 0, 0], "r_over_d": 1.0},
+  {"id": "X", "kind": "sudden_expansion", "xyz": [2, 1.5, 0]},
+  {"id": "T", "kind": "terminal", "xyz": [2, 2.5, 0], "flow_lps": 20.0}
+ ],
+ "ducts": [
+  {"id": "s1", "from": "U", "to": "V", "diameter_m": 0.1},
+  {"id": "s2", "from": "V", "to": "X", "diameter_m": 0.1},
+  {"id": "s3", "from": "X", "to": "T", "diameter_m": 0.125}
+ ],
+ "coefficients": {
+  "published": {
+   "V": {"k_excess": 0.2, "coefficient_source": "synthetic-test-only (invented value, tests arithmetic only)"},
+   "X": {"k_excess": 0.1296, "coefficient_source": "Borda-Carnot (1 - 0.64)^2, uniform velocity profiles"}
+  },
+  "reference": {
+   "V": {"k_excess": 0.3536, "coefficient_source": "Ito 1960 as quoted by Crawford 2007, dataset ito1960.bend90.correlation.rr2p01 in draft PR 6, log-interpolated at Re 16797; below Ito's stated range (Re 2e4), not checked against the original paper; screening only"},
+   "X": {"k_excess": 0.1296, "coefficient_source": "Borda-Carnot (1 - 0.64)^2, uniform velocity profiles"}
+  }
+ }
+}

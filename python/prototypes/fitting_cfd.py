@@ -141,7 +141,13 @@ boundary ( {nl.join(f"{n} {{ type {t}; faces ( {' '.join('(' + ' '.join(map(str,
 def write(name, end=2500, cores=1):
     c = setup(name); d = ROOT / name
     md, patches, blocks = mesh_dict(c)
-    U = c["U"]; k, om = inlet_turbulence(U, c["Dh"])
+    write_files(d, md, patches, blocks, c["U"], c["Dh"], (0, 0, 1), end, cores, c.get("so"))
+    print(name, "cells", sum(a * n for a, n, _ in blocks), "layers", len(c["ds"]), "Re", round(c["Re"]), "cores", cores)
+
+
+def write_files(d, md, patches, blocks, U, Dh, axis, end, cores, so=False):
+    """Write an OpenFOAM case into folder d; `axis` is the flow direction at the inlet."""
+    k, om = inlet_turbulence(U, Dh)
     w = {n: b.format(k=f"{k:.9g}", omega=f"{om:.9g}") for n, b in WALL_BCS["wall_resolved"].items()}
     def fld(cls, n, dims, init, inlet, outlet, wall):
         b = {"inlet": inlet, "outlet": outlet, "wall": wall}
@@ -161,7 +167,7 @@ functions {{ {mon('pin', 'inlet', 'areaAverage', 'p')} {mon('qin', 'inlet', 'sum
 yPlus {{ type yPlus; libs (fieldFunctionObjects); writeControl writeTime; }} }}
 """,
         "system/fvSchemes": FV_SCHEMES.replace("bounded Gauss upwind", "bounded Gauss limitedLinear 1")
-        if c.get("so") else FV_SCHEMES,
+        if so else FV_SCHEMES,
         "system/fvSolution": P_SOLVER(FV_SOLUTION).replace("p               1e-6", "p               5e-6")
                                        .replace("U               1e-7", "U               1e-6")
                                        .replace('"(k|omega)"     1e-7', '"(k|omega)"     1e-6'),
@@ -170,7 +176,7 @@ yPlus {{ type yPlus; libs (fieldFunctionObjects); writeControl writeTime; }} }}
         "constant/transportProperties": foam.header("dictionary", "transportProperties")
         + f"\ntransportModel Newtonian;\nnu {NU:.9g};\n",
         "constant/turbulenceProperties": TURBULENCE_PROPERTIES,
-        "0/U": fld("volVectorField", "U", "[0 1 -1 0 0 0 0]", "(0 0 0)", fx(f"(0 0 {U:.9g})"), io("(0 0 0)"), "type noSlip;"),
+        "0/U": fld("volVectorField", "U", "[0 1 -1 0 0 0 0]", "(0 0 0)", fx("(" + " ".join(f"{U * a:.9g}" for a in axis) + ")"), io("(0 0 0)"), "type noSlip;"),
         "0/p": fld("volScalarField", "p", "[0 2 -2 0 0 0 0]", "0", "type zeroGradient;", fx("0"), "type zeroGradient;"),
         "0/k": fld("volScalarField", "k", "[0 2 -2 0 0 0 0]", ks, fx(ks), io(ks), w["k"]),
         "0/omega": fld("volScalarField", "omega", "[0 0 -1 0 0 0 0]", os_, fx(os_), io(os_), w["omega"]),
@@ -185,23 +191,29 @@ yPlus {{ type yPlus; libs (fieldFunctionObjects); writeControl writeTime; }} }}
     for rel, t in files.items():
         p = d / rel; p.parent.mkdir(parents=True, exist_ok=True); p.write_text(t, encoding="utf-8", newline="\n")
     (d / "blocks.json").write_text(json.dumps(blocks))
-    print(name, "cells", sum(a * n for a, n, _ in blocks), "layers", len(c["ds"]), "Re", round(c["Re"]), "cores", cores)
 
 
 def bend(name):
     """Map layer index -> arc length s -> bent centreline (bend towards +x)."""
-    c = setup(name); f = ROOT / name / "constant/polyMesh/points"; t = f.read_text()
+    c = setup(name); s1 = c["s"][c["n_up"]]
+
+    def fn(x, y, idx):
+        s = c["s"][idx]
+        if c["kind"] == "expansion":
+            return x, y, s - s1
+        R = c["R"]; th = np.clip((s - s1) / R, 0, math.pi / 2); after = np.clip(s - s1 - R * math.pi / 2, 0, None)
+        return R - (R - x) * np.cos(th) + after, y, (R - x) * np.sin(th) + np.minimum(s - s1, 0)
+    map_points(ROOT / name, fn)
+
+
+def map_points(d, fn):
+    """Move the mesh points of case folder d: (x, y, layer index) -> fn(x, y, index)."""
+    f = d / "constant/polyMesh/points"; t = f.read_text()
     i = t.index("\n(\n") + 3; j = t.rindex("\n)")
     P = np.array(t[i:j].replace("(", " ").replace(")", " ").split(), float).reshape(-1, 3)
     x, y = P[:, 0], P[:, 1]; idx = np.rint(P[:, 2]).astype(int)
     assert np.abs(P[:, 2] - idx).max() < 1e-4, "points are not on layers"
-    s = c["s"][idx]; s1 = c["s"][c["n_up"]]
-    if c["kind"] == "expansion":
-        X, Y, Z = x, y, s - s1
-    else:
-        R = c["R"]; th = np.clip((s - s1) / R, 0, math.pi / 2); after = np.clip(s - s1 - R * math.pi / 2, 0, None)
-        X = R - (R - x) * np.cos(th) + after; Y = y
-        Z = (R - x) * np.sin(th) + np.minimum(s - s1, 0)
+    X, Y, Z = fn(x, y, idx)
     f.write_text(t[:i] + "\n".join(f"({a:.12g} {b:.12g} {q:.12g})" for a, b, q in zip(X, Y, Z)) + t[j:], newline="\n")
 
 
