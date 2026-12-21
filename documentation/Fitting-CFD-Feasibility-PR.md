@@ -1,7 +1,7 @@
 # PR record - fitting CFD feasibility prototype
 
 Base: `sow/2026-Q4` (`02f0a6a`). Branch: `claude/fitting-cfd-feasibility`. Tracking issue:
-https://github.com/SAM-BIM/SAM_OpenFoam/issues/7. **Validated content SHA: `c43b9ddaf3e91b2552a1bb7ca648eb73b7af2745`.** A record-only
+https://github.com/SAM-BIM/SAM_OpenFoam/issues/7. **Validated content SHA: `c43b9ddaf3e91b2552a1bb7ca648eb73b7af2745`.** `8d0945c` then adds only a line-ending rule for the runner script. A record-only
 commit follows. The PR description holds the PR number, final head and hosted checks. Merge needs owner approval
 (AGENTS.md). `PROJECT_PROGRESS.md` is not touched.
 
