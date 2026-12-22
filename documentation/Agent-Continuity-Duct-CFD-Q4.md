@@ -9,14 +9,18 @@ The goal is to draw a duct network, run CFD on it, and compare the pressure loss
 one path of smooth round duct with bends and sudden expansions. **Everything here is screening:** no CFD coefficient may enter
 the library or the solver, and nothing is tuned to match a reference.
 
-| Draft PR | Branch | What it gives | Record |
+| PR | Branch (deleted after merge) | What it gives | Record |
 | --- | --- | --- | --- |
-| https://github.com/SAM-BIM/SAM_OpenFoam/pull/6 | `claude/funny-tesla-zsa1cq` | Reference data for elbows and tees | `documentation/WP3-Elbow-Reference-Review.md` on that branch |
+| https://github.com/SAM-BIM/SAM_OpenFoam/pull/6 | `claude/funny-tesla-zsa1cq` | Reference data for elbows and tees | `documentation/WP3-Elbow-Reference-Review.md` |
 | https://github.com/SAM-BIM/SAM_OpenFoam/pull/10 | `claude/fitting-cfd-feasibility` | Single fittings: round and rectangular elbow, expansion | `Fitting-CFD-Feasibility-PR.md` |
 | https://github.com/SAM-BIM/SAM_OpenFoam/pull/11 | `claude/network-cfd-vs-hand-calcs`, contains 10 | Networks A1 and B1 against the hand calculation | `Network-CFD-vs-Hand-Calcs-PR.md` |
 | https://github.com/SAM-BIM/SAM_OpenFoam/pull/12 | `claude/bend-loss-check`, contains 10 and 11 | Why the bend reads high; proposed standard settings | `Bend-Loss-Check-PR.md` |
 
-Merge order is 10, 11, 12. PR 6 is independent. None may be merged without owner approval.
+On 2026-12-22 the owner approved merging PR 12 (which contains 10 and 11) and then PR 6 into `sow/2026-Q4`, as screening evidence
+only. `PROJECT_PROGRESS.md` records the merges. Start new work from `sow/2026-Q4`.
+
+**CFD is paused (owner, 2026-12-22), including the supply tee.** The tee needs a new meshing method, and no measured tee data was found
+so far that may be published to judge it against. M1 in SAM comes first. Resume only when the owner says so.
 
 ## 2. What we know, and how sure we are
 
@@ -93,7 +97,7 @@ $PY network_cfd.py run elbow-Re50000:1.35:14:3000:1           # finer mesh, star
 - Set the limits before the run, report a miss as a miss, and never change a model to fit a reference.
 - Mesh sensitivity on two meshes is not mesh independence.
 
-## 7. Next work, in order
+## 7. Next work when CFD resumes, in order
 
 **1. Supply tee, network C1.** Nearly every real network has tees, so this decides whether the idea works for complex ductwork.
    - *Reference first.* The tee data in PR 6 are withheld for licence reasons, and C1's coefficients are invented. Find measured
@@ -113,12 +117,12 @@ and find better measurements below Re 30 000. Then a Reynolds-stress or scale-re
 
 **4. Standard settings.** The owner has not decided on the table in `Bend-Loss-Check-PR.md`. Extend it only with fittings that were tested.
 
-M1 (storing a duct network in SAM) is separate, parked at the owner's request, and tracked in
+M1 (storing a duct network in SAM) is separate, now the next work, and tracked in
 https://github.com/SAM-BIM/SAM_OpenFoam/issues/7.
 
-## 8. Suggested start for the next session
+## 8. Suggested start for the next CFD session
 
-New session, Plan mode first, because the tee needs a new meshing method and an agreed reference. Use a strong reasoning model at high effort.
+Only after the owner resumes CFD. New session, Plan mode first, because the tee needs a new meshing method and an agreed reference. Use a strong reasoning model at high effort.
 Prompt to paste:
 
 ```text
@@ -126,12 +130,12 @@ Continue the duct CFD work in SAM-BIM/SAM_OpenFoam. Task: the supply tee, networ
 
 Start in Plan mode. Show me the plan and wait for my approval before writing code or running CFD.
 
-Read first, on branch claude/bend-loss-check:
+Read first, on branch sow/2026-Q4:
 1. AGENTS.md
 2. documentation/Agent-Continuity-Duct-CFD-Q4.md (the handover: findings, setup, what already failed, next work)
 3. documentation/Duct-Network-Hand-Calculations.md, Network C
 4. documentation/K-Convention.md, sections 3 and 4
-Then check the live state of PRs 6, 10, 11 and 12. Do not repeat what section 5 of the handover lists as failed.
+Then check PROJECT_PROGRESS.md and the open PRs. Do not repeat what section 5 of the handover lists as failed.
 
 Order of work:
 1. Reference data. Find measured loss data for a dividing tee that we may quote, close to C1 (area ratio 0.64, 40 % of the
@@ -150,7 +154,7 @@ Rules:
 - Screening only: no result goes into the library or the solver, and nothing is tuned to match.
 - Only SAM-BIM on GitHub. Use --repo SAM-BIM/SAM_OpenFoam on every gh command and check the remote URLs first.
 - Do not commit licensed values (Lindab, ALNOR, Idelchik, ASHRAE).
-- New branch from claude/bend-loss-check, then a draft PR into sow/2026-Q4 that states it depends on PR 12.
+- New branch from sow/2026-Q4, then a draft PR into sow/2026-Q4.
 - Do not merge and do not edit PROJECT_PROGRESS.md.
 - Leave some processor cores free and queue the runs.
 - When done, update the handover file: findings, failures and next work.
