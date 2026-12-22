@@ -1,0 +1,42 @@
+{
+ "case": "expansion",
+ "cells": 20228,
+ "mesh_ok": true,
+ "iterations": 4000,
+ "converged": false,
+ "time_s": 710.0,
+ "Re": 33595,
+ "drift_pct_last50": 0.0156,
+ "mass_imbalance_pct": 2.9e-05,
+ "layer_Q_spread_straight_pct": 0.945,
+ "yplus_min_max_avg": [
+  0.0,
+  3.31,
+  0.61
+ ],
+ "f_cfd": 0.02197,
+ "f_colebrook": 0.02287,
+ "f_err_pct": -3.95,
+ "K_gross_excess_fdown_by_window": {
+  "20-30D": [
+   0.15,
+   0.15,
+   0.02367
+  ],
+  "25-42D": [
+   0.1511,
+   0.1511,
+   0.02357
+  ],
+  "30-42D": [
+   0.1512,
+   0.1512,
+   0.02356
+  ]
+ },
+ "K_excess": 0.1511,
+ "K_excess_from_static_pressure": 0.1478,
+ "dp_local_Pa": 2.359,
+ "borda_carnot_uniform": 0.1296,
+ "borda_carnot_with_profiles": 0.1652
+}

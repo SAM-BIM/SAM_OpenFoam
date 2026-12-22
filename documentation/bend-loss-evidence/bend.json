@@ -1,0 +1,250 @@
+{
+ "B1-bend-alone": {
+  "Re": 16797.4,
+  "ito_formula": 0.3565,
+  "models": {
+   "kOmegaSST": {
+    "1": {
+     "K_excess": 0.4114,
+     "K_gross": 0.4532,
+     "f_cfd_first_duct": 0.026617,
+     "cells": 160080,
+     "converged": true,
+     "iterations": 508,
+     "swing_pct_last1000": null
+    },
+    "1.35": {
+     "K_excess": 0.4384,
+     "K_gross": 0.4808,
+     "f_cfd_first_duct": 0.027038,
+     "cells": 388128,
+     "converged": true,
+     "iterations": 455,
+     "swing_pct_last1000": null
+    }
+   },
+   "LaunderSharmaKE": {
+    "1": {
+     "K_excess": 0.4379,
+     "K_gross": 0.4816,
+     "f_cfd_first_duct": 0.027785,
+     "cells": 160080,
+     "converged": true,
+     "iterations": 404,
+     "swing_pct_last1000": null
+    }
+   },
+   "kEpsilonPhitF": {
+    "1": {
+     "K_excess": 0.4291,
+     "K_gross": 0.4746,
+     "f_cfd_first_duct": 0.028948,
+     "cells": 160080,
+     "converged": true,
+     "iterations": 466,
+     "swing_pct_last1000": null
+    }
+   }
+  }
+ },
+ "PR10-round-elbow": {
+  "Re": 26875.8,
+  "ito_formula": 0.3304,
+  "models": {
+   "kOmegaSST": {
+    "1": {
+     "K_excess": 0.3726,
+     "K_gross": 0.4091,
+     "f_cfd_first_duct": 0.023239,
+     "cells": 131544,
+     "converged": true,
+     "iterations": 426,
+     "swing_pct_last1000": null
+    },
+    "1.35": {
+     "K_excess": 0.3996,
+     "K_gross": 0.4368,
+     "f_cfd_first_duct": 0.023648,
+     "cells": 318240,
+     "converged": true,
+     "iterations": 712,
+     "swing_pct_last1000": null
+    },
+    "1.8225": {
+     "K_excess": 0.4085,
+     "K_gross": 0.4461,
+     "f_cfd_first_duct": 0.023983,
+     "cells": 790020,
+     "converged": true,
+     "iterations": 1398,
+     "swing_pct_last1000": null
+    },
+    "trend": {
+     "order_seen": 3.7,
+     "order_2": {
+      "limit": 0.4193,
+      "gci_fine_pct": 3.3
+     },
+     "order_1": {
+      "limit": 0.4339,
+      "gci_fine_pct": 7.8
+     }
+    }
+   },
+   "LaunderSharmaKE": {
+    "1": {
+     "K_excess": 0.4244,
+     "K_gross": 0.4647,
+     "f_cfd_first_duct": 0.025708,
+     "cells": 131544,
+     "converged": true,
+     "iterations": 410,
+     "swing_pct_last1000": null
+    },
+    "1.35": {
+     "K_excess": 0.4355,
+     "K_gross": 0.474,
+     "f_cfd_first_duct": 0.024502,
+     "cells": 318240,
+     "converged": true,
+     "iterations": 819,
+     "swing_pct_last1000": null
+    }
+   },
+   "kEpsilonPhitF": {
+    "1": {
+     "K_excess": 0.4145,
+     "K_gross": 0.4562,
+     "f_cfd_first_duct": 0.026534,
+     "cells": 131544,
+     "converged": true,
+     "iterations": 695,
+     "swing_pct_last1000": null
+    },
+    "1.35": {
+     "K_excess": 0.4263,
+     "K_gross": 0.4672,
+     "f_cfd_first_duct": 0.026015,
+     "cells": 318240,
+     "converged": true,
+     "iterations": 942,
+     "swing_pct_last1000": null
+    }
+   }
+  }
+ },
+ "elbow-Re50000": {
+  "Re": 50000.0,
+  "ito_formula": 0.2986,
+  "models": {
+   "kOmegaSST": {
+    "1": {
+     "K_excess": 0.335,
+     "K_gross": 0.3662,
+     "f_cfd_first_duct": 0.019893,
+     "cells": 131544,
+     "converged": true,
+     "iterations": 465,
+     "swing_pct_last1000": null
+    },
+    "1.35": {
+     "K_excess": 0.3455,
+     "K_gross": 0.3773,
+     "f_cfd_first_duct": 0.020249,
+     "cells": 318240,
+     "converged": true,
+     "iterations": 460,
+     "swing_pct_last1000": null
+    }
+   }
+  }
+ },
+ "elbow-Re100000": {
+  "Re": 100000.0,
+  "ito_formula": 0.2663,
+  "models": {
+   "kOmegaSST": {
+    "1": {
+     "K_excess": 0.2982,
+     "K_gross": 0.3249,
+     "f_cfd_first_duct": 0.016983,
+     "cells": 131544,
+     "converged": true,
+     "iterations": 462,
+     "swing_pct_last1000": null
+    },
+    "1.35": {
+     "K_excess": 0.3012,
+     "K_gross": 0.3283,
+     "f_cfd_first_duct": 0.017288,
+     "cells": 318240,
+     "converged": true,
+     "iterations": 462,
+     "swing_pct_last1000": null
+    }
+   },
+   "LaunderSharmaKE": {
+    "1": {
+     "K_excess": 0.302,
+     "K_gross": 0.333,
+     "f_cfd_first_duct": 0.019751,
+     "cells": 131544,
+     "converged": true,
+     "iterations": 378,
+     "swing_pct_last1000": null
+    }
+   },
+   "kEpsilonPhitF": {
+    "1": {
+     "K_excess": 0.3304,
+     "K_gross": 0.3618,
+     "f_cfd_first_duct": 0.019993,
+     "cells": 131544,
+     "converged": true,
+     "iterations": 332,
+     "swing_pct_last1000": null
+    }
+   }
+  }
+ },
+ "eindhoven_measured": [
+  {
+   "Re": 33245,
+   "K_excess": 0.3161
+  },
+  {
+   "Re": 42480,
+   "K_excess": 0.3184
+  },
+  {
+   "Re": 55805,
+   "K_excess": 0.324
+  },
+  {
+   "Re": 69789,
+   "K_excess": 0.2793
+  },
+  {
+   "Re": 88127,
+   "K_excess": 0.2721
+  },
+  {
+   "Re": 101319,
+   "K_excess": 0.2911
+  },
+  {
+   "Re": 115963,
+   "K_excess": 0.2832
+  },
+  {
+   "Re": 133113,
+   "K_excess": 0.2673
+  }
+ ],
+ "ito_measured_point": {
+  "Re": 100000.0,
+  "le_over_d": 18.13,
+  "r_over_d": 1.005,
+  "K_excess": 0.2978
+ }
+}

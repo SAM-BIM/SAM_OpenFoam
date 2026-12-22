@@ -1,0 +1,40 @@
+{
+ "case": "round_f",
+ "cells": 318240,
+ "mesh_ok": true,
+ "iterations": 963,
+ "converged": true,
+ "time_s": 546.0,
+ "Re": 26876,
+ "drift_pct_last50": 0.0003,
+ "mass_imbalance_pct": 1.3e-05,
+ "layer_Q_spread_straight_pct": 1.224,
+ "yplus_min_max_avg": [
+  0.06,
+  1.25,
+  0.55
+ ],
+ "f_cfd": 0.02365,
+ "f_colebrook": 0.0241,
+ "f_err_pct": -1.87,
+ "K_gross_excess_fdown_by_window": {
+  "20-30D": [
+   0.4321,
+   0.3949,
+   0.02396
+  ],
+  "25-42D": [
+   0.4366,
+   0.3994,
+   0.0238
+  ],
+  "30-42D": [
+   0.4379,
+   0.4007,
+   0.02376
+  ]
+ },
+ "K_excess": 0.3994,
+ "K_excess_from_static_pressure": 0.4078,
+ "dp_local_Pa": 2.554
+}

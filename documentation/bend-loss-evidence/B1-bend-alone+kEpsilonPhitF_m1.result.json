@@ -1,0 +1,30 @@
+{
+ "case": "B1-bend-alone+kEpsilonPhitF",
+ "mesh_level": 1.0,
+ "cells": 160080,
+ "mesh_ok": true,
+ "iterations": 466,
+ "converged": true,
+ "time_s": 47.0,
+ "Re": 16797.4,
+ "drift_pct_last50": 0.00105,
+ "swing_pct_last1000": null,
+ "mass_imbalance_pct": 0.0,
+ "yplus_min_max_avg": [
+  0.116,
+  1.406,
+  0.611
+ ],
+ "loss_Pa": 9.06807,
+ "plane_total_pressure_Pa": {
+  "U": 9.06807,
+  "V in": 6.91265,
+  "V out": 6.40731,
+  "T": 0.0
+ },
+ "f_cfd_first_duct": 0.028948,
+ "f_colebrook_first_duct": 0.027026,
+ "K_gross": 0.4746,
+ "K_excess": 0.4291,
+ "f_cfd_last_duct": 0.028776
+}

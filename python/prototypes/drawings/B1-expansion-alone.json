@@ -1,0 +1,22 @@
+{
+ "schema": "samfoam.drawn_network.prototype.v0",
+ "id": "B1-expansion-alone",
+ "description": "The sudden expansion of B1 on its own, with a long duct after it.",
+ "direction": "supply",
+ "fluid": {"rho": 1.204, "nu": 1.516e-05},
+ "roughness_m": 0.0,
+ "points": [
+  {"id": "U", "kind": "unit", "xyz": [0, 0, 0]},
+  {"id": "X", "kind": "sudden_expansion", "xyz": [1, 0, 0]},
+  {"id": "T", "kind": "terminal", "xyz": [6.625, 0, 0], "flow_lps": 20.0}
+ ],
+ "ducts": [
+  {"id": "s1", "from": "U", "to": "X", "diameter_m": 0.1},
+  {"id": "s2", "from": "X", "to": "T", "diameter_m": 0.125}
+ ],
+ "coefficients": {
+  "reference": {
+   "X": {"k_excess": 0.1296, "coefficient_source": "Borda-Carnot (1 - 0.64)^2, uniform velocity profiles"}
+  }
+ }
+}
