@@ -1,0 +1,30 @@
+{
+ "case": "B1-bend-alone+LaunderSharmaKE",
+ "mesh_level": 1.0,
+ "cells": 160080,
+ "mesh_ok": true,
+ "iterations": 404,
+ "converged": true,
+ "time_s": 43.0,
+ "Re": 16797.4,
+ "drift_pct_last50": 0.00247,
+ "swing_pct_last1000": null,
+ "mass_imbalance_pct": 2e-06,
+ "yplus_min_max_avg": [
+  0.205,
+  1.369,
+  0.601
+ ],
+ "loss_Pa": 8.83336,
+ "plane_total_pressure_Pa": {
+  "U": 8.83336,
+  "V in": 6.76401,
+  "V out": 6.24019,
+  "T": 0.0
+ },
+ "f_cfd_first_duct": 0.027785,
+ "f_colebrook_first_duct": 0.027026,
+ "K_gross": 0.4816,
+ "K_excess": 0.4379,
+ "f_cfd_last_duct": 0.02781
+}

@@ -1,0 +1,30 @@
+{
+ "case": "PR10-round-elbow+LaunderSharmaKE",
+ "mesh_level": 1.35,
+ "cells": 318240,
+ "mesh_ok": true,
+ "iterations": 819,
+ "converged": true,
+ "time_s": 730.0,
+ "Re": 26875.8,
+ "drift_pct_last50": 0.00028,
+ "swing_pct_last1000": null,
+ "mass_imbalance_pct": 1.3e-05,
+ "yplus_min_max_avg": [
+  0.131,
+  1.219,
+  0.561
+ ],
+ "loss_Pa": 16.12794,
+ "plane_total_pressure_Pa": {
+  "U": 16.12794,
+  "V in": 9.95978,
+  "V out": 9.22451,
+  "T": 0.0
+ },
+ "f_cfd_first_duct": 0.024502,
+ "f_colebrook_first_duct": 0.024101,
+ "K_gross": 0.474,
+ "K_excess": 0.4355,
+ "f_cfd_last_duct": 0.024201
+}

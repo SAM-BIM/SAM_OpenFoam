@@ -1,0 +1,30 @@
+{
+ "case": "PR10-round-elbow+kEpsilonPhitF",
+ "mesh_level": 1.35,
+ "cells": 318240,
+ "mesh_ok": true,
+ "iterations": 942,
+ "converged": true,
+ "time_s": 302.0,
+ "Re": 26875.8,
+ "drift_pct_last50": 0.00034,
+ "swing_pct_last1000": null,
+ "mass_imbalance_pct": 9e-06,
+ "yplus_min_max_avg": [
+  0.061,
+  1.26,
+  0.575
+ ],
+ "loss_Pa": 16.78252,
+ "plane_total_pressure_Pa": {
+  "U": 16.78252,
+  "V in": 10.30514,
+  "V out": 9.59396,
+  "T": 0.0
+ },
+ "f_cfd_first_duct": 0.026015,
+ "f_colebrook_first_duct": 0.024101,
+ "K_gross": 0.4672,
+ "K_excess": 0.4263,
+ "f_cfd_last_duct": 0.025546
+}

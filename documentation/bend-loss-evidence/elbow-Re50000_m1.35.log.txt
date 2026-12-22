@@ -1,0 +1,92 @@
+== checkMesh
+Mesh stats 
+    points:           334848
+    faces:            971013
+    internal faces:   938427
+    cells:            318240
+    faces per cell:   6
+    boundary patches: 4
+    point zones:      0
+    face zones:       0
+    cell zones:       0
+
+Overall number of cells of each type:
+    hexahedra:     318240
+    prisms:        0
+    wedges:        0
+    pyramids:      0
+    tet wedges:    0
+    tetrahedra:    0
+    polyhedra:     0
+
+Checking topology...
+    Boundary definition OK.
+    Cell to face addressing OK.
+    Point usage OK.
+    Upper triangular ordering OK.
+    Face vertices OK.
+    Number of regions: 1 (OK).
+
+Checking patch topology for multiply connected surfaces...
+    Patch               Faces    Points     Surface topology
+    inlet               1248     1308     ok (non-closed singly connected)  
+    outlet              1248     1308     ok (non-closed singly connected)  
+    wall                8160     8448     ok (non-closed singly connected)  
+    sym                 21930    22272    ok (non-closed singly connected)  
+    ".*"                32586    32588    ok (closed singly connected)      
+
+
+Checking faceZone topology for multiply connected surfaces...
+    No faceZones found.
+
+Checking basic cellZone addressing...
+    No cellZones found.
+
+Checking basic pointZone addressing...
+    No pointZones found.
+
+Checking geometry...
+    Overall domain bounding box (0 -0.0625 0) (5.1875 5.75 0.0625)
+    Mesh has 3 geometric (non-empty/wedge) directions (1 1 1)
+    Mesh has 3 solution (non-empty) directions (1 1 1)
+    Boundary openness (1.001283698e-16 4.147117819e-17 1.816770536e-14) OK.
+ ***High aspect ratio cells found, Max aspect ratio: 1191.742269, number of cells 8928
+  <<Writing 8928 cells with high aspect ratio to set highAspectRatioCells
+    Minimum face area = 1.314279863e-07. Maximum face area = 0.000394974064.  Face area magnitudes OK.
+    Min volume = 8.142877511e-10. Max volume = 9.869394464e-07.  Total volume = 0.066292016.  Cell volumes OK.
+    Mesh non-orthogonality Max: 33.10457134 average: 4.226658982
+    Non-orthogonality check OK.
+    Face pyramids OK.
+    Max skewness = 0.7016486558 OK.
+    Coupled point location match (average 0) OK.
+
+Failed 1 mesh checks.
+
+End
+
+== simpleFoam, last lines
+smoothSolver:  Solving for k, Initial residual = 4.201927123e-07, Final residual = 3.006350487e-08, No Iterations 2
+bounding k, min: 0 max: 4.565139297 average: 0.2503857886
+ExecutionTime = 113.48 s  ClockTime = 114 s
+
+Time = 460
+
+smoothSolver:  Solving for Ux, Initial residual = 7.306741428e-08, Final residual = 7.106812559e-09, No Iterations 5
+smoothSolver:  Solving for Uy, Initial residual = 3.407416658e-07, Final residual = 2.2333776e-08, No Iterations 6
+smoothSolver:  Solving for Uz, Initial residual = 9.801658069e-07, Final residual = 7.708240963e-08, No Iterations 6
+GAMGPCG:  Solving for p, Initial residual = 1.205460609e-06, Final residual = 5.777364079e-08, No Iterations 11
+time step continuity errors : sum local = 4.37627731e-07, global = -1.496630579e-08, cumulative = -0.01717261901
+smoothSolver:  Solving for omega, Initial residual = 5.063568196e-09, Final residual = 5.063568196e-09, No Iterations 0
+smoothSolver:  Solving for k, Initial residual = 4.130651192e-07, Final residual = 2.953846599e-08, No Iterations 2
+bounding k, min: 0 max: 4.565140175 average: 0.2503858698
+ExecutionTime = 113.78 s  ClockTime = 114 s
+
+
+SIMPLE solution converged in 460 iterations
+
+yPlus yPlus write:
+    writing field yPlus
+    patch wall y+ : min = 0.07704852758, max = 1.185753443, average = 0.5396238034
+End
+
+Finalising parallel run
