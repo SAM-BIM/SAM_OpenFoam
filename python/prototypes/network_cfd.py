@@ -5,6 +5,7 @@
   network_cfd.py run <case>:<mesh level>:<cores>[:<iterations>[:<start level>]] ...   drawing -> mesh -> solve -> result.json
   network_cfd.py mesh <case>:<mesh level>:<cores> ...   stop after checkMesh
   network_cfd.py check <case>:<mesh level> ...          read the results again
+  network_cfd.py bend                                   loss of the R/D = 1 bend against measurements: bend.json and .png
   network_cfd.py compare <mesh level> ...               hand calculation against CFD for A1 and B1: comparison.json and .png
 
 All cases given run together. <start level>: begin from the finished result on that mesh, which saves iterations.
@@ -16,6 +17,7 @@ Not supported, and refused: tees, reducers, bends that do not all lie in one pla
 """
 import json, math, re, shutil, sys
 from concurrent.futures import ThreadPoolExecutor
+from threading import Lock
 import numpy as np
 import fitting_cfd as fc
 import drawn_network as dn
@@ -29,7 +31,19 @@ DEFAULT = dict(up=40.0, down=10.0, yplus=0.6)   # added duct before and after [d
 CASES = {
     "A1": {}, "B1": {}, "B1-bend-alone": {}, "B1-expansion-alone": {},
     "PR10-round-elbow": dict(up=0.0, down=0.0, yplus=0.75),    # the duct lengths and wall cell of round_c in PR 10
+    "elbow-Re50000": dict(up=0.0, down=0.0, yplus=0.75), "elbow-Re100000": dict(up=0.0, down=0.0, yplus=0.75),
 }
+# Turbulence models other than k-omega SST, all resolved to the wall: extra fields as (class, dimensions, start value, wall)
+LOW_RE_EPS = "type epsilonWallFunction; lowReCorrection true; value uniform {eps};"
+MODELS = {
+    "LaunderSharmaKE": dict(epsilon=("volScalarField", "[0 2 -3 0 0 0 0]", "{eps}", "type fixedValue; value uniform 1e-12;")),
+    "kEpsilonPhitF": dict(epsilon=("volScalarField", "[0 2 -3 0 0 0 0]", "{eps}", LOW_RE_EPS),
+                          phit=("volScalarField", "[0 0 0 0 0 0 0]", "0.66", "type fixedValue; value uniform 1e-10;"),
+                          f=("volScalarField", "[0 0 -1 0 0 0 0]", "1", "type fixedValue; value uniform 0;")),
+}
+for _c in ("PR10-round-elbow", "B1-bend-alone", "elbow-Re100000"):
+    for _m in MODELS:
+        CASES[f"{_c}+{_m}"] = dict(CASES[_c], drawing=_c, model=_m)
 
 
 class NotSupported(ValueError):
@@ -204,11 +218,37 @@ def frame(c, s):
 def folder(name, m): return ROOT / f"{name}_m{m:g}"
 
 
+def use_model(d, model, k, omega):
+    """Change a written k-omega SST case to another turbulence model."""
+    v = dict(eps=f"{0.09 * k * omega:.9g}", k23=f"{2 * k / 3:.9g}")
+    for n, (cls, dims, start, wall) in MODELS[model].items():
+        s = start.format(**v)
+        b = {"inlet": "type zeroGradient;" if n == "f" else f"type fixedValue; value uniform {s};",
+             "outlet": "type zeroGradient;", "wall": wall.format(**v), "sym": "type symmetry;"}
+        (d / "0" / n).write_text(foam.field(cls, n, dims, s, b), encoding="utf-8", newline="\n")
+    (d / "0/omega").unlink()
+    k_file = d / "0/k"                        # some of these models divide by k at the wall
+    k_file.write_text(k_file.read_text(encoding="utf-8").replace("value uniform 0;", "value uniform 1e-12;"), encoding="utf-8", newline="\n")
+
+    def change(rel, pairs):
+        p = d / rel; t = p.read_text(encoding="utf-8")
+        for a, b in pairs:
+            assert t.count(a) >= 1, (rel, a); t = t.replace(a, b)
+        p.write_text(t, encoding="utf-8", newline="\n")
+    up = "bounded Gauss upwind;"
+    change("constant/turbulenceProperties", [("kOmegaSST", model)])
+    change("system/fvSchemes", [("div(phi,omega)  " + up, f"div(phi,epsilon) {up} div(phi,phit) {up} div(phi,R) {up} div(R) Gauss linear;"
+                                 " div((nu*dev2(T(grad(U))))) Gauss linear;")])
+    change("system/fvSolution", [("(U|k|omega)", "(U|k|epsilon|phit|f|R)"), ("(k|omega)", "(k|epsilon|phit|f|R)")])
+
+
 def prepare(name, m, cores, end):
     c = setup(name, m); d = folder(name, m)
     if d.exists(): shutil.rmtree(d)                       # generated output of an earlier run of this case
     md, patches, blocks = mesh_dict(c)
     fc.write_files(d, md, patches, blocks, c["U"], c["D"], frame(c, 0.0)[1][0], end, cores)
+    if CASES[name].get("model"):
+        use_model(d, CASES[name]["model"], *fc.inlet_turbulence(c["U"], c["D"]))
     foam.run_script(d, "blockMesh > log.blockMesh 2>&1")
 
     def fn(x, y, idx):
@@ -220,10 +260,37 @@ def prepare(name, m, cores, end):
           re.findall(r"Mesh OK\.|Failed \d+ mesh checks", log), flush=True)
 
 
+def last_time(d):
+    return max((p for p in d.iterdir() if re.fullmatch(r"\d+", p.name) and p.name != "0"), key=lambda p: int(p.name))
+
+
+EXPORT = Lock()      # several model cases may start from the same run at the same time
+
+
+def start_from_sst(name, m):
+    """Start a model case from the finished k-omega SST run on the same mesh: cell values only, wall values stay."""
+    base = folder(name.split("+")[0], m); d = folder(name, m)
+    # The colon in the field names written by OpenFOAM is not a legal file name on Windows: rename inside the container
+    with EXPORT:
+        if not (last_time(base) / "sst_epsilon").exists():
+            foam.run_script(base, "simpleFoam -postProcess -func 'turbulenceFields(R,epsilon)' -latestTime > log.turbulenceFields 2>&1"
+                            " && for f in [1-9]*/turbulenceProperties:*; do mv $f ${f%turbulenceProperties:*}sst_${f##*:}; done")
+    cells = r"internalField\s+(uniform\s+[^;]+|nonuniform.*?\n\))\s*;"
+    for n in ("U", "p", "k", "nut", "epsilon", "R"):
+        src = last_time(base) / (n if n not in ("epsilon", "R") else f"sst_{n}")
+        f = d / "0" / n
+        if f.exists():
+            new = re.search(cells, src.read_text(encoding="utf-8"), re.S)[0]
+            f.write_text(re.sub(cells, lambda _: new, f.read_text(encoding="utf-8"), count=1, flags=re.S), encoding="utf-8", newline="\n")
+
+
 def solve(name, m, cores, start=None):
-    """Solve; `start` is the mesh level of a finished run whose result is used as the starting field."""
+    """Solve; `start` is the mesh level of a finished k-omega SST run whose result is used as the starting field.
+    For another turbulence model give the same mesh level: it then starts from the k-omega SST run on that mesh."""
     d, first = folder(name, m), ""
-    if start is not None:
+    if "+" in name and start == m:
+        start_from_sst(name, m)
+    elif start is not None:
         first = (f"cd {d.name} && mapFields ../{folder(name, start).name} -consistent -sourceTime latestTime"
                  " > log.mapFields 2>&1 && rm -f 0/C 0/Cx 0/Cy 0/Cz 0/V 0/yPlus && ")
         d = ROOT
@@ -233,7 +300,7 @@ def solve(name, m, cores, start=None):
 def layers(name, m):
     """Flux-weighted total pressure [Pa] and friction data per mesh layer."""
     c = setup(name, m); d = folder(name, m)
-    last = max((p for p in d.iterdir() if re.fullmatch(r"\d+", p.name) and p.name != "0"), key=lambda p: int(p.name))
+    last = last_time(d)
     V, U, p = fc.internal(last / "V", 1), fc.internal(last / "U", 3), fc.internal(last / "p", 1)
     lay = np.concatenate([k0 + np.repeat(np.arange(n), a) for a, n, k0 in json.loads((d / "blocks.json").read_text())])
     mid = 0.5 * (c["s"][1:] + c["s"][:-1]); n = len(mid); S = lambda q: np.bincount(lay, q, n)
@@ -357,12 +424,91 @@ def plot(m):
     fig.savefig(ROOT / "comparison.png", dpi=130)
 
 
+# Measured loss of a smooth or galvanised round 90 degree bend. K here is without the friction of the bend's own length.
+# Ito's own point at R/r = 2.01, Re 1e5: equivalent length read from the vector marks of Crawford et al. 2007, Fig. 11b.
+ITO_POINT = dict(Re=1e5, le_over_d=18.13, r_over_d=1.005)
+# van Druenen et al. 2022 (CLIMA, CC-BY 4.0), measured, galvanised, D 200 mm, R/D = 1: Re, loss coefficient after taking off
+# the straight duct, friction factor used for that. Dataset tue2022.elbow90.r1d.d200 in draft PR 6; about 20 % uncertain.
+EINDHOVEN = [(33245, 0.3541, 0.02416), (42480, 0.3546, 0.02307), (55805, 0.3585, 0.02199), (69789, 0.3126, 0.02121),
+             (88127, 0.3043, 0.02048), (101319, 0.3226, 0.02008), (115963, 0.3142, 0.01973), (133113, 0.2978, 0.0194)]
+
+
+def ito_formula(re, R_over_r=2.0):
+    """Ito 1960 as quoted by Crawford et al. 2007, eqs. 7 and 8; fitted for Re above 2e4 and R/r of 2.01 to 14.6."""
+    gross = 0.00241 * (0.95 + 17.2 * R_over_r**-1.96) * 90 * re**-0.17 * R_over_r**0.84
+    return gross - colebrook(re) * math.pi / 2 * R_over_r / 2
+
+
+def bend():
+    """Mesh trend, turbulence models and measurements for the R/D = 1 round bend."""
+    read = lambda n, m: json.loads((folder(n, m) / "result.json").read_text()) if (folder(n, m) / "result.json").exists() else None
+    out = {}
+    for name in ("B1-bend-alone", "PR10-round-elbow", "elbow-Re50000", "elbow-Re100000"):
+        rows = {}
+        for model in ("kOmegaSST", *MODELS):
+            n = name if model == "kOmegaSST" else f"{name}+{model}"
+            got = {m: read(n, m) for m in (1.0, 1.35, 1.8225)}
+            rows[model] = {f"{m:g}": {k: v[k] for k in ("K_excess", "K_gross", "f_cfd_first_duct", "cells", "converged", "iterations", "swing_pct_last1000")}
+                           for m, v in got.items() if v}
+            K = [v["K_excess"] for v in got.values() if v]
+            if len(K) == 3:
+                d1, d2 = K[1] - K[0], K[2] - K[1]
+                if d1 * d2 > 0 and abs(d2) < abs(d1):      # steady approach: order, limit and grid convergence index
+                    seen = math.log(d1 / d2) / math.log(1.35); row = dict(order_seen=round(seen, 2))
+                    # The schemes are second order for velocity and first order for turbulence: use no higher order than those
+                    for p in (min(seen, 2.0), min(seen, 1.0)):
+                        g = 1.35**p - 1
+                        row[f"order_{p:.3g}"] = dict(limit=round(K[2] + d2 / g, 4), gci_fine_pct=round(125 * abs(d2 / K[2]) / g, 1))
+                    rows[model]["trend"] = row
+                else:
+                    rows[model]["trend"] = "no steady approach over the three meshes"
+        re_ = setup(name, 1.0)["Re"]
+        out[name] = dict(Re=round(re_, 1), ito_formula=round(ito_formula(re_), 4), models={k: v for k, v in rows.items() if v})
+    f = colebrook(ITO_POINT["Re"])
+    out["eindhoven_measured"] = [dict(Re=a, K_excess=round(b - c * math.pi / 2, 4)) for a, b, c in EINDHOVEN]
+    out["ito_measured_point"] = dict(ITO_POINT, K_excess=round(f * (ITO_POINT["le_over_d"] - math.pi / 2 * ITO_POINT["r_over_d"]), 4))
+    (ROOT / "bend.json").write_text(json.dumps(out, indent=1) + "\n", encoding="utf-8", newline="\n")
+    print(json.dumps(out, indent=1)); plot_bend(out)
+
+
+def plot_bend(out):
+    """Bend loss against Reynolds number: measurements in blue, CFD in orange."""
+    import matplotlib; matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+    plt.rcParams.update({"font.family": "sans-serif", "font.size": 10, "text.color": "#191919", "axes.labelcolor": "#666666",
+                         "xtick.color": "#666666", "ytick.color": "#666666"})
+    fig, ax = plt.subplots(figsize=(9.2, 5.2), layout="constrained"); blue, orange = "#257de0", "#f47230"
+    re_ = np.geomspace(1.5e4, 1.5e5, 60); inside = re_ >= 2e4; ito = np.array([ito_formula(v) for v in re_])
+    ax.plot(re_[inside], ito[inside], color=blue, lw=2, label="Ito's formula")
+    ax.plot(re_[~inside], ito[~inside], color=blue, lw=2, ls=(0, (2, 2)), label="Ito's formula below its stated range")
+    e = out["eindhoven_measured"]; K = np.array([v["K_excess"] for v in e]); z = np.array([b for _, b, _ in EINDHOVEN])
+    ax.errorbar([v["Re"] for v in e], K, yerr=0.2 * z, fmt="o", ms=7, color=blue, mfc="white", mew=1.6, elinewidth=1, capsize=0,
+                label="Measured, Eindhoven 2022 (about 20 % uncertain)")
+    q = out["ito_measured_point"]; ax.plot(q["Re"], q["K_excess"], "D", ms=15, color=blue, mfc="none", mew=1.6, label="Ito's own measured point", zorder=3)
+    runs = [v for v in out.values() if isinstance(v, dict) and "models" in v]
+    for m, fill, size in (("1", "white", 8), ("1.35", "#fbc6ac", 8), ("1.8225", orange, 8)):
+        pts = [(v["Re"], v["models"]["kOmegaSST"][m]["K_excess"]) for v in runs if m in v["models"].get("kOmegaSST", {})]
+        if pts: ax.plot(*zip(*pts), "o", ms=size, color=orange, mfc=fill, mew=1.6, label=f"CFD k-omega SST, mesh {float(m):.3g}", zorder=4)
+    for model, mark in (("LaunderSharmaKE", "^"), ("kEpsilonPhitF", "s")):
+        pts = [(v["Re"], [w for k, w in v["models"][model].items() if k != "trend"][-1]["K_excess"]) for v in runs if model in v["models"]]
+        if pts: ax.plot(*zip(*pts), mark, ms=8, color="#666666", mfc="white", mew=1.6, label=f"CFD {model}, finest mesh run", zorder=3)
+    ax.set(xscale="log", xlabel="Reynolds number", ylabel="Bend loss coefficient K (own length's friction removed)", ylim=(0.15, 0.5), xlim=(1.4e4, 1.6e5))
+    ticks = [15000, 20000, 30000, 50000, 100000, 150000]
+    ax.set_xticks(ticks, [f"{v:,}".replace(",", " ") for v in ticks]); ax.minorticks_off(); ax.grid(color="#e7e7e7", lw=0.7); ax.set_axisbelow(True)
+    ax.spines[["top", "right"]].set_visible(False); ax.spines[["left", "bottom"]].set_color("#c2c2c2"); ax.tick_params(length=0)
+    ax.set_title("Round 90 degree bend, R/D = 1: measurement and CFD", loc="left", fontsize=11)
+    ax.legend(frameon=False, fontsize=8.5, loc="lower left", ncols=2, markerscale=0.8)
+    fig.savefig(ROOT / "bend.png", dpi=130)
+
+
 def parse(a):
     n, m, *k = a.split(":")
     return n, float(m), int(k[0]) if k else 4, int(k[1]) if len(k) > 1 else 4000, float(k[2]) if len(k) > 2 else None
 
 
 def main(cmd, args):
+    if cmd == "bend":
+        bend(); return 0
     if cmd == "compare":
         compare([float(a) for a in args]); return 0
     jobs = [parse(a) for a in args]
@@ -379,6 +525,6 @@ def main(cmd, args):
 
 
 if __name__ == "__main__":
-    if len(sys.argv) < 3 or sys.argv[1] not in ("run", "mesh", "check", "compare"):
+    if sys.argv[1:] != ["bend"] and (len(sys.argv) < 3 or sys.argv[1] not in ("run", "mesh", "check", "compare")):
         sys.exit(__doc__)
     sys.exit(main(sys.argv[1], sys.argv[2:]))

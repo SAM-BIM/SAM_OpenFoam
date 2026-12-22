@@ -1,0 +1,22 @@
+{
+ "schema": "samfoam.drawn_network.prototype.v0",
+ "id": "elbow-Re100000",
+ "description": "The round elbow of draft PR 10 at Re 100 000, where measured data for R/D = 1 exist.",
+ "direction": "supply",
+ "fluid": {"rho": 1.204, "nu": 1.516e-05},
+ "roughness_m": 0.0,
+ "points": [
+  {"id": "U", "kind": "unit", "xyz": [0, 0, 0]},
+  {"id": "V", "kind": "bend", "xyz": [5.125, 0, 0], "r_over_d": 1.0},
+  {"id": "T", "kind": "terminal", "xyz": [5.125, 5.75, 0], "flow_lps": 148.832952}
+ ],
+ "ducts": [
+  {"id": "s1", "from": "U", "to": "V", "diameter_m": 0.125},
+  {"id": "s2", "from": "V", "to": "T", "diameter_m": 0.125}
+ ],
+ "coefficients": {
+  "reference": {
+   "V": {"k_excess": 0.2654, "coefficient_source": "Ito 1960 as quoted by Crawford 2007, dataset ito1960.bend90.correlation.rr2p01 in draft PR 6, Re 100000; screening only"}
+  }
+ }
+}
