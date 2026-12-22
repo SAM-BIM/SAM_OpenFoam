@@ -181,11 +181,49 @@ design and balancing course (building services learning tool).
   (`C:\Users\michal\Documents\Standards\CIBSE Guides`), so another laptop needs its own copy.
 - Branch `claude/phase0-plan-amendment-cibse` deleted on GitHub (lease-guarded, head `6b1ad782`, fully merged, no open PR on it) and locally.
 
+## 2026-12-22 closeout: PRs #10, #11, #12, duct CFD screening prototypes (merged)
+
+- PRs: https://github.com/SAM-BIM/SAM_OpenFoam/pull/12, base `sow/2026-Q4`, merge commit `be80c204` (owner-approved, merge
+  commit pinned to head `3613c251`). Its branch contained all commits of
+  https://github.com/SAM-BIM/SAM_OpenFoam/pull/10 (head `cc458b75`) and
+  https://github.com/SAM-BIM/SAM_OpenFoam/pull/11 (head `8b5ca713`), so the same merge brought both in. Tracking issue: #7.
+- Status: merged as **screening evidence only**. No CFD coefficient may enter the library or the solver. The owner paused
+  further CFD work, including the supply tee, on 2026-12-22.
+- Work: `python/prototypes/` (single-fitting and drawn-network CFD, drawings), `python/tests/test_drawn_network.py`, and
+  evidence in `documentation/{fitting-feasibility,network-cfd,bend-loss}-evidence/`. No change to `samfoam`, the library, the
+  schemas or the workflows. Records: `Fitting-CFD-Feasibility-PR.md`, `Network-CFD-vs-Hand-Calcs-PR.md`,
+  `Bend-Loss-Check-PR.md`. Handover: `Agent-Continuity-Duct-CFD-Q4.md` (all in `documentation/`).
+- Findings: CFD network loss is 1.1 % below (A1) and 6.7 % above (B1) the hand calculation with reference coefficients. The
+  round R/D = 1 bend is 13 % above Ito's formula at Re 100 000 and 24 % at Re 26 876; the mesh is not the cause, and the
+  low-flow part is unexplained.
+- Validation: validated contents `c43b9dda` (#10), `215cfd0f` (#11), `a817afd0` (#12); the commits after `a817afd0` change documents
+  only. CFD was run locally in Docker and not rerun for the merge. The four open PRs merged together: 281 Python tests passed
+  locally on 2026-12-22. GitHub Build (Windows), Python tests and SPDX PASS at `3613c251`. No code review of the prototypes was done.
+- Open: cause of the low-flow bend difference; Ito (1960) not read; standard CFD settings not decided by the owner; no
+  third mesh for the networks; no tee meshing method and no publishable measured tee data found.
+- Next step: none for CFD until the owner resumes it; then section 7 of the handover.
+
+## 2026-12-22 closeout: PR #6, elbow reference review and reference-dataset format (merged)
+
+- PR: https://github.com/SAM-BIM/SAM_OpenFoam/pull/6, base `sow/2026-Q4`, merge commit `5ed3765d` (owner-approved, merge commit
+  pinned to head `6bc4fd51`). Record: `documentation/WP3-Elbow-Reference-Review.md`, section 9.
+- Status: merged as **provisional** evidence. No reference is selected or frozen; the acceptance criteria are unchanged.
+- Work: literature review for the R/D = 1 elbow; `python/samfoam/reference_data.py` with
+  `schema/reference-dataset.v1.schema.json` and tests; `library/reference-data/` with 14 datasets.
+- Decisions: reference datasets are separate from library records and the solver never reads them. Values are committed only
+  for the Ito correlation evaluated by SAM and the CC-BY-4.0 Eindhoven measurements; the other 12 datasets carry metadata only.
+- Validation: tested content `6bc4fd51` (223 tests locally); combined with #12, 281 passed locally on 2026-12-22. Licence scan of
+  the 14 files: the 12 withheld datasets have empty data series. GitHub Build (Windows), Python tests and SPDX PASS at `6bc4fd51`
+  (run on 2026-12-20, before #12 merged). No CFD.
+- Open: the owner reads Ito and Idelchik and selects the reference; Lindab permission and ALNOR terms; the withheld values are
+  machine-local (`library/reference-data/local/`, git-ignored) and not in Git.
+- Next step: owner fills the record template in `documentation/Reference-Selection-Criteria.md` section 4.
+
 ## Validation status
 
 | Check | Result |
 | --- | --- |
-| Python unit tests (254) | PASS (local and GitHub, 2026-12-20, after PR #8) |
+| Python unit tests (281) | PASS (local, 2026-12-22, PRs #6 and #12 combined) |
 | blockMesh / checkMesh | PASS (local Docker, v2606; Mesh OK) |
 | simpleFoam convergence | PASS (converged at iteration 333, residualControl) |
 | f_CFD vs Colebrook | PASS at one coarse mesh (-3.4 %); mesh independence NOT RUN |
@@ -210,10 +248,11 @@ design and balancing course (building services learning tool).
 
 ## Next action
 
-Owner decides when to release the WP1 production three-mesh study (run locally per
-`documentation/WP1-Mesh-Study-Local-Run.md`). Do not start production CFD before that. Then interpret results and GCI
-(Opus, High), followed by WP2 extraction methodology.
+M1, the persistence prototype in SAM (issue #7): cluster validity, unloaded-assembly behaviour, SAM_UI / Grasshopper / SAM_Tas
+round-trip, Part F unchanged; it decides E1 and E2. Then the data model (M2) and the solver (M4). In parallel, the owner clears
+fitting coefficients that may be used, because real designs stay incomplete without approved records. Suggested for M1: Opus,
+High, new session, Plan mode then Build.
 
-Duct network stream (issue #7): M0 and the plan amendment (PR #9) are merged. Next is M1, the persistence prototype
-in SAM (cluster validity, unloaded-assembly behaviour, SAM_UI / Grasshopper / SAM_Tas round-trip, Part F unchanged),
-deciding E1 and E2. Suggested: Opus, High, new session, Plan mode then Build.
+CFD is paused (owner, 2026-12-22). The WP1 production three-mesh study stays on hold until the owner releases it (run locally
+per `documentation/WP1-Mesh-Study-Local-Run.md`). Resume other CFD work from `documentation/Agent-Continuity-Duct-CFD-Q4.md`.
+Keep one open PR per line of work.
