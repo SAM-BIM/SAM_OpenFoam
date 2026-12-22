@@ -1,0 +1,185 @@
+{
+ "_type": "SAM.Analytical.OpenFoam.ReferenceDataset",
+ "schema_version": "1.0.0",
+ "id": "ls.tcpu.tee-dividing.branch",
+ "label": "LS",
+ "title": "Lindab Sweden TCPU tee, supply (dividing) flow, branch 1→3",
+ "source": {
+  "accessed": "2026-12-20",
+  "kind": "manufacturer",
+  "citation": "Lindab, TCPU T-rör datasheet (Swedish edition), Tilluft charts",
+  "url": "https://www.lindab.com/ (document search: TCPU)",
+  "doi": null,
+  "country": "SE",
+  "document_id": "DUCT-MC 17.11.002",
+  "edition_date": "2026-03-17",
+  "pages": "p.3, Tilluft Avstick 1→3"
+ },
+ "lineage": {
+  "derived_from": [],
+  "independent": null,
+  "note": "ALNOR (AP) tee chart appears to be a redraw of this chart family."
+ },
+ "licensing": {
+  "redistribution": "restricted",
+  "licence": "Lindab legal notice (lindab.com/special/legal-notice): no reproduction, distribution or storage without prior written permission; personal-use extracts only",
+  "attribution": null,
+  "note": "Owner has asked Lindab for permission (2026-12-20). Values only in the local store until permission is granted."
+ },
+ "fitting": {
+  "type": "tee_dividing",
+  "shape": "round",
+  "path": "branch",
+  "parameters": {
+   "angle_deg": 90.0
+  },
+  "description": "Pressed tee; chart valid across sizes (velocity-based); straight chart noted as 'also for reduction in Ød2'."
+ },
+ "convention": {
+  "coefficient": "not_stated",
+  "pressure": "total",
+  "reference_velocity": "combined_flow",
+  "reference_section": "inlet d1 (K_c); zeta_path uses the path velocity",
+  "measurement_planes": "not stated"
+ },
+ "fluid": {
+  "name": "air (as assumed by extractor)",
+  "rho_kg_m3": 1.2,
+  "nu_m2_s": 1.516e-05
+ },
+ "extraction": {
+  "by": "Claude Code session (scratchpad scripts), checked by eye against the source figure",
+  "date": "2026-12-20",
+  "status": "extracted",
+  "method": "vector_digitized",
+  "detail": "Curves labelled by path velocity; Δp_t vs v1; log Δp axis calibrated on gridlines.",
+  "uncertainty": "calibration < 0.5 %; curve identity assigned by label order; topmost unlabelled curve excluded"
+ },
+ "variables": [
+  {
+   "name": "v1_m_s",
+   "unit": "m/s",
+   "description": "inlet (combined) velocity"
+  },
+  {
+   "name": "vel_ratio",
+   "unit": "-",
+   "description": "path velocity / v1",
+   "derived": true
+  },
+  {
+   "name": "dp_Pa",
+   "unit": "Pa",
+   "description": "total pressure drop read from chart"
+  },
+  {
+   "name": "K_c",
+   "unit": "-",
+   "description": "Δp_t/(ρv1²/2)",
+   "derived": true
+  },
+  {
+   "name": "zeta_path",
+   "unit": "-",
+   "description": "Δp_t/(ρv_path²/2)",
+   "derived": true
+  }
+ ],
+ "series": [
+  {
+   "name": "v3 = 2 m/s",
+   "constants": {
+    "v3_m_s": 2.0
+   },
+   "data": []
+  },
+  {
+   "name": "v3 = 3 m/s",
+   "constants": {
+    "v3_m_s": 3.0
+   },
+   "data": []
+  },
+  {
+   "name": "v3 = 4 m/s",
+   "constants": {
+    "v3_m_s": 4.0
+   },
+   "data": []
+  },
+  {
+   "name": "v3 = 5 m/s",
+   "constants": {
+    "v3_m_s": 5.0
+   },
+   "data": []
+  },
+  {
+   "name": "v3 = 6 m/s",
+   "constants": {
+    "v3_m_s": 6.0
+   },
+   "data": []
+  },
+  {
+   "name": "v3 = 7 m/s",
+   "constants": {
+    "v3_m_s": 7.0
+   },
+   "data": []
+  },
+  {
+   "name": "v3 = 8 m/s",
+   "constants": {
+    "v3_m_s": 8.0
+   },
+   "data": []
+  },
+  {
+   "name": "v3 = 9 m/s",
+   "constants": {
+    "v3_m_s": 9.0
+   },
+   "data": []
+  },
+  {
+   "name": "v3 = 10 m/s",
+   "constants": {
+    "v3_m_s": 10.0
+   },
+   "data": []
+  },
+  {
+   "name": "v3 = 11 m/s",
+   "constants": {
+    "v3_m_s": 11.0
+   },
+   "data": []
+  },
+  {
+   "name": "v3 = 12 m/s",
+   "constants": {
+    "v3_m_s": 12.0
+   },
+   "data": []
+  },
+  {
+   "name": "v3 = 13 m/s",
+   "constants": {
+    "v3_m_s": 13.0
+   },
+   "data": []
+  },
+  {
+   "name": "v3 = 14 m/s",
+   "constants": {
+    "v3_m_s": 14.0
+   },
+   "data": []
+  }
+ ],
+ "data_withheld": true,
+ "notes": [
+  "Branch curves do not reach v3/v1 < 1: the two-room tee (v3/v1 = 0.59) is outside."
+ ]
+}

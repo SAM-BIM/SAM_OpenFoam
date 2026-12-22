@@ -1,0 +1,74 @@
+{
+ "_type": "SAM.Analytical.OpenFoam.ReferenceDataset",
+ "schema_version": "1.0.0",
+ "id": "zmrhal2009.cfd.bend90.r1d",
+ "label": "ZMR",
+ "title": "Zmrhal & Schwarzer (2009) CFD local loss, 90° bend R/D = 1 (and Idelchik as plotted)",
+ "source": {
+  "accessed": "2026-12-20",
+  "kind": "cfd",
+  "citation": "Zmrhal V., Schwarzer J. (2009) Numerical simulation of local loss coefficients of ventilation duct fittings, Building Simulation 2009 (IBPSA), pp. 1761-1766",
+  "url": "https://www.aivc.org/sites/default/files/BS09_1761_1766.pdf",
+  "doi": null,
+  "country": "CZ",
+  "document_id": null,
+  "edition_date": "2009",
+  "pages": "Fig. 6"
+ },
+ "lineage": {
+  "derived_from": [],
+  "independent": true,
+  "note": "CFD, not reference data."
+ },
+ "licensing": {
+  "redistribution": "unknown",
+  "licence": "IBPSA proceedings, open access, licence not stated",
+  "attribution": null,
+  "note": "Values only in the local store until terms are known."
+ },
+ "fitting": {
+  "type": "bend",
+  "shape": "round",
+  "path": "single",
+  "parameters": {
+   "angle_deg": 90.0,
+   "r_over_d": 1.0
+  }
+ },
+ "convention": {
+  "coefficient": "local",
+  "pressure": "total",
+  "reference_velocity": "section_bulk",
+  "measurement_planes": "friction subtracted (their eq. 5)"
+ },
+ "fluid": {
+  "name": "not stated"
+ },
+ "extraction": {
+  "by": "Claude Code session (scratchpad scripts), checked by eye against the source figure",
+  "date": "2026-12-20",
+  "status": "extracted",
+  "method": "vector_digitized",
+  "uncertainty": "about ±0.005"
+ },
+ "variables": [
+  {
+   "name": "zeta_cfd",
+   "unit": "-",
+   "description": "their CFD"
+  },
+  {
+   "name": "zeta_idelchik_plotted",
+   "unit": "-",
+   "description": "Idelchik value as they plot it"
+  }
+ ],
+ "series": [
+  {
+   "name": "values",
+   "data": []
+  }
+ ],
+ "data_withheld": true,
+ "notes": []
+}

@@ -1,0 +1,67 @@
+{
+ "_type": "SAM.Analytical.OpenFoam.ReferenceDataset",
+ "schema_version": "1.0.0",
+ "id": "aerotechnik.bogen-b1.bend90.r1d",
+ "label": "AERO",
+ "title": "Aerotechnik design guide, Bogen B1, 90°, R = 1D",
+ "source": {
+  "accessed": "2026-12-20",
+  "kind": "manufacturer",
+  "citation": "Aerotechnik, Leitfaden zur Auslegung von lufttechnischen Anlagen, Diagramm Bogen B1 / table",
+  "url": "https://www.aerotechnik.de/fileadmin/downloads/de/produkte/verschiedenes/Auslegung_von_lufttechnischen_Anlagen.pdf",
+  "doi": null,
+  "country": "DE",
+  "document_id": null,
+  "edition_date": null,
+  "pages": "p.47"
+ },
+ "lineage": {
+  "derived_from": [],
+  "independent": null
+ },
+ "licensing": {
+  "redistribution": "unknown",
+  "licence": "Manufacturer document; terms not checked",
+  "attribution": null,
+  "note": "Values only in the local store until terms are known."
+ },
+ "fitting": {
+  "type": "bend",
+  "shape": "round",
+  "path": "single",
+  "parameters": {
+   "angle_deg": 90.0,
+   "r_over_d": 1.0
+  }
+ },
+ "convention": {
+  "coefficient": "not_stated",
+  "pressure": "not_stated",
+  "reference_velocity": "section_bulk"
+ },
+ "fluid": {
+  "name": "not stated"
+ },
+ "extraction": {
+  "by": "Claude Code session (scratchpad scripts), checked by eye against the source figure",
+  "date": "2026-12-20",
+  "status": "extracted",
+  "method": "text",
+  "uncertainty": "design value, Re-independent"
+ },
+ "variables": [
+  {
+   "name": "zeta",
+   "unit": "-",
+   "description": "loss coefficient as given"
+  }
+ ],
+ "series": [
+  {
+   "name": "values",
+   "data": []
+  }
+ ],
+ "data_withheld": true,
+ "notes": []
+}
