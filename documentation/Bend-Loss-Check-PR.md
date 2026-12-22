@@ -114,5 +114,7 @@ python network_cfd.py bend
 
 ## Next step
 
+Start from the handover guide, `documentation/Agent-Continuity-Duct-CFD-Q4.md`.
+
 Owner decides whether this is enough to go on. Recommended order: the C1 supply tee, compared with measured tee data; reading Ito's
 original paper if the owner can get it; and a Reynolds-stress or scale-resolving run only if low-flow bends matter for the product.

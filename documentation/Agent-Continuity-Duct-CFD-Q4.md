@@ -119,11 +119,42 @@ https://github.com/SAM-BIM/SAM_OpenFoam/issues/7.
 ## 8. Suggested start for the next session
 
 New session, Plan mode first, because the tee needs a new meshing method and an agreed reference. Use a strong reasoning model at high effort.
-Suggested prompt:
+Prompt to paste:
 
-> Read AGENTS.md and documentation/Agent-Continuity-Duct-CFD-Q4.md on branch claude/bend-loss-check. Check the state of PRs 6, 10, 11 and
-> 12. Plan the C1 supply tee as described in section 7: reference data first, then a meshing method proven on the elbow, then
-> the tee. Show me the plan and the limits before running anything.
+```text
+Continue the duct CFD work in SAM-BIM/SAM_OpenFoam. Task: the supply tee, network C1.
+
+Start in Plan mode. Show me the plan and wait for my approval before writing code or running CFD.
+
+Read first, on branch claude/bend-loss-check:
+1. AGENTS.md
+2. documentation/Agent-Continuity-Duct-CFD-Q4.md (the handover: findings, setup, what already failed, next work)
+3. documentation/Duct-Network-Hand-Calculations.md, Network C
+4. documentation/K-Convention.md, sections 3 and 4
+Then check the live state of PRs 6, 10, 11 and 12. Do not repeat what section 5 of the handover lists as failed.
+
+Order of work:
+1. Reference data. Find measured loss data for a dividing tee that we may quote, close to C1 (area ratio 0.64, 40 % of the
+   flow into the branch). C1's own tee coefficients (0.04 and 0.90) are invented, so do not judge CFD against them.
+   If there is no usable data, tell me before going further.
+2. Meshing. The present mesh cannot branch. Propose a method, and prove it on a straight duct and on the R/D = 1
+   elbow at Re 26 876 (expect K near 0.40) before using it on a tee.
+3. Tee CFD. Straight-path and branch-path K on the combined-flow velocity, at least two meshes, using the proposed standard
+   settings in documentation/Bend-Loss-Check-PR.md.
+4. Compare with the measured data, then calculate C1 with those coefficients against CFD of the whole network.
+
+Ask me in the plan: the tee's branch angle and edge shape, how the tee's own length is counted, and the pass limits.
+Set the limits before the runs and report a miss as a miss.
+
+Rules:
+- Screening only: no result goes into the library or the solver, and nothing is tuned to match.
+- Only SAM-BIM on GitHub. Use --repo SAM-BIM/SAM_OpenFoam on every gh command and check the remote URLs first.
+- Do not commit licensed values (Lindab, ALNOR, Idelchik, ASHRAE).
+- New branch from claude/bend-loss-check, then a draft PR into sow/2026-Q4 that states it depends on PR 12.
+- Do not merge and do not edit PROJECT_PROGRESS.md.
+- Leave some processor cores free and queue the runs.
+- When done, update the handover file: findings, failures and next work.
+```
 
 ## 9. How to keep this useful
 
