@@ -1,0 +1,30 @@
+{
+ "case": "elbow-Re100000+LaunderSharmaKE",
+ "mesh_level": 1.0,
+ "cells": 131544,
+ "mesh_ok": false,
+ "iterations": 378,
+ "converged": true,
+ "time_s": 29.0,
+ "Re": 100000.0,
+ "drift_pct_last50": 0.00315,
+ "swing_pct_last1000": null,
+ "mass_imbalance_pct": 2e-06,
+ "yplus_min_max_avg": [
+  0.161,
+  1.456,
+  0.772
+ ],
+ "loss_Pa": 175.97927,
+ "plane_total_pressure_Pa": {
+  "U": 175.97927,
+  "V in": 107.05552,
+  "V out": 99.41967,
+  "T": 0.0
+ },
+ "f_cfd_first_duct": 0.019751,
+ "f_colebrook_first_duct": 0.01799,
+ "K_gross": 0.333,
+ "K_excess": 0.302,
+ "f_cfd_last_duct": 0.019617
+}

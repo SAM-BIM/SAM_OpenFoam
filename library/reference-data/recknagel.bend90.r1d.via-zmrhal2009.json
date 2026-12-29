@@ -1,0 +1,68 @@
+{
+ "_type": "SAM.Analytical.OpenFoam.ReferenceDataset",
+ "schema_version": "1.0.0",
+ "id": "recknagel.bend90.r1d.via-zmrhal2009",
+ "label": "RECK",
+ "title": "Recknagel handbook, 90° bend R/D = 1, as plotted by Zmrhal & Schwarzer (2009)",
+ "source": {
+  "accessed": "2026-12-20",
+  "kind": "compiled_handbook",
+  "citation": "Recknagel et al., Taschenbuch für Heizung + Klimatechnik; value as plotted in Zmrhal V., Schwarzer J. (2009) IBPSA BS09 Fig. 6",
+  "url": "https://www.aivc.org/sites/default/files/BS09_1761_1766.pdf",
+  "doi": null,
+  "country": "DE",
+  "document_id": null,
+  "edition_date": null,
+  "pages": "Zmrhal 2009 Fig. 6"
+ },
+ "lineage": {
+  "derived_from": [],
+  "independent": null
+ },
+ "licensing": {
+  "redistribution": "unknown",
+  "licence": "Handbook copyright; value digitized from IBPSA paper figure",
+  "attribution": null,
+  "note": "Values only in the local store until terms are known."
+ },
+ "fitting": {
+  "type": "bend",
+  "shape": "round",
+  "path": "single",
+  "parameters": {
+   "angle_deg": 90.0,
+   "r_over_d": 1.0
+  }
+ },
+ "convention": {
+  "coefficient": "not_stated",
+  "pressure": "not_stated",
+  "reference_velocity": "section_bulk"
+ },
+ "fluid": {
+  "name": "not stated"
+ },
+ "extraction": {
+  "by": "Claude Code session (scratchpad scripts), checked by eye against the source figure",
+  "date": "2026-12-20",
+  "status": "extracted",
+  "method": "vector_digitized",
+  "detail": "Bar/point in Zmrhal Fig. 6.",
+  "uncertainty": "about ±0.005; Re basis not stated"
+ },
+ "variables": [
+  {
+   "name": "zeta",
+   "unit": "-",
+   "description": "loss coefficient as given"
+  }
+ ],
+ "series": [
+  {
+   "name": "values",
+   "data": []
+  }
+ ],
+ "data_withheld": true,
+ "notes": []
+}

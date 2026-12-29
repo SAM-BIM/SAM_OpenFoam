@@ -1,0 +1,136 @@
+{
+ "_type": "SAM.Analytical.OpenFoam.ReferenceDataset",
+ "schema_version": "1.0.0",
+ "id": "ls.tcpu.tee-dividing.straight",
+ "label": "LS",
+ "title": "Lindab Sweden TCPU tee, supply (dividing) flow, straight 1→2",
+ "source": {
+  "accessed": "2026-12-20",
+  "kind": "manufacturer",
+  "citation": "Lindab, TCPU T-rör datasheet (Swedish edition), Tilluft charts",
+  "url": "https://www.lindab.com/ (document search: TCPU)",
+  "doi": null,
+  "country": "SE",
+  "document_id": "DUCT-MC 17.11.002",
+  "edition_date": "2026-03-17",
+  "pages": "p.3, Tilluft Avstick 1→2"
+ },
+ "lineage": {
+  "derived_from": [],
+  "independent": null,
+  "note": "ALNOR (AP) tee chart appears to be a redraw of this chart family."
+ },
+ "licensing": {
+  "redistribution": "restricted",
+  "licence": "Lindab legal notice (lindab.com/special/legal-notice): no reproduction, distribution or storage without prior written permission; personal-use extracts only",
+  "attribution": null,
+  "note": "Owner has asked Lindab for permission (2026-12-20). Values only in the local store until permission is granted."
+ },
+ "fitting": {
+  "type": "tee_dividing",
+  "shape": "round",
+  "path": "straight",
+  "parameters": {
+   "angle_deg": 90.0
+  },
+  "description": "Pressed tee; chart valid across sizes (velocity-based); straight chart noted as 'also for reduction in Ød2'."
+ },
+ "convention": {
+  "coefficient": "not_stated",
+  "pressure": "total",
+  "reference_velocity": "combined_flow",
+  "reference_section": "inlet d1 (K_c); zeta_path uses the path velocity",
+  "measurement_planes": "not stated"
+ },
+ "fluid": {
+  "name": "air (as assumed by extractor)",
+  "rho_kg_m3": 1.2,
+  "nu_m2_s": 1.516e-05
+ },
+ "extraction": {
+  "by": "Claude Code session (scratchpad scripts), checked by eye against the source figure",
+  "date": "2026-12-20",
+  "status": "extracted",
+  "method": "vector_digitized",
+  "detail": "Curves labelled by path velocity; Δp_t vs v1; log Δp axis calibrated on gridlines.",
+  "uncertainty": "calibration < 0.5 %; curve identity assigned by label order"
+ },
+ "variables": [
+  {
+   "name": "v1_m_s",
+   "unit": "m/s",
+   "description": "inlet (combined) velocity"
+  },
+  {
+   "name": "vel_ratio",
+   "unit": "-",
+   "description": "path velocity / v1",
+   "derived": true
+  },
+  {
+   "name": "dp_Pa",
+   "unit": "Pa",
+   "description": "total pressure drop read from chart"
+  },
+  {
+   "name": "K_c",
+   "unit": "-",
+   "description": "Δp_t/(ρv1²/2)",
+   "derived": true
+  },
+  {
+   "name": "zeta_path",
+   "unit": "-",
+   "description": "Δp_t/(ρv_path²/2)",
+   "derived": true
+  }
+ ],
+ "series": [
+  {
+   "name": "v2 = 2 m/s",
+   "constants": {
+    "v2_m_s": 2.0
+   },
+   "data": []
+  },
+  {
+   "name": "v2 = 4 m/s",
+   "constants": {
+    "v2_m_s": 4.0
+   },
+   "data": []
+  },
+  {
+   "name": "v2 = 6 m/s",
+   "constants": {
+    "v2_m_s": 6.0
+   },
+   "data": []
+  },
+  {
+   "name": "v2 = 8 m/s",
+   "constants": {
+    "v2_m_s": 8.0
+   },
+   "data": []
+  },
+  {
+   "name": "v2 = 10 m/s",
+   "constants": {
+    "v2_m_s": 10.0
+   },
+   "data": []
+  },
+  {
+   "name": "v2 = 12 m/s",
+   "constants": {
+    "v2_m_s": 12.0
+   },
+   "data": []
+  }
+ ],
+ "data_withheld": true,
+ "notes": [
+  "Lowest plotted Δp is the chart floor; low-velocity points sit on it."
+ ]
+}

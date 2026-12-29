@@ -1,0 +1,15 @@
+{
+ "schema": "samfoam.drawn_network.prototype.v0",
+ "id": "A1",
+ "description": "Reference network A1: 6 m straight run, 125 mm, 40 l/s.",
+ "direction": "supply",
+ "fluid": {"rho": 1.204, "nu": 1.516e-05},
+ "roughness_m": 0.0,
+ "points": [
+  {"id": "U", "kind": "unit", "xyz": [0, 0, 0]},
+  {"id": "T", "kind": "terminal", "xyz": [6, 0, 0], "flow_lps": 40.0}
+ ],
+ "ducts": [
+  {"id": "s1", "from": "U", "to": "T", "diameter_m": 0.125}
+ ]
+}

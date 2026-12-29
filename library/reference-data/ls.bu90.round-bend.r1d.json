@@ -1,0 +1,104 @@
+{
+ "_type": "SAM.Analytical.OpenFoam.ReferenceDataset",
+ "schema_version": "1.0.0",
+ "id": "ls.bu90.round-bend.r1d",
+ "label": "LS",
+ "title": "Lindab Sweden BU 90° pressed bend, pressure-drop chart",
+ "source": {
+  "accessed": "2026-12-20",
+  "kind": "manufacturer",
+  "citation": "Lindab, BU böj 90° datasheet (Swedish edition)",
+  "url": "https://www.lindab.com/ (document search: BU)",
+  "doi": null,
+  "country": "SE",
+  "document_id": "DUCT-MC 17.11.002",
+  "edition_date": "2021-09-08",
+  "pages": "p.1, chart Δp_t vs q"
+ },
+ "lineage": {
+  "derived_from": [],
+  "independent": null,
+  "note": "Test method and laboratory not stated."
+ },
+ "licensing": {
+  "redistribution": "restricted",
+  "licence": "Lindab legal notice (lindab.com/special/legal-notice): no reproduction, distribution or storage without prior written permission; personal-use extracts only",
+  "attribution": null,
+  "note": "Owner has asked Lindab for permission (2026-12-20). Values only in the local store until permission is granted."
+ },
+ "fitting": {
+  "type": "bend",
+  "shape": "round",
+  "path": "single",
+  "parameters": {
+   "angle_deg": 90.0,
+   "r_over_d": 1.0
+  },
+  "description": "Pressed seam-welded bend, r_m ≈ 1·d1 (datasheet); sizes Ø125 and Ø100 extracted."
+ },
+ "convention": {
+  "coefficient": "not_stated",
+  "pressure": "total",
+  "reference_velocity": "section_bulk",
+  "reference_section": "nominal bend diameter",
+  "measurement_planes": "not stated"
+ },
+ "fluid": {
+  "name": "air (as assumed by extractor)",
+  "rho_kg_m3": 1.2,
+  "nu_m2_s": 1.516e-05
+ },
+ "extraction": {
+  "by": "Claude Code session (scratchpad scripts), checked by eye against the source figure",
+  "date": "2026-12-20",
+  "status": "partial",
+  "method": "vector_digitized",
+  "detail": "PDF vector paths (PyMuPDF get_drawings); log axes calibrated on gridlines; Ø125 and Ø100 lines only.",
+  "uncertainty": "calibration < 0.5 % in Δp; the chart is a drawn power-law line, no data points or test uncertainty given"
+ },
+ "variables": [
+  {
+   "name": "v_m_s",
+   "unit": "m/s",
+   "description": "bulk velocity from q and nominal D",
+   "derived": true
+  },
+  {
+   "name": "Re",
+   "unit": "-",
+   "description": "v·D/ν",
+   "derived": true
+  },
+  {
+   "name": "dp_Pa",
+   "unit": "Pa",
+   "description": "total pressure drop read from chart"
+  },
+  {
+   "name": "zeta",
+   "unit": "-",
+   "description": "Δp_t/(ρv²/2)",
+   "derived": true
+  }
+ ],
+ "series": [
+  {
+   "name": "Ø125",
+   "constants": {
+    "D_mm": 125.0
+   },
+   "data": []
+  },
+  {
+   "name": "Ø100",
+   "constants": {
+    "D_mm": 100.0
+   },
+   "data": []
+  }
+ ],
+ "data_withheld": true,
+ "notes": [
+  "Whether the bend's own centreline friction is included is not stated."
+ ]
+}

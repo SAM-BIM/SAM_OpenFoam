@@ -3,9 +3,9 @@ name: Python tests
 on:
   push:
     branches: [ "master", "main", "sow/**" ]
-    paths: [ "python/**", ".github/workflows/python-tests.yml" ]
+    paths: [ "python/**", "library/**", ".github/workflows/python-tests.yml" ]
   pull_request:
-    paths: [ "python/**", ".github/workflows/python-tests.yml" ]
+    paths: [ "python/**", "library/**", ".github/workflows/python-tests.yml" ]
   workflow_dispatch:
 
 jobs:

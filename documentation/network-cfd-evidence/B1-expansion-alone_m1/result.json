@@ -1,0 +1,29 @@
+{
+ "case": "B1-expansion-alone",
+ "mesh_level": 1.0,
+ "cells": 292488,
+ "mesh_ok": true,
+ "iterations": 2138,
+ "converged": true,
+ "time_s": 1728.0,
+ "Re": 16797.4,
+ "drift_pct_last50": 0.00013,
+ "swing_pct_last1000": 0.096,
+ "mass_imbalance_pct": 0.0,
+ "yplus_min_max_avg": [
+  0.003,
+  0.954,
+  0.366
+ ],
+ "loss_Pa": 3.72388,
+ "plane_total_pressure_Pa": {
+  "U": 3.72388,
+  "X": 2.68317,
+  "T": 0.0
+ },
+ "f_cfd_first_duct": 0.026667,
+ "f_colebrook_first_duct": 0.027026,
+ "K_gross": 0.1582,
+ "K_excess": 0.1582,
+ "f_cfd_last_duct": 0.028701
+}

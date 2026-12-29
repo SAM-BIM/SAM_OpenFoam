@@ -1,0 +1,252 @@
+{
+  "schema": "samfoam.duct_reference.definitions.v1",
+  "description": "Reference duct networks A-C. Definitions are evaluated by samfoam.duct_reference; each 'hand_calculation' block is transcribed from documentation/Duct-Network-Hand-Calculations.md (computed independently of the Python code) and is what the vectors are checked against.",
+  "test_only_coefficients": "Every coefficient whose coefficient_source starts with 'synthetic-test-only' is an invented value for testing arithmetic and bookkeeping. It is NOT an engineering coefficient, has no source, and must never enter the fitting library, a solver default, the course or a design. The sudden-expansion value 0.1296 is the Borda-Carnot formula at area ratio 0.64 (library/examples, illustrative record); it is used here as a test value only.",
+  "fluid_basis": "Owner decision D4 (2026-12-20): smooth ducts, air at 20 degC, rho 1.204 kg/m3, nu 1.516e-5 m2/s.",
+  "networks": [
+    {
+      "id": "A1-straight-run",
+      "direction": "supply",
+      "fluid": {"rho": 1.204, "nu": 1.516e-5},
+      "roughness_m": 0.0,
+      "nodes": [
+        {"id": "U", "kind": "unit"},
+        {"id": "T", "kind": "terminal", "flow_lps": 40.0}
+      ],
+      "segments": [
+        {"id": "s1", "from": "U", "to": "T", "diameter_m": 0.125, "drawn_length_m": 6.0}
+      ],
+      "hand_calculation": {
+        "status": "complete",
+        "segments": {"s1": {"velocity_m_s": 3.25949, "reynolds": 26875.8, "friction_factor": 0.024101, "dynamic_pressure_pa": 6.39583, "gradient_pa_per_m": 1.23317, "dp_pa": 7.39905}},
+        "paths": {"T": 7.39905},
+        "index_terminal": "T",
+        "required_network_pressure_pa": 7.39905,
+        "damper_pa": {"T": 0.0}
+      }
+    },
+    {
+      "id": "A2-coincident-reference-planes",
+      "description": "A1 split at a straight node (same diameter, collinear): coincident reference planes in an unchanged straight duct, K = 0, same result as A1.",
+      "direction": "supply",
+      "fluid": {"rho": 1.204, "nu": 1.516e-5},
+      "roughness_m": 0.0,
+      "nodes": [
+        {"id": "U", "kind": "unit"},
+        {"id": "N", "kind": "straight"},
+        {"id": "T", "kind": "terminal", "flow_lps": 40.0}
+      ],
+      "segments": [
+        {"id": "s1", "from": "U", "to": "N", "diameter_m": 0.125, "drawn_length_m": 3.0},
+        {"id": "s2", "from": "N", "to": "T", "diameter_m": 0.125, "drawn_length_m": 3.0}
+      ],
+      "hand_calculation": {
+        "status": "complete",
+        "segments": {"s1": {"dp_pa": 3.69952}, "s2": {"dp_pa": 3.69952}},
+        "paths": {"T": 7.39905},
+        "index_terminal": "T",
+        "required_network_pressure_pa": 7.39905,
+        "damper_pa": {"T": 0.0}
+      }
+    },
+    {
+      "id": "A3-finite-straight-segment-as-fitting",
+      "description": "K-Convention regression case 2: 1 m of straight duct treated as a fitting has K_gross = f L/D and K_excess = 0; its length stays in the duct length, so the result equals A1.",
+      "direction": "supply",
+      "fluid": {"rho": 1.204, "nu": 1.516e-5},
+      "roughness_m": 0.0,
+      "nodes": [
+        {"id": "U", "kind": "unit"},
+        {"id": "F", "kind": "fitting", "k_excess": 0.0, "leq_m": 1.0, "coefficient_source": "K-Convention.md section 5, regression case 2 (exact by definition)"},
+        {"id": "T", "kind": "terminal", "flow_lps": 40.0}
+      ],
+      "segments": [
+        {"id": "s1", "from": "U", "to": "F", "diameter_m": 0.125, "drawn_length_m": 4.0},
+        {"id": "s2", "from": "F", "to": "T", "diameter_m": 0.125, "drawn_length_m": 2.0}
+      ],
+      "hand_calculation": {
+        "status": "complete",
+        "segments": {"s1": {"dp_pa": 4.93270}, "s2": {"dp_pa": 2.46635}},
+        "fittings": {"F": {"k_gross": 0.192809, "dp_pa": 0.0}},
+        "paths": {"T": 7.39905},
+        "index_terminal": "T",
+        "required_network_pressure_pa": 7.39905,
+        "damper_pa": {"T": 0.0}
+      }
+    },
+    {
+      "id": "B1-bend-and-sudden-expansion",
+      "description": "Supply 20 l/s: 100 mm with a 90 degree R/D = 1 bend (tangent trimming), then a zero-length sudden expansion to 125 mm (non-zero loss: the counterexample to 'zero length means K = 0').",
+      "direction": "supply",
+      "fluid": {"rho": 1.204, "nu": 1.516e-5},
+      "roughness_m": 0.0,
+      "nodes": [
+        {"id": "U", "kind": "unit"},
+        {"id": "V", "kind": "bend", "angle_deg": 90.0, "r_over_d": 1.0, "k_excess": 0.20, "coefficient_source": "synthetic-test-only"},
+        {"id": "X", "kind": "sudden_expansion", "k_excess": 0.1296, "coefficient_source": "synthetic-test-only (Borda-Carnot (1 - 0.64)^2, illustrative example record)"},
+        {"id": "T", "kind": "terminal", "flow_lps": 20.0}
+      ],
+      "segments": [
+        {"id": "s1", "from": "U", "to": "V", "diameter_m": 0.100, "drawn_length_m": 2.0},
+        {"id": "s2", "from": "V", "to": "X", "diameter_m": 0.100, "drawn_length_m": 1.5},
+        {"id": "s3", "from": "X", "to": "T", "diameter_m": 0.125, "drawn_length_m": 1.0}
+      ],
+      "hand_calculation": {
+        "status": "complete",
+        "segments": {
+          "s1": {"centreline_length_m": 1.978540, "reynolds": 16797.4, "friction_factor": 0.027026, "dynamic_pressure_pa": 3.90370, "gradient_pa_per_m": 1.05500, "dp_pa": 2.08737},
+          "s2": {"centreline_length_m": 1.478540, "dp_pa": 1.55986},
+          "s3": {"reynolds": 13437.9, "friction_factor": 0.028595, "dynamic_pressure_pa": 1.59896, "dp_pa": 0.36578}
+        },
+        "fittings": {"V": {"dp_pa": 0.78074, "tangent_trim_m": 0.1, "centreline_radius_m": 0.1}, "X": {"dp_pa": 0.50592}},
+        "paths": {"T": 5.29967},
+        "index_terminal": "T",
+        "required_network_pressure_pa": 5.29967,
+        "damper_pa": {"T": 0.0}
+      }
+    },
+    {
+      "id": "B2-overlapping-fittings",
+      "description": "B1 with the first leg drawn 0.05 m: the bend's tangent trim (0.1 m) does not fit, the fittings overlap, the network is invalid and no numbers are produced.",
+      "direction": "supply",
+      "fluid": {"rho": 1.204, "nu": 1.516e-5},
+      "roughness_m": 0.0,
+      "nodes": [
+        {"id": "U", "kind": "unit"},
+        {"id": "V", "kind": "bend", "angle_deg": 90.0, "r_over_d": 1.0, "k_excess": 0.20, "coefficient_source": "synthetic-test-only"},
+        {"id": "T", "kind": "terminal", "flow_lps": 20.0}
+      ],
+      "segments": [
+        {"id": "s1", "from": "U", "to": "V", "diameter_m": 0.100, "drawn_length_m": 0.05},
+        {"id": "s2", "from": "V", "to": "T", "diameter_m": 0.100, "drawn_length_m": 1.5}
+      ],
+      "hand_calculation": {"status": "invalid"}
+    },
+    {
+      "id": "C1-supply-dividing-tee",
+      "description": "Supply 40 l/s: 125 mm main to a dividing tee; straight 125 mm to S1 (24 l/s), branch 100 mm to S2 (16 l/s). Tee K per path on the combined-flow velocity. Tee legs have zero length (L_eq provisional, K-Convention section 3).",
+      "direction": "supply",
+      "fluid": {"rho": 1.204, "nu": 1.516e-5},
+      "roughness_m": 0.0,
+      "nodes": [
+        {"id": "U", "kind": "unit"},
+        {"id": "J", "kind": "tee", "straight": "s_s1", "branch": "s_s2", "k_excess": {"straight": 0.04, "branch": 0.90}, "coefficient_source": "synthetic-test-only (dividing)"},
+        {"id": "S1", "kind": "terminal", "flow_lps": 24.0},
+        {"id": "S2", "kind": "terminal", "flow_lps": 16.0}
+      ],
+      "segments": [
+        {"id": "s_main", "from": "U", "to": "J", "diameter_m": 0.125, "drawn_length_m": 3.0},
+        {"id": "s_s1", "from": "J", "to": "S1", "diameter_m": 0.125, "drawn_length_m": 4.0},
+        {"id": "s_s2", "from": "J", "to": "S2", "diameter_m": 0.100, "drawn_length_m": 2.0}
+      ],
+      "hand_calculation": {
+        "status": "complete",
+        "unit_flow_lps": 40.0,
+        "segments": {
+          "s_main": {"dp_pa": 3.69952},
+          "s_s1": {"reynolds": 16125.5, "friction_factor": 0.027303, "dynamic_pressure_pa": 2.30250, "dp_pa": 2.01172},
+          "s_s2": {"reynolds": 13437.9, "friction_factor": 0.028595, "dynamic_pressure_pa": 2.49837, "dp_pa": 1.42883}
+        },
+        "fittings": {"J:straight": {"dp_pa": 0.25583}, "J:branch": {"dp_pa": 5.75624}},
+        "paths": {"S1": 5.96707, "S2": 10.88460},
+        "index_terminal": "S2",
+        "required_network_pressure_pa": 10.88460,
+        "damper_pa": {"S1": 4.91753, "S2": 0.0}
+      }
+    },
+    {
+      "id": "C2-extract-combining-tee",
+      "description": "C1 geometry and flows as an extract network with a combining tee (different coefficients): the index run moves to the straight path.",
+      "direction": "extract",
+      "fluid": {"rho": 1.204, "nu": 1.516e-5},
+      "roughness_m": 0.0,
+      "nodes": [
+        {"id": "U", "kind": "unit"},
+        {"id": "J", "kind": "tee", "straight": "s_e1", "branch": "s_e2", "k_excess": {"straight": 0.35, "branch": 0.25}, "coefficient_source": "synthetic-test-only (combining)"},
+        {"id": "E1", "kind": "terminal", "flow_lps": 24.0},
+        {"id": "E2", "kind": "terminal", "flow_lps": 16.0}
+      ],
+      "segments": [
+        {"id": "s_main", "from": "U", "to": "J", "diameter_m": 0.125, "drawn_length_m": 3.0},
+        {"id": "s_e1", "from": "J", "to": "E1", "diameter_m": 0.125, "drawn_length_m": 4.0},
+        {"id": "s_e2", "from": "J", "to": "E2", "diameter_m": 0.100, "drawn_length_m": 2.0}
+      ],
+      "hand_calculation": {
+        "status": "complete",
+        "unit_flow_lps": 40.0,
+        "segments": {"s_main": {"dp_pa": 3.69952}, "s_e1": {"dp_pa": 2.01172}, "s_e2": {"dp_pa": 1.42883}},
+        "fittings": {"J:straight": {"dp_pa": 2.23854}, "J:branch": {"dp_pa": 1.59896}},
+        "paths": {"E1": 7.94978, "E2": 6.72731},
+        "index_terminal": "E1",
+        "required_network_pressure_pa": 7.94978,
+        "damper_pa": {"E1": 0.0, "E2": 1.22247}
+      }
+    },
+    {
+      "id": "C3-supply-missing-branch-coefficient",
+      "description": "C1 with the tee branch coefficient missing: incomplete. Known contributions are reported; no index run, required pressure or damper pressure, because the missing coefficient could change them.",
+      "direction": "supply",
+      "fluid": {"rho": 1.204, "nu": 1.516e-5},
+      "roughness_m": 0.0,
+      "nodes": [
+        {"id": "U", "kind": "unit"},
+        {"id": "J", "kind": "tee", "straight": "s_s1", "branch": "s_s2", "k_excess": {"straight": 0.04, "branch": null}, "coefficient_source": "synthetic-test-only (dividing); branch missing"},
+        {"id": "S1", "kind": "terminal", "flow_lps": 24.0},
+        {"id": "S2", "kind": "terminal", "flow_lps": 16.0}
+      ],
+      "segments": [
+        {"id": "s_main", "from": "U", "to": "J", "diameter_m": 0.125, "drawn_length_m": 3.0},
+        {"id": "s_s1", "from": "J", "to": "S1", "diameter_m": 0.125, "drawn_length_m": 4.0},
+        {"id": "s_s2", "from": "J", "to": "S2", "diameter_m": 0.100, "drawn_length_m": 2.0}
+      ],
+      "hand_calculation": {
+        "status": "incomplete",
+        "known_paths": {"S1": 5.96707, "S2": 5.12835},
+        "complete_paths": {"S1": true, "S2": false}
+      }
+    },
+    {
+      "id": "C4-loop-invalid",
+      "description": "C1 with an extra duct between the two terminals: a loop, not a tree; invalid, no numbers.",
+      "direction": "supply",
+      "fluid": {"rho": 1.204, "nu": 1.516e-5},
+      "roughness_m": 0.0,
+      "nodes": [
+        {"id": "U", "kind": "unit"},
+        {"id": "J", "kind": "tee", "straight": "s_s1", "branch": "s_s2", "k_excess": {"straight": 0.04, "branch": 0.90}, "coefficient_source": "synthetic-test-only (dividing)"},
+        {"id": "S1", "kind": "terminal", "flow_lps": 24.0},
+        {"id": "S2", "kind": "terminal", "flow_lps": 16.0}
+      ],
+      "segments": [
+        {"id": "s_main", "from": "U", "to": "J", "diameter_m": 0.125, "drawn_length_m": 3.0},
+        {"id": "s_s1", "from": "J", "to": "S1", "diameter_m": 0.125, "drawn_length_m": 4.0},
+        {"id": "s_s2", "from": "J", "to": "S2", "diameter_m": 0.100, "drawn_length_m": 2.0},
+        {"id": "s_loop", "from": "S1", "to": "S2", "diameter_m": 0.100, "drawn_length_m": 3.0}
+      ],
+      "hand_calculation": {"status": "invalid"}
+    },
+    {
+      "id": "C5-extract-duty-not-established",
+      "description": "C2 with terminal E2's design flow null (not established, which is not zero): flows through the tee and main are unknown, so the network is incomplete. Only E1's own duct is known.",
+      "direction": "extract",
+      "fluid": {"rho": 1.204, "nu": 1.516e-5},
+      "roughness_m": 0.0,
+      "nodes": [
+        {"id": "U", "kind": "unit"},
+        {"id": "J", "kind": "tee", "straight": "s_e1", "branch": "s_e2", "k_excess": {"straight": 0.35, "branch": 0.25}, "coefficient_source": "synthetic-test-only (combining)"},
+        {"id": "E1", "kind": "terminal", "flow_lps": 24.0},
+        {"id": "E2", "kind": "terminal", "flow_lps": null}
+      ],
+      "segments": [
+        {"id": "s_main", "from": "U", "to": "J", "diameter_m": 0.125, "drawn_length_m": 3.0},
+        {"id": "s_e1", "from": "J", "to": "E1", "diameter_m": 0.125, "drawn_length_m": 4.0},
+        {"id": "s_e2", "from": "J", "to": "E2", "diameter_m": 0.100, "drawn_length_m": 2.0}
+      ],
+      "hand_calculation": {
+        "status": "incomplete",
+        "known_paths": {"E1": 2.01172, "E2": 0.0},
+        "complete_paths": {"E1": false, "E2": false}
+      }
+    }
+  ]
+}

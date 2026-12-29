@@ -1,0 +1,170 @@
+{
+ "_type": "SAM.Analytical.OpenFoam.ReferenceDataset",
+ "schema_version": "1.0.0",
+ "id": "tue2022.elbow90.r1d.d200",
+ "label": "TUE",
+ "title": "van Druenen et al. (2022) measured 90° elbow, r/D = 1, D = 200 mm, galvanized",
+ "source": {
+  "accessed": "2026-12-20",
+  "kind": "primary_experiment",
+  "citation": "van Druenen T., Kabbara Z., Verhaert I., van Hooff T. (2022) Simplified CFD for pressure drop predictions in ducts, CLIMA 2022, Rotterdam",
+  "url": "https://proceedings.open.tudelft.nl/clima2022/article/download/304/284/293",
+  "doi": "10.34641/clima.2022.304",
+  "country": "NL/BE",
+  "document_id": null,
+  "edition_date": "2022",
+  "pages": "Fig. 6 (measured Δp_t,1-2)"
+ },
+ "lineage": {
+  "derived_from": [],
+  "independent": true,
+  "note": "Own measurements per ASHRAE Std 120 set-up."
+ },
+ "licensing": {
+  "redistribution": "permitted",
+  "licence": "CC-BY-4.0",
+  "attribution": "van Druenen, Kabbara, Verhaert, van Hooff (2022), CLIMA 2022, CC-BY-4.0",
+  "note": "Values are SAM raster readings of the published figure."
+ },
+ "fitting": {
+  "type": "bend",
+  "shape": "round",
+  "path": "single",
+  "parameters": {
+   "angle_deg": 90.0,
+   "r_over_d": 1.0
+  },
+  "description": "Galvanized steel elbow with clamps, D = 200 mm."
+ },
+ "convention": {
+  "coefficient": "gross",
+  "pressure": "total",
+  "reference_velocity": "section_bulk",
+  "reference_section": "D = 200 mm",
+  "measurement_planes": "P1 1.5D upstream, P2 11D downstream (short recovery); about 2.5 m straight duct between planes"
+ },
+ "fluid": {
+  "name": "air (as assumed by extractor)",
+  "rho_kg_m3": 1.2,
+  "nu_m2_s": 1.516e-05
+ },
+ "extraction": {
+  "by": "Claude Code session (scratchpad scripts), checked by eye against the source figure",
+  "date": "2026-12-20",
+  "status": "extracted",
+  "method": "raster_digitized",
+  "detail": "Read by eye from rendered Fig. 6; zeta_derived subtracts Colebrook friction of 2.5 m straight duct (ε = 0.09 mm assumed).",
+  "uncertainty": "±0.5 Pa reading; derived ζ about ±20 %"
+ },
+ "variables": [
+  {
+   "name": "v_m_s",
+   "unit": "m/s",
+   "description": "bulk velocity (paper)"
+  },
+  {
+   "name": "Re",
+   "unit": "-",
+   "description": "v·D/ν",
+   "derived": true
+  },
+  {
+   "name": "dp_Pa",
+   "unit": "Pa",
+   "description": "measured Δp_t,1-2 (read)"
+  },
+  {
+   "name": "zeta_raw",
+   "unit": "-",
+   "description": "Δp_t,1-2/(ρv²/2)",
+   "derived": true
+  },
+  {
+   "name": "f_colebrook",
+   "unit": "-",
+   "description": "ε = 0.09 mm",
+   "derived": true
+  },
+  {
+   "name": "zeta_derived",
+   "unit": "-",
+   "description": "zeta_raw - f·L/D",
+   "derived": true
+  }
+ ],
+ "series": [
+  {
+   "name": "measured",
+   "data": [
+    [
+     2.52,
+     33245.0,
+     2.5,
+     0.6561,
+     0.02416,
+     0.3541
+    ],
+    [
+     3.22,
+     42480.0,
+     4.0,
+     0.643,
+     0.02307,
+     0.3546
+    ],
+    [
+     4.23,
+     55805.0,
+     6.8,
+     0.6334,
+     0.02199,
+     0.3585
+    ],
+    [
+     5.29,
+     69789.0,
+     9.7,
+     0.5777,
+     0.02121,
+     0.3126
+    ],
+    [
+     6.68,
+     88127.0,
+     15.0,
+     0.5603,
+     0.02048,
+     0.3043
+    ],
+    [
+     7.68,
+     101319.0,
+     20.3,
+     0.5736,
+     0.02008,
+     0.3226
+    ],
+    [
+     8.79,
+     115963.0,
+     26.0,
+     0.5608,
+     0.01973,
+     0.3142
+    ],
+    [
+     10.09,
+     133113.0,
+     33.0,
+     0.5402,
+     0.0194,
+     0.2978
+    ]
+   ]
+  }
+ ],
+ "data_withheld": false,
+ "notes": [
+  "The paper also quotes an ASHRAE DFDB coefficient for this elbow (dataset ashrae.dfdb.elbow.r1d.via-tue2022)."
+ ]
+}

@@ -1,0 +1,76 @@
+{
+ "_type": "SAM.Analytical.OpenFoam.ReferenceDataset",
+ "schema_version": "1.0.0",
+ "id": "sabiniak2022.table23.bend90",
+ "label": "SAB",
+ "title": "Sabiniak (2022) Wentylacja, Table 23: 90° round bend ξ vs R/D",
+ "source": {
+  "accessed": "2026-12-20",
+  "kind": "textbook_compilation",
+  "citation": "Sabiniak H.G. (2022) Wentylacja, 3rd ed., Politechnika Łódzka, Table 23",
+  "url": "https://bibliotekanauki.pl/books/28007753.pdf",
+  "doi": null,
+  "country": "PL",
+  "document_id": null,
+  "edition_date": "2022",
+  "pages": "Table 23"
+ },
+ "lineage": {
+  "derived_from": [
+   "Pełech (2009)",
+   "recknagel.bend90.r1d.via-zmrhal2009"
+  ],
+  "independent": false,
+  "note": "Cites Pełech and Recknagel."
+ },
+ "licensing": {
+  "redistribution": "unknown",
+  "licence": "© Politechnika Łódzka 2022; open access, licence not stated",
+  "attribution": null,
+  "note": "Values only in the local store until terms are known."
+ },
+ "fitting": {
+  "type": "bend",
+  "shape": "round",
+  "path": "single",
+  "parameters": {
+   "angle_deg": 90.0
+  }
+ },
+ "convention": {
+  "coefficient": "not_stated",
+  "pressure": "not_stated",
+  "reference_velocity": "section_bulk"
+ },
+ "fluid": {
+  "name": "not stated"
+ },
+ "extraction": {
+  "by": "Claude Code session (scratchpad scripts), checked by eye against the source figure",
+  "date": "2026-12-20",
+  "status": "extracted",
+  "method": "table",
+  "detail": "Text layer of the PDF.",
+  "uncertainty": "as printed (2 decimals)"
+ },
+ "variables": [
+  {
+   "name": "R_over_D",
+   "unit": "-",
+   "description": "bend radius / diameter"
+  },
+  {
+   "name": "zeta",
+   "unit": "-",
+   "description": "ξ as printed"
+  }
+ ],
+ "series": [
+  {
+   "name": "values",
+   "data": []
+  }
+ ],
+ "data_withheld": true,
+ "notes": []
+}

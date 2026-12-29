@@ -1,0 +1,25 @@
+{
+ "case": "A1",
+ "mesh_level": 1.35,
+ "cells": 235872,
+ "mesh_ok": true,
+ "iterations": 509,
+ "converged": true,
+ "time_s": 1012.0,
+ "Re": 26875.8,
+ "drift_pct_last50": 0.00035,
+ "swing_pct_last1000": null,
+ "mass_imbalance_pct": 0.0,
+ "yplus_min_max_avg": [
+  0.327,
+  0.717,
+  0.398
+ ],
+ "loss_Pa": 7.31479,
+ "plane_total_pressure_Pa": {
+  "U": 7.31479,
+  "T": 0.0
+ },
+ "f_cfd_first_duct": 0.023824,
+ "f_colebrook_first_duct": 0.024101
+}

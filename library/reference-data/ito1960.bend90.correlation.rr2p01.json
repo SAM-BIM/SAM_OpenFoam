@@ -1,0 +1,152 @@
+{
+ "_type": "SAM.Analytical.OpenFoam.ReferenceDataset",
+ "schema_version": "1.0.0",
+ "id": "ito1960.bend90.correlation.rr2p01",
+ "label": "ITO",
+ "title": "Ito (1960) smooth-bend loss correlation evaluated at R/r = 2.01 (R/D = 1.005), 90°",
+ "source": {
+  "accessed": "2026-12-20",
+  "kind": "correlation_of_experiment",
+  "citation": "Ito H. (1960) Pressure losses in smooth pipe bends, J. Basic Eng. (ASME) 82:131-140 (bibliographic search; Crawford ref. 14 gives 82D:131-143); equations as quoted in Crawford N., Cunningham G., Spence S. (2007) An experimental investigation into the pressure drop for turbulent flow in 90° elbow bends, Proc. IMechE Part E, QUB accepted manuscript, eqs. 7-9",
+  "url": "https://pureadmin.qub.ac.uk/ws/files/200367751/An_Experimental_Investigation_into_the_Pressure_Drop_for_Turbulent_Flow.pdf",
+  "doi": null,
+  "country": "JP",
+  "document_id": null,
+  "edition_date": "1960",
+  "pages": "Crawford 2007 eqs. 7-9"
+ },
+ "lineage": {
+  "derived_from": [],
+  "independent": true,
+  "note": "Correlation fitted to Ito's own measurements (R/r 2.01-14.60 as reported by Crawford et al. 2007)."
+ },
+ "licensing": {
+  "redistribution": "permitted",
+  "licence": "Values computed by SAM from a published equation (no third-party data copied)",
+  "attribution": "Ito (1960), equation as quoted by Crawford et al. (2007)",
+  "note": "Equation transcription not yet checked against Ito (1960)."
+ },
+ "fitting": {
+  "type": "bend",
+  "shape": "round",
+  "path": "single",
+  "parameters": {
+   "angle_deg": 90.0,
+   "r_over_d": 1.005
+  }
+ },
+ "convention": {
+  "coefficient": "gross",
+  "pressure": "total",
+  "reference_velocity": "section_bulk",
+  "reference_section": "pipe",
+  "measurement_planes": "Ito: far upstream/downstream, extrapolated (gross loss incl. bend-length friction, Crawford eqs. 11-14)"
+ },
+ "fluid": {
+  "name": "not applicable (dimensionless)"
+ },
+ "extraction": {
+  "by": "Claude Code session (scratchpad scripts), checked by eye against the source figure",
+  "date": "2026-12-20",
+  "status": "extracted",
+  "method": "correlation_evaluated",
+  "detail": "K = 0.00241·α·θ·Re^-0.17·(R/r)^0.84, α = 0.95 + 17.2(R/r)^-1.96, θ = 90; K_excess = K - f_Blasius·(π/2)(R/D).",
+  "uncertainty": "Re < 2e4 outside Ito's stated range (secondary); correlation fit uncertainty not given"
+ },
+ "variables": [
+  {
+   "name": "Re",
+   "unit": "-",
+   "description": "Reynolds number"
+  },
+  {
+   "name": "K_gross",
+   "unit": "-",
+   "description": "Ito correlation",
+   "derived": true
+  },
+  {
+   "name": "f_blasius",
+   "unit": "-",
+   "description": "0.316 Re^-0.25",
+   "derived": true
+  },
+  {
+   "name": "K_excess",
+   "unit": "-",
+   "description": "K_gross - f·L_eq/D",
+   "derived": true
+  }
+ ],
+ "series": [
+  {
+   "name": "R/r = 2.01",
+   "data": [
+    [
+     7000.0,
+     0.4611,
+     0.03455,
+     0.4066
+    ],
+    [
+     10000.0,
+     0.434,
+     0.0316,
+     0.3841
+    ],
+    [
+     15000.0,
+     0.4051,
+     0.02855,
+     0.36
+    ],
+    [
+     20000.0,
+     0.3858,
+     0.02657,
+     0.3438
+    ],
+    [
+     26876.0,
+     0.3669,
+     0.02468,
+     0.3279
+    ],
+    [
+     30000.0,
+     0.3601,
+     0.02401,
+     0.3222
+    ],
+    [
+     50000.0,
+     0.3301,
+     0.02113,
+     0.2968
+    ],
+    [
+     100000.0,
+     0.2934,
+     0.01777,
+     0.2654
+    ],
+    [
+     200000.0,
+     0.2608,
+     0.01494,
+     0.2372
+    ],
+    [
+     400000.0,
+     0.2318,
+     0.01257,
+     0.212
+    ]
+   ]
+  }
+ ],
+ "data_withheld": false,
+ "notes": [
+  "Validity Re(r/R)² > 91 holds for all rows."
+ ]
+}

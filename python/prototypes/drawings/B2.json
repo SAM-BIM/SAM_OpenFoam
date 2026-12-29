@@ -1,0 +1,22 @@
+{
+ "schema": "samfoam.drawn_network.prototype.v0",
+ "id": "B2",
+ "description": "Reference network B2: the first leg (0.05 m) is too short for the bend; must be refused.",
+ "direction": "supply",
+ "fluid": {"rho": 1.204, "nu": 1.516e-05},
+ "roughness_m": 0.0,
+ "points": [
+  {"id": "U", "kind": "unit", "xyz": [0, 0, 0]},
+  {"id": "V", "kind": "bend", "xyz": [0.05, 0, 0], "r_over_d": 1.0},
+  {"id": "T", "kind": "terminal", "xyz": [0.05, 1.5, 0], "flow_lps": 20.0}
+ ],
+ "ducts": [
+  {"id": "s1", "from": "U", "to": "V", "diameter_m": 0.1},
+  {"id": "s2", "from": "V", "to": "T", "diameter_m": 0.1}
+ ],
+ "coefficients": {
+  "published": {
+   "V": {"k_excess": 0.2, "coefficient_source": "synthetic-test-only (invented value, tests arithmetic only)"}
+  }
+ }
+}

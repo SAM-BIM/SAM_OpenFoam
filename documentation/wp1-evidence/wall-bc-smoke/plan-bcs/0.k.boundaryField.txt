@@ -1,0 +1,15 @@
+boundaryField
+{
+    inlet
+    {
+        type fixedValue; value uniform 0.0398412759;
+    }
+    outlet
+    {
+        type inletOutlet; inletValue uniform 0.0398412759; value uniform 0.0398412759;
+    }
+    wall
+    {
+        type fixedValue; value uniform 0;
+    }
+}

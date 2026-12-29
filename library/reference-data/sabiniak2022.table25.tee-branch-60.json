@@ -1,0 +1,81 @@
+{
+ "_type": "SAM.Analytical.OpenFoam.ReferenceDataset",
+ "schema_version": "1.0.0",
+ "id": "sabiniak2022.table25.tee-branch-60",
+ "label": "SAB",
+ "title": "Sabiniak (2022) Table 25: dividing-tee branch ξ vs w2/w1, branch angle 60°",
+ "source": {
+  "accessed": "2026-12-20",
+  "kind": "textbook_compilation",
+  "citation": "Sabiniak H.G. (2022) Wentylacja, 3rd ed., Politechnika Łódzka, Table 25",
+  "url": "https://bibliotekanauki.pl/books/28007753.pdf",
+  "doi": null,
+  "country": "PL",
+  "document_id": null,
+  "edition_date": "2022",
+  "pages": "Table 25"
+ },
+ "lineage": {
+  "derived_from": [
+   "Pełech (2009)"
+  ],
+  "independent": null
+ },
+ "licensing": {
+  "redistribution": "unknown",
+  "licence": "© Politechnika Łódzka 2022; open access, licence not stated",
+  "attribution": null,
+  "note": "Values only in the local store until terms are known."
+ },
+ "fitting": {
+  "type": "tee_dividing",
+  "shape": "round",
+  "path": "branch",
+  "parameters": {
+   "angle_deg": 60.0
+  }
+ },
+ "convention": {
+  "coefficient": "not_stated",
+  "pressure": "not_stated",
+  "reference_velocity": "path_velocity",
+  "reference_section": "branch velocity w2; K_c = ξ(w2/w1)² derived"
+ },
+ "fluid": {
+  "name": "not stated"
+ },
+ "extraction": {
+  "by": "Claude Code session (scratchpad scripts), checked by eye against the source figure",
+  "date": "2026-12-20",
+  "status": "extracted",
+  "method": "table",
+  "detail": "Text layer of the PDF.",
+  "uncertainty": "as printed"
+ },
+ "variables": [
+  {
+   "name": "vel_ratio",
+   "unit": "-",
+   "description": "w2/w1"
+  },
+  {
+   "name": "zeta_path",
+   "unit": "-",
+   "description": "ξ on branch velocity"
+  },
+  {
+   "name": "K_c",
+   "unit": "-",
+   "description": "ξ·(w2/w1)²",
+   "derived": true
+  }
+ ],
+ "series": [
+  {
+   "name": "values",
+   "data": []
+  }
+ ],
+ "data_withheld": true,
+ "notes": []
+}

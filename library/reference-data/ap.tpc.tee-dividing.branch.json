@@ -1,0 +1,184 @@
+{
+ "_type": "SAM.Analytical.OpenFoam.ReferenceDataset",
+ "schema_version": "1.0.0",
+ "id": "ap.tpc.tee-dividing.branch",
+ "label": "AP",
+ "title": "ALNOR TPC/XPC tee, dividing flow, branch path (upper chart, p.132)",
+ "source": {
+  "accessed": "2026-12-20",
+  "kind": "manufacturer",
+  "citation": "ALNOR, Kanały i kształtki o przekroju okrągłym: Wentylacyjne trójniki i czwórniki TPCL/XPCL/TPC/XPC (Polish catalogue)",
+  "url": "https://www.alnor.com.pl/assets/files/strony-produktowe/PL/TPC-PL-Trojniki-wentylacyjne-segmentowe-Alnor.pdf",
+  "doi": null,
+  "country": "PL",
+  "document_id": null,
+  "edition_date": null,
+  "pages": "p.132 upper chart"
+ },
+ "lineage": {
+  "derived_from": [
+   "ls.tcpu.tee-dividing.branch"
+  ],
+  "independent": false,
+  "note": "Chart family visually identical to LS TCPU; treat as a redraw, not independent evidence."
+ },
+ "licensing": {
+  "redistribution": "unknown",
+  "licence": "ALNOR catalogue; terms not checked",
+  "attribution": null,
+  "note": "Values only in the local store until terms are known."
+ },
+ "fitting": {
+  "type": "tee_dividing",
+  "shape": "round",
+  "path": "branch",
+  "parameters": {
+   "angle_deg": 90.0
+  }
+ },
+ "convention": {
+  "coefficient": "not_stated",
+  "pressure": "total",
+  "reference_velocity": "combined_flow",
+  "reference_section": "inlet (K_c); zeta_path on branch velocity",
+  "measurement_planes": "not stated"
+ },
+ "fluid": {
+  "name": "air (as assumed by extractor)",
+  "rho_kg_m3": 1.2,
+  "nu_m2_s": 1.516e-05
+ },
+ "extraction": {
+  "by": "Claude Code session (scratchpad scripts), checked by eye against the source figure",
+  "date": "2026-12-20",
+  "status": "partial",
+  "method": "vector_digitized",
+  "detail": "Bezier curves sampled; axes calibrated from tick-label positions (no vector gridlines). Lower (straight) chart not extracted.",
+  "uncertainty": "about ±3 % in v, ±10 % in Δp; v3 assigned 2..14 by curve order (only even curves labelled), topmost curve excluded"
+ },
+ "variables": [
+  {
+   "name": "v1_m_s",
+   "unit": "m/s",
+   "description": "inlet velocity"
+  },
+  {
+   "name": "vel_ratio",
+   "unit": "-",
+   "description": "v3/v1",
+   "derived": true
+  },
+  {
+   "name": "dp_Pa",
+   "unit": "Pa",
+   "description": "total pressure drop"
+  },
+  {
+   "name": "K_c",
+   "unit": "-",
+   "description": "Δp_t/(ρv1²/2)",
+   "derived": true
+  },
+  {
+   "name": "zeta_path",
+   "unit": "-",
+   "description": "Δp_t/(ρv3²/2)",
+   "derived": true
+  }
+ ],
+ "series": [
+  {
+   "name": "v3 = 2 m/s",
+   "constants": {
+    "v3_m_s": 2.0
+   },
+   "data": []
+  },
+  {
+   "name": "v3 = 3 m/s",
+   "constants": {
+    "v3_m_s": 3.0
+   },
+   "data": []
+  },
+  {
+   "name": "v3 = 4 m/s",
+   "constants": {
+    "v3_m_s": 4.0
+   },
+   "data": []
+  },
+  {
+   "name": "v3 = 5 m/s",
+   "constants": {
+    "v3_m_s": 5.0
+   },
+   "data": []
+  },
+  {
+   "name": "v3 = 6 m/s",
+   "constants": {
+    "v3_m_s": 6.0
+   },
+   "data": []
+  },
+  {
+   "name": "v3 = 7 m/s",
+   "constants": {
+    "v3_m_s": 7.0
+   },
+   "data": []
+  },
+  {
+   "name": "v3 = 8 m/s",
+   "constants": {
+    "v3_m_s": 8.0
+   },
+   "data": []
+  },
+  {
+   "name": "v3 = 9 m/s",
+   "constants": {
+    "v3_m_s": 9.0
+   },
+   "data": []
+  },
+  {
+   "name": "v3 = 10 m/s",
+   "constants": {
+    "v3_m_s": 10.0
+   },
+   "data": []
+  },
+  {
+   "name": "v3 = 11 m/s",
+   "constants": {
+    "v3_m_s": 11.0
+   },
+   "data": []
+  },
+  {
+   "name": "v3 = 12 m/s",
+   "constants": {
+    "v3_m_s": 12.0
+   },
+   "data": []
+  },
+  {
+   "name": "v3 = 13 m/s",
+   "constants": {
+    "v3_m_s": 13.0
+   },
+   "data": []
+  },
+  {
+   "name": "v3 = 14 m/s",
+   "constants": {
+    "v3_m_s": 14.0
+   },
+   "data": []
+  }
+ ],
+ "data_withheld": true,
+ "notes": []
+}

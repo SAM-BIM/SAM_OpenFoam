@@ -42,8 +42,10 @@ results before it produces new ones.
 ## Layout
 
 ```
-python/samfoam/        Case generation, solver runner, post-processing (Python, no dependencies)
+python/samfoam/        Case generation, solver runner, post-processing (Python; core has no dependencies,
+                       library validation uses the optional jsonschema extra)
 python/tests/          pytest unit tests (run without OpenFOAM)
+library/               Fitting library stores (generated / approved) and example records
 SAM_OpenFoam/          C# projects (SAM.Core.OpenFoam, SAM.Analytical.OpenFoam) for SAM integration
 .github/workflows/     Windows build, SPDX check, Python tests, manual OpenFOAM validation
 ```
@@ -52,7 +54,7 @@ SAM_OpenFoam/          C# projects (SAM.Core.OpenFoam, SAM.Analytical.OpenFoam) 
 
 - OpenFOAM **v2606** (openfoam.com), run in a pinned Docker image so results are
   reproducible on any machine.
-- Default image: `opencfd/openfoam-default:2606`. Override with
+- Default image: `opencfd/openfoam-run:2606`. Override with
   `SAMFOAM_IMAGE`; override the environment script with `SAMFOAM_BASHRC`.
 - `simpleFoam`, k-ω SST, wall functions (first validation setup).
 
@@ -77,6 +79,12 @@ Generated cases go in `runs/`, which git ignores.
 - C#: new or modified `.cs` files carry the SPDX header from `COPYRIGHT_HEADER.txt`.
 - Python: same SPDX and copyright header as a `#` comment.
 - Units: SI throughout. OpenFOAM pressures are kinematic (p/ρ, m²/s²).
+- Loss coefficients: library K is excess K, friction counted once by the network solver
+  (`documentation/K-Convention.md`). Records follow `python/samfoam/schema/fitting-record.v1.schema.json`.
+- Duct network reference vectors: `python -m samfoam.duct_reference tests/data/duct_reference_networks.json
+  tests/data/duct_reference_vectors.json` (from `python/`) regenerates the verification vectors for the future network
+  solver; they are checked against the independent hand calculations in `documentation/Duct-Network-Hand-Calculations.md`.
+  Architecture: `documentation/Phase0-SAM_UI-Ductwork-Architecture.md`.
 
 ## Licence
 

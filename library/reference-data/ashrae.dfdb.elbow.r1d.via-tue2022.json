@@ -1,0 +1,70 @@
+{
+ "_type": "SAM.Analytical.OpenFoam.ReferenceDataset",
+ "schema_version": "1.0.0",
+ "id": "ashrae.dfdb.elbow.r1d.via-tue2022",
+ "label": "ASH",
+ "title": "ASHRAE Duct Fitting Database value for a r/D = 1 elbow, as quoted by van Druenen et al. (2022)",
+ "source": {
+  "accessed": "2026-12-20",
+  "kind": "compiled_database",
+  "citation": "ASHRAE Duct Fitting Database; elbow coefficient as quoted in van Druenen et al. (2022) CLIMA 2022",
+  "url": null,
+  "doi": null,
+  "country": "US",
+  "document_id": null,
+  "edition_date": null,
+  "pages": "quoted value"
+ },
+ "lineage": {
+  "derived_from": [],
+  "independent": null,
+  "note": "DFDB entry itself not seen."
+ },
+ "licensing": {
+  "redistribution": "restricted",
+  "licence": "ASHRAE copyright",
+  "attribution": null,
+  "note": "Licensed copy needed to verify."
+ },
+ "fitting": {
+  "type": "bend",
+  "shape": "round",
+  "path": "single",
+  "parameters": {
+   "angle_deg": 90.0,
+   "r_over_d": 1.0
+  }
+ },
+ "convention": {
+  "coefficient": "not_stated",
+  "pressure": "total",
+  "reference_velocity": "section_bulk"
+ },
+ "fluid": {
+  "name": "not stated"
+ },
+ "extraction": {
+  "by": "Claude Code session (scratchpad scripts), checked by eye against the source figure",
+  "date": "2026-12-20",
+  "status": "extracted",
+  "method": "text",
+  "uncertainty": "single quoted value"
+ },
+ "variables": [
+  {
+   "name": "zeta",
+   "unit": "-",
+   "description": "loss coefficient as given"
+  }
+ ],
+ "series": [
+  {
+   "name": "values",
+   "data": []
+  }
+ ],
+ "data_withheld": true,
+ "notes": [
+  "Fitting code and Re basis not given in the quoting paper."
+ ]
+}

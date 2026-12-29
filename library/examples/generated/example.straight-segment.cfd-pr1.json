@@ -1,0 +1,97 @@
+{
+  "schema_version": "1.0.0",
+  "id": "example.straight-segment.cfd-pr1",
+  "record_version": 1,
+  "example": true,
+  "description": "Example: the PR #1 CFD straight pipe treated as a 15 D segment between its sampling planes (40 D and 55 D). Extraction check: with the case's own measured friction factor, K_excess = 0 (here by construction, because f was measured on the same two planes). Physical agreement is a separate check: f_CFD is 3.4 % below smooth Colebrook (0.018996 vs 0.019656), which is not part of K. Generated, not approved: one coarse wall-function mesh, no GCI.",
+  "fitting": {
+    "type": "straight_segment",
+    "shape": "round",
+    "parameters": {
+      "length_over_d": 15.0
+    },
+    "reference_dimension": {
+      "name": "D",
+      "value_m": 0.2
+    }
+  },
+  "flow": {
+    "reynolds": 65963.06068601583,
+    "inlet_condition": "uniform",
+    "fluid": {
+      "name": "air 20 C",
+      "nu_m2_s": 1.516e-05,
+      "rho_kg_m3": 1.204
+    }
+  },
+  "coefficient": {
+    "k_excess": 0.0,
+    "k_gross": 0.28493858638400005,
+    "path": "single"
+  },
+  "convention": {
+    "k_definition": "excess",
+    "pressure": "total",
+    "reference_velocity": "section_bulk",
+    "reference_section": "pipe, D = 0.2 m",
+    "reference_planes": "stated",
+    "leq_over_d": 15.0,
+    "friction_factor": 0.018995905758933337,
+    "friction_basis": "cfd_measured",
+    "friction_note": "Developed-flow friction factor measured in the same run (planes at 40 D and 55 D). Smooth Colebrook at this Re is 0.019656."
+  },
+  "validity": {
+    "reynolds": {
+      "min": 65963.06068601583,
+      "max": 65963.06068601583
+    },
+    "parameters": {
+      "length_over_d": {
+        "min": 15.0,
+        "max": 15.0
+      }
+    }
+  },
+  "provenance": {
+    "source_type": "cfd",
+    "citation": "SAM-BIM/SAM_OpenFoam PR #1, documentation/StraightPipe-First-Run-PR.md",
+    "cfd": {
+      "case_manifest": "documentation/straight-pipe-evidence/mesh-0.75/samfoam_case.json",
+      "commit": "4fc1f0552f8364d220d8cdebc125239065114f41",
+      "image": "mirror.gcr.io/opencfd/openfoam-run:2606",
+      "image_digest": "sha256:4229997e74defb81548222d511b8e3b95b98305e5df41b8e88b031813fe47eeb",
+      "mesh_level": 0.75,
+      "cells": 126720,
+      "turbulence_model": "kOmegaSST",
+      "wall_treatment": "wall_functions",
+      "notes": "Static p area average on cutting planes; in a constant-area developed pipe the static and total pressure drops are equal. Plug inlet."
+    }
+  },
+  "licensing": {
+    "redistribution": "permitted",
+    "note": "Own CFD result, LGPL-3.0-or-later repository."
+  },
+  "uncertainty": {
+    "numerical": {
+      "value": null,
+      "kind": "absolute",
+      "method": "Not assessed: one mesh, no GCI."
+    },
+    "model": {
+      "value": null,
+      "kind": "absolute",
+      "method": "Not assessed."
+    },
+    "reference": {
+      "value": null,
+      "kind": "absolute",
+      "method": "Not applicable: the exact answer is K_excess = 0."
+    }
+  },
+  "status": {
+    "state": "generated",
+    "reviewed_by": null,
+    "date": null,
+    "evidence": null
+  }
+}

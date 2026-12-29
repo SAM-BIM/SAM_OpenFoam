@@ -1,0 +1,137 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/SAM-BIM/SAM_OpenFoam/schema/reference-dataset.v1.schema.json",
+  "title": "SAM fitting reference dataset, schema major version 1",
+  "description": "Generic container for published or measured fitting pressure-loss data from one source: where it came from, its licence and lineage, the convention it uses, how it was extracted, and its data as named variables with rows. Unlike a fitting record (fitting-record.v1), it is evidence, not a library coefficient: nothing here is used by the solver. Rules JSON Schema cannot express (row width, finite numbers, licensing and withheld data, unique ids) are enforced by samfoam.reference_data.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["_type", "schema_version", "id", "label", "title", "source", "lineage", "licensing", "fitting", "convention", "extraction", "variables", "series", "data_withheld"],
+  "properties": {
+    "_type": {
+      "const": "SAM.Analytical.OpenFoam.ReferenceDataset",
+      "description": "SAM-style type tag. No C# class exists for it yet."
+    },
+    "schema_version": {"type": "string", "pattern": "^1\\.[0-9]+\\.[0-9]+$"},
+    "id": {"type": "string", "pattern": "^[a-z0-9][a-z0-9._-]*$", "maxLength": 120},
+    "label": {
+      "type": "string", "pattern": "^[A-Z][A-Z0-9-]{0,15}$",
+      "description": "Short source tag used in discussion and plots, e.g. LS = Lindab Sweden."
+    },
+    "title": {"type": "string", "minLength": 1},
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "citation", "accessed"],
+      "properties": {
+        "kind": {"enum": ["primary_experiment", "correlation_of_experiment", "compiled_handbook", "textbook_compilation", "compiled_database", "manufacturer", "cfd", "analytical"]},
+        "citation": {"type": "string", "minLength": 1},
+        "url": {"type": ["string", "null"]},
+        "doi": {"type": ["string", "null"]},
+        "country": {"type": ["string", "null"]},
+        "document_id": {"type": ["string", "null"], "description": "Publisher or manufacturer document number."},
+        "edition_date": {"type": ["string", "null"], "description": "Issue date printed on the document, ISO 8601 where known."},
+        "pages": {"type": ["string", "null"], "description": "Page, table, figure or diagram the data come from."},
+        "accessed": {"type": "string", "format": "date"}
+      }
+    },
+    "lineage": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["independent"],
+      "properties": {
+        "derived_from": {"type": "array", "items": {"type": "string"}, "description": "Dataset ids or citations this source copies or builds on."},
+        "independent": {"type": ["boolean", "null"], "description": "True only when the data are not derived from another dataset held here; null when unknown."},
+        "note": {"type": "string"}
+      }
+    },
+    "licensing": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["redistribution", "licence"],
+      "properties": {
+        "redistribution": {"enum": ["permitted", "restricted", "unknown"]},
+        "licence": {"type": "string", "minLength": 1},
+        "attribution": {"type": ["string", "null"]},
+        "note": {"type": "string"}
+      }
+    },
+    "fitting": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "shape", "path"],
+      "properties": {
+        "type": {"enum": ["straight_segment", "bend", "sudden_expansion", "sudden_contraction", "reducer", "tee_dividing", "tee_combining", "terminal", "other"]},
+        "shape": {"enum": ["round", "rectangular", "flat_oval"]},
+        "path": {"enum": ["single", "straight", "branch", "combined"]},
+        "parameters": {"type": "object", "additionalProperties": {"type": "number"}, "description": "Fixed geometry, same names as fitting-record.v1 where they exist (angle_deg, r_over_d, area_ratio, branch_area_ratio)."},
+        "description": {"type": "string"}
+      }
+    },
+    "convention": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["coefficient", "pressure", "reference_velocity"],
+      "properties": {
+        "coefficient": {"enum": ["gross", "excess", "local", "not_stated", "not_applicable"], "description": "gross: includes friction of the fitting's own centreline length; excess: that friction removed (library convention); local: source's own friction-subtracted definition."},
+        "pressure": {"enum": ["total", "static", "not_stated"]},
+        "reference_velocity": {"enum": ["section_bulk", "upstream_bulk", "downstream_bulk", "combined_flow", "path_velocity", "not_stated", "not_applicable"]},
+        "reference_section": {"type": "string"},
+        "measurement_planes": {"type": "string"}
+      }
+    },
+    "fluid": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name"],
+      "properties": {
+        "name": {"type": "string"},
+        "rho_kg_m3": {"type": ["number", "null"], "exclusiveMinimum": 0},
+        "nu_m2_s": {"type": ["number", "null"], "exclusiveMinimum": 0}
+      }
+    },
+    "extraction": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["status", "method"],
+      "properties": {
+        "status": {"enum": ["extracted", "partial", "not_extracted"]},
+        "method": {"enum": ["table", "text", "vector_digitized", "raster_digitized", "correlation_evaluated", "calculated", "none"]},
+        "detail": {"type": "string"},
+        "uncertainty": {"type": "string"},
+        "by": {"type": "string"},
+        "date": {"type": "string", "format": "date"}
+      }
+    },
+    "variables": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["name", "unit"],
+        "properties": {
+          "name": {"type": "string", "pattern": "^[A-Za-z][A-Za-z0-9_]*$"},
+          "unit": {"type": "string", "description": "SI unit, '-' for dimensionless."},
+          "description": {"type": "string"},
+          "derived": {"type": "boolean", "description": "True when computed by the extractor, not read from the source."}
+        }
+      }
+    },
+    "series": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["name", "data"],
+        "properties": {
+          "name": {"type": "string"},
+          "constants": {"type": "object", "additionalProperties": {"type": "number"}, "description": "Values fixed for the series, e.g. the curve parameter of a chart."},
+          "data": {"type": "array", "items": {"type": "array", "items": {"type": ["number", "null"]}}},
+          "note": {"type": "string"}
+        }
+      }
+    },
+    "data_withheld": {"type": "boolean", "description": "True when the licence does not allow the values to be stored in a shared store: series data are then empty."},
+    "notes": {"type": "array", "items": {"type": "string"}}
+  }
+}

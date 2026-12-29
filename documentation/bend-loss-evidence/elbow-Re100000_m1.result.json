@@ -1,0 +1,30 @@
+{
+ "case": "elbow-Re100000",
+ "mesh_level": 1.0,
+ "cells": 131544,
+ "mesh_ok": false,
+ "iterations": 462,
+ "converged": true,
+ "time_s": 69.0,
+ "Re": 100000.0,
+ "drift_pct_last50": 0.00125,
+ "swing_pct_last1000": null,
+ "mass_imbalance_pct": 0.0,
+ "yplus_min_max_avg": [
+  0.164,
+  1.491,
+  0.714
+ ],
+ "loss_Pa": 158.53938,
+ "plane_total_pressure_Pa": {
+  "U": 158.53938,
+  "V in": 97.67911,
+  "V out": 92.20125,
+  "T": 0.0
+ },
+ "f_cfd_first_duct": 0.016983,
+ "f_colebrook_first_duct": 0.01799,
+ "K_gross": 0.3249,
+ "K_excess": 0.2982,
+ "f_cfd_last_duct": 0.017475
+}
