@@ -4,6 +4,14 @@ Last updated: 2026-12-29. Active quarter: `sow/2027-Q1`. Frozen quarter: `sow/20
 
 This file starts the 2027-Q1 record. It does not repeat Q4 history: read the frozen Q4 record with `git show e20938d4c9a34e24a6919ca98b93f0d637c6dcc3:PROJECT_PROGRESS.md`.
 
+## Closeout: SAM_OpenFoam#15 (2027-Q1 bootstrap) - 2026-12-29
+
+- **PR/status:** [SAM_OpenFoam#15](https://github.com/SAM-BIM/SAM_OpenFoam/pull/15) merged into `sow/2027-Q1` at `7086f7f91678b22c0a3cf213a1f013ad205a27f8` on 2026-12-29, on the owner's instruction.
+- **Work:** agent files restored from Q4 with 2027-Q1 references (stale Q4 wording corrected before merge), progress record started, 53 deferred internal files removed (lists in the PR).
+- **Validation:** PR checks passed; post-merge runs: [Build (Windows) success](https://github.com/SAM-BIM/SAM_OpenFoam/actions/runs/52579791505).
+- **Remaining gaps:** no review was posted. Removed files remain on `sow/2026-Q4`.
+- **Follow-up:** keep `sow/2027-Q1` open until the end of March 2027, then release to `master` through `release/2027-Q1` without the internal agent files.
+
 ## Frozen Q4 reference
 
 - Frozen branch: `sow/2026-Q4` at `e20938d4c9a34e24a6919ca98b93f0d637c6dcc3`. Do not commit to it, except a post-merge docs-only closeout the owner has approved.
