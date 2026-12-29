@@ -1,5 +1,14 @@
 # PROJECT_PROGRESS
 
+## Q4 release merged into master (SAM_OpenFoam#14) - 2026-12-29
+
+- **PR/status:** [SAM_OpenFoam#14](https://github.com/SAM-BIM/SAM_OpenFoam/pull/14) merged into `master` at `50cd7e2077ebd0a876d69d5136e4e1e795d0a19f` on 2026-12-29.
+- **Work:** promoted `release/2026-Q4` (`ce9240fce02861d34294978d09c3cef148e6a28e`) into `master` with a merge commit. The merge tree equals the release tree.
+- **Decisions:** the release branch is `sow/2026-Q4` without the internal agent and continuity files; other internal-looking documentation is retained, and non-essential documentation housekeeping is deferred to Q1 (owner, 2026-12-29).
+- **Validation:** push-to-`master` runs on the merge commit: [Python tests success](https://github.com/SAM-BIM/SAM_OpenFoam/actions/runs/52560283635), [Build (Windows) success](https://github.com/SAM-BIM/SAM_OpenFoam/actions/runs/52560283611).
+- **Remaining gaps:** Not done, as instructed: installer, tags, publication, deployment, quarter freeze, Q1 bootstrap. `sow/2026-Q4` and `release/2026-Q4` are kept.
+- **Follow-up:** none for this merge. Installer, tags and publication remain a separate owner decision.
+
 ## Goal
 
 Headless OpenFOAM pipeline that computes local pressure-loss coefficients (K) of
